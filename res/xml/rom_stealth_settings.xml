@@ -140,6 +140,14 @@
         android:key="stealth_system_category"
         android:title="@string/rom_stealth_cat_system">
 
+        <ListPreference
+            android:key="stealth_perf_mode"
+            android:title="@string/rom_stealth_perf_mode_title"
+            android:summary="@string/rom_stealth_perf_mode_balance_summary"
+            android:entries="@array/rom_stealth_perf_mode_entries"
+            android:entryValues="@array/rom_stealth_perf_mode_values"
+            android:defaultValue="balance" />
+
         <SwitchPreference
             android:key="stealth_auto_adb"
             android:title="@string/rom_stealth_auto_adb_title"

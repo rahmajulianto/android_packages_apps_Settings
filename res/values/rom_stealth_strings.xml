@@ -55,4 +55,15 @@
     <string name="rom_stealth_as_restart_gms_title">Apply &amp; Restart Play Store / GMS</string>
     <string name="rom_stealth_as_restart_gms_summary">Clear Play Store data and force-stop GMS + Play Store to re-evaluate certification</string>
     <string name="rom_stealth_as_status_title">AlwaysStrong Status</string>
+    <string name="rom_stealth_perf_mode_title">Performance Profile</string>
+    <string name="rom_stealth_perf_mode_balance_summary">Balance Performance: smooth 60fps daily, cool thermals &amp; balanced battery</string>
+    <string name="rom_stealth_perf_mode_garap_summary">Mode Garap: high CPU/GPU responsiveness, fast deadline I/O swap &amp; anti-reload RAM tuning</string>
+    <string-array name="rom_stealth_perf_mode_entries">
+        <item>Balance Performance</item>
+        <item>Mode Garap (Multi-Profile Turbo)</item>
+    </string-array>
+    <string-array name="rom_stealth_perf_mode_values" translatable="false">
+        <item>balance</item>
+        <item>garap</item>
+    </string-array>
 </resources>

@@ -40,6 +40,7 @@ import android.widget.ListView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.preference.ListPreference;
 import androidx.preference.Preference;
 import androidx.preference.SwitchPreference;
 
@@ -71,6 +72,7 @@ public class RomStealthFragment extends SettingsPreferenceFragment {
     private static final String KEY_HIDDEN_PKGS = "stealth_hidden_pkgs";
     private static final String KEY_HIDE_A11Y = "stealth_hide_a11y";
     private static final String KEY_AUTO_ADB = "stealth_auto_adb";
+    private static final String KEY_PERF_MODE = "stealth_perf_mode";
     private static final String KEY_STAY_AWAKE = "stealth_stay_awake";
     private static final String KEY_ENGINE_STATUS = "stealth_engine_status";
     private static final String KEY_AS_ENABLED = "stealth_as_enabled";
@@ -148,6 +150,7 @@ public class RomStealthFragment extends SettingsPreferenceFragment {
                 getString(R.string.rom_stealth_hide_a11y_title),
                 getString(R.string.rom_stealth_hide_a11y_summary), false);
         bindAutoAdbSwitch();
+        bindPerfModeSelector();
         bindStayAwakeSwitch();
         bindAlwaysStrongControls();
 
@@ -189,6 +192,39 @@ public class RomStealthFragment extends SettingsPreferenceFragment {
             }
             return true;
         });
+    }
+
+
+    private void bindPerfModeSelector() {
+        ListPreference lp = (ListPreference) findPreference(KEY_PERF_MODE);
+        final Context ctx = getPrefContext();
+        if (lp == null || ctx == null) return;
+        String mode = Settings.Global.getString(ctx.getContentResolver(), RomStealth.KEY_PERF_MODE);
+        if (!RomStealth.PERF_MODE_GARAP.equals(mode)) {
+            mode = RomStealth.PERF_MODE_BALANCE;
+        }
+        lp.setValue(mode);
+        updatePerfModeSummary(lp, mode);
+        lp.setOnPreferenceChangeListener((preference, newValue) -> {
+            String sel = RomStealth.PERF_MODE_GARAP.equals(String.valueOf(newValue))
+                    ? RomStealth.PERF_MODE_GARAP
+                    : RomStealth.PERF_MODE_BALANCE;
+            Settings.Global.putString(ctx.getContentResolver(), RomStealth.KEY_PERF_MODE, sel);
+            try {
+                SystemProperties.set(RomStealth.PROP_PERF_MODE, sel);
+            } catch (Throwable ignored) {
+            }
+            updatePerfModeSummary(lp, sel);
+            return true;
+        });
+    }
+
+    private void updatePerfModeSummary(ListPreference lp, String mode) {
+        if (RomStealth.PERF_MODE_GARAP.equals(mode)) {
+            lp.setSummary(R.string.rom_stealth_perf_mode_garap_summary);
+        } else {
+            lp.setSummary(R.string.rom_stealth_perf_mode_balance_summary);
+        }
     }
 
     private void bindStayAwakeSwitch() {
