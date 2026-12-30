@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    android:id="@+id/content_parent"
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/md3_surface_bg"
+    android:fitsSystemWindows="true"
+    android:orientation="vertical">
+
+    <!-- Authentic Nusantara 5.8 Tonal Sage Header + Big 30sp Title -->
+    <LinearLayout
+        android:id="@+id/nad58_header_wrap"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/md3_surface_bg"
+        android:orientation="vertical">
+
+        <Toolbar
+            android:id="@+id/action_bar"
+            style="?android:attr/actionBarStyle"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:background="@android:color/transparent"
+            android:outlineProvider="none"
+            android:theme="?android:attr/actionBarTheme"
+            android:navigationContentDescription="@*android:string/action_bar_up_description" />
+
+        <TextView
+            android:id="@+id/nad58_page_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingStart="20dp"
+            android:paddingEnd="20dp"
+            android:paddingTop="0dp"
+            android:paddingBottom="10dp"
+            android:textSize="24sp"
+            android:fontFamily="sans-serif-medium"
+            android:textColor="@color/md3_text_primary"
+            android:singleLine="true"
+            android:ellipsize="end" />
+    </LinearLayout>
+
+    <!-- Authentic Nusantara 5.8 Curved 28dp Top Arch Content Sheet -->
+    <FrameLayout
+        android:id="@+id/content_frame"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:background="@drawable/nad58_sheet_bg"
+        android:paddingTop="2dp" />
+</LinearLayout>
