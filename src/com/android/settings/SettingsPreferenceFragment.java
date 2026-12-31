@@ -212,6 +212,9 @@ public abstract class SettingsPreferenceFragment extends InstrumentedPreferenceF
     public void onActivityCreated(Bundle savedInstanceState) {
         super.onActivityCreated(savedInstanceState);
         setHasOptionsMenu(true);
+        try {
+            com.android.settings.stealth.SettingsUiPolish.applyPreferenceFragment(this, getListView());
+        } catch (Throwable ignored) {}
     }
 
     @Override

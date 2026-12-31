@@ -1,14 +1,22 @@
-<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Copyright (C) 2017 The Android Open Source Project
+
+    Licensed under the Apache License, Version 2.0 (the "License");
+    you may not use this file except in compliance with the License.
+    You may obtain a copy of the License at
+
+         http://www.apache.org/licenses/LICENSE-2.0
+
+    Unless required by applicable law or agreed to in writing, software
+    distributed under the License is distributed on an "AS IS" BASIS,
+    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+    See the License for the specific language governing permissions and
+    limitations under the License.
+-->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="24dp"
-    android:height="24dp"
-    android:viewportWidth="24"
-    android:viewportHeight="24">
-    <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M4.2,4.2 H8.2 V8.2 H4.2 Z M10.0,4.2 H14.0 V8.2 H10.0 Z M15.8,4.2 H19.8 V8.2 H15.8 Z M4.2,10.0 H8.2 V14.0 H4.2 Z M15.8,10.0 H19.8 V14.0 H15.8 Z M4.2,15.8 H8.2 V19.8 H4.2 Z M10.0,15.8 H14.0 V19.8 H10.0 Z M15.8,15.8 H19.8 V19.8 H15.8 Z" />
-    <!-- Center tile replaced with crisp 4-point Christmas star -->
-    <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M12.0,9.4 L12.85,11.15 L14.6,12.0 L12.85,12.85 L12.0,14.6 L11.15,12.85 L9.4,12.0 L11.15,11.15 Z" />
+        android:width="24dp"
+        android:height="24dp"
+        android:viewportWidth="24.0"
+        android:viewportHeight="24.0">
+    <path android:fillColor="#FFFFFFFF" android:pathData="M3 17C3 15 5 15 5 10Q5 4 10 3Q12 -1 14 3Q19 4 19 10C19 15 21 15 21 17Q21 18 19 18H5Q3 18 3 17ZM9 20H15Q12 25 9 20Z" />
 </vector>

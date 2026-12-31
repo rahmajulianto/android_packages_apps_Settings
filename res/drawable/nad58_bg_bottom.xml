@@ -4,13 +4,15 @@
     <item android:id="@android:id/mask">
         <shape android:shape="rectangle">
             <solid android:color="#FFFFFFFF" />
-            <corners android:topLeftRadius="4dp" android:topRightRadius="4dp" android:bottomLeftRadius="28dp" android:bottomRightRadius="28dp" />
+            <corners android:topLeftRadius="0dp" android:topRightRadius="0dp"
+                     android:bottomLeftRadius="24dp" android:bottomRightRadius="24dp" />
         </shape>
     </item>
     <item>
         <shape android:shape="rectangle">
-            <solid android:color="@color/md3_surface_header" />
-            <corners android:topLeftRadius="4dp" android:topRightRadius="4dp" android:bottomLeftRadius="28dp" android:bottomRightRadius="28dp" />
+            <solid android:color="@color/md3_card_bg" />
+            <corners android:topLeftRadius="0dp" android:topRightRadius="0dp"
+                     android:bottomLeftRadius="24dp" android:bottomRightRadius="24dp" />
         </shape>
     </item>
 </ripple>

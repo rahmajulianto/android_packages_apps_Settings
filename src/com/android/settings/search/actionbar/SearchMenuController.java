@@ -61,6 +61,7 @@ public class SearchMenuController implements LifecycleObserver, OnCreateOptionsM
 
     @Override
     public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
+        if (true) return; /* iOS 26 clean header */
         final Context context = mHost.getContext();
         final String SettingsIntelligencePkgName = context.getString(
                 R.string.config_settingsintelligence_package_name);

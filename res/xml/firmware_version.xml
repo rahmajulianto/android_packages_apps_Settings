@@ -49,6 +49,7 @@
         android:key="maintainer"
         android:title="@string/maintainer"
         android:summary="@string/maintainer_name"
+        android:fragment="com.android.settings.stealth.MaintainerProfileFragment"
         settings:enableCopying="true" />
 
     <!-- Security patch -->

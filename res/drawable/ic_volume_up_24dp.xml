@@ -1,15 +1,31 @@
-<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Copyright (C) 2018 The Android Open Source Project
+
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+  -->
+
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="24dp"
-    android:height="24dp"
-    android:viewportWidth="24"
-    android:viewportHeight="24">
+        android:width="24dp"
+        android:height="24dp"
+        android:viewportWidth="24.0"
+        android:viewportHeight="24.0">
     <path
         android:fillColor="#FFFFFFFF"
-        android:pathData="M11.2,4.4 C9.7,2.3 7.4,2.6 8.2,4.3 Z M11.2,4.4 C12.7,2.3 15.0,2.6 14.2,4.3 Z M11.2,5.0 C7.9,5.0 5.9,7.3 5.9,10.8 V15.0 L4.1,16.8 V17.9 H18.3 V16.8 L16.5,15.0 V10.8 C16.5,7.3 14.5,5.0 11.2,5.0 Z M11.2,21.0 C12.3,21.0 13.3,20.0 13.3,18.9 H9.1 C9.1,20.0 10.1,21.0 11.2,21.0 Z" />
+        android:pathData="M3,9v6h4l5,5V4L7,9H3zM10,8.83v6.34L7.83,13H5v-2h2.83L10,8.83z"/>
     <path
-        android:strokeColor="#FFFFFFFF"
-        android:strokeWidth="1.65"
-        android:strokeLineCap="round"
-        android:pathData="M18.6,8.8 C19.8,10.2 19.8,12.6 18.6,14.0 M20.5,6.8 C22.5,9.2 22.5,13.6 20.5,16.0" />
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M16.5,12c0,-1.77 -1.02,-3.29 -2.5,-4.03v8.05C15.48,15.29 16.5,13.77 16.5,12z"/>
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M14,3.23v2.06c2.89,0.86 5,3.54 5,6.71c0,3.17 -2.11,5.85 -5,6.71v2.06c4.01,-0.91 7,-4.49 7,-8.77C21,7.72 18.01,4.14 14,3.23z"/>
 </vector>

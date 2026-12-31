@@ -8,45 +8,43 @@
     android:fitsSystemWindows="true"
     android:orientation="vertical">
 
-    <!-- Authentic Nusantara 5.8 Tonal Sage Header + Big 30sp Title -->
-    <LinearLayout
+    <FrameLayout
         android:id="@+id/nad58_header_wrap"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="@color/md3_surface_bg"
-        android:orientation="vertical">
+        android:layout_height="56dp"
+        android:background="@color/md3_surface_bg">
 
         <Toolbar
             android:id="@+id/action_bar"
             style="?android:attr/actionBarStyle"
             android:layout_width="match_parent"
-            android:layout_height="48dp"
+            android:layout_height="56dp"
             android:background="@android:color/transparent"
             android:outlineProvider="none"
+            android:paddingStart="6dp"
+            android:paddingEnd="8dp"
             android:theme="?android:attr/actionBarTheme"
             android:navigationContentDescription="@*android:string/action_bar_up_description" />
 
         <TextView
             android:id="@+id/nad58_page_title"
-            android:layout_width="match_parent"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:paddingStart="20dp"
-            android:paddingEnd="20dp"
-            android:paddingTop="0dp"
-            android:paddingBottom="10dp"
-            android:textSize="24sp"
+            android:layout_gravity="center"
+            android:paddingStart="68dp"
+            android:paddingEnd="68dp"
+            android:textSize="17sp"
+            android:textStyle="bold"
             android:fontFamily="sans-serif-medium"
             android:textColor="@color/md3_text_primary"
             android:singleLine="true"
             android:ellipsize="end" />
-    </LinearLayout>
+    </FrameLayout>
 
-    <!-- Authentic Nusantara 5.8 Curved 28dp Top Arch Content Sheet -->
     <FrameLayout
         android:id="@+id/content_frame"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:background="@drawable/nad58_sheet_bg"
-        android:paddingTop="2dp" />
+        android:background="@color/md3_surface_bg" />
 </LinearLayout>

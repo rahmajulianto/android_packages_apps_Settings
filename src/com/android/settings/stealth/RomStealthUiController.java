@@ -19,6 +19,9 @@ import android.os.Looper;
 import android.os.RomStealth;
 import android.os.SELinux;
 import android.os.SystemProperties;
+import java.security.SecureRandom;
+import android.text.InputType;
+import android.os.SystemClock;
 import android.provider.Settings;
 import android.text.Editable;
 import android.text.TextUtils;
@@ -48,8 +51,8 @@ import java.util.WeakHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
- * Unified Christmas MD3 UI controller for ROM Stealth inside Settings.apk.
- * - Shares AlwaysStrongMd3's exact Nusantara v38 Christmas palette, gold-rimmed icon tiles,
+ * Unified Material Design 3 UI controller for ROM Stealth inside Settings.apk.
+ * - Shares AlwaysStrongMd3's Material Design 3 tonal palette, cohesive icon tiles,
  *   crimson-gold-pine switches, 24dp grouped cards, and 28dp golden-bordered modals.
  * - Wraps super.onCreateView() safely so PreferenceFragmentCompat lifecycle remains intact.
  */
@@ -151,7 +154,7 @@ public final class RomStealthUiController {
         LinearLayout root = new LinearLayout(ctx);
         root.setOrientation(LinearLayout.VERTICAL);
 
-        // 1. Sticky Christmas Top Bar (matching AlwaysStrong 1:1)
+        // 1. Sticky MD3 Top Bar (matching AlwaysStrong 1:1)
         LinearLayout topBar = new LinearLayout(ctx);
         topBar.setOrientation(LinearLayout.HORIZONTAL);
         topBar.setGravity(Gravity.CENTER_VERTICAL);
@@ -180,13 +183,6 @@ public final class RomStealthUiController {
         stickyTitle.setTextColor(pal.ink);
         stickyTitleRow.addView(stickyTitle);
 
-        ImageView stickyHolly = new ImageView(ctx);
-        stickyHolly.setImageDrawable(new AlwaysStrongMd3.GlyphDrawable(
-                AlwaysStrongMd3.IC_HOLLY_STAR, pal.goldRim, 1.5f));
-        LinearLayout.LayoutParams shLp = new LinearLayout.LayoutParams(
-                AlwaysStrongMd3.dp(ctx, 18), AlwaysStrongMd3.dp(ctx, 18));
-        shLp.leftMargin = AlwaysStrongMd3.dp(ctx, 6);
-        stickyTitleRow.addView(stickyHolly, shLp);
 
         topBar.addView(stickyTitleRow, new LinearLayout.LayoutParams(
                 0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
@@ -248,13 +244,7 @@ public final class RomStealthUiController {
         heroTitle.setTextColor(pal.ink);
         heroTitleRow.addView(heroTitle);
 
-        ImageView heroHolly = new ImageView(ctx);
-        heroHolly.setImageDrawable(new AlwaysStrongMd3.GlyphDrawable(
-                AlwaysStrongMd3.IC_HOLLY_STAR, pal.goldRim, 1.5f));
-        LinearLayout.LayoutParams hhLp = new LinearLayout.LayoutParams(
-                AlwaysStrongMd3.dp(ctx, 24), AlwaysStrongMd3.dp(ctx, 24));
-        hhLp.leftMargin = AlwaysStrongMd3.dp(ctx, 8);
-        heroTitleRow.addView(heroHolly, hhLp);
+
         hero.addView(heroTitleRow);
 
         final TextView heroSub = new TextView(ctx);
@@ -264,53 +254,55 @@ public final class RomStealthUiController {
         hero.addView(heroSub);
         content.addView(hero);
 
-        // 2A. Engine Status Hero Card (matches AlwaysStrong Keybox status card)
+        // 2A. ArrowOS-HK Live System Telemetry Grid (4 real kernel/runtime readings)
         LinearLayout statusCard = AlwaysStrongMd3.makeCard(ctx, pal);
-        LinearLayout statusRow = new LinearLayout(ctx);
-        statusRow.setOrientation(LinearLayout.HORIZONTAL);
-        statusRow.setGravity(Gravity.CENTER_VERTICAL);
-        statusRow.setPadding(AlwaysStrongMd3.dp(ctx, 18), AlwaysStrongMd3.dp(ctx, 15),
-                AlwaysStrongMd3.dp(ctx, 18), AlwaysStrongMd3.dp(ctx, 15));
+        statusCard.setPadding(AlwaysStrongMd3.dp(ctx, 14), AlwaysStrongMd3.dp(ctx, 14),
+                AlwaysStrongMd3.dp(ctx, 14), AlwaysStrongMd3.dp(ctx, 14));
 
-        final FrameLayout statusIconTile = AlwaysStrongMd3.makeSoftIconTile(
-                ctx, AlwaysStrongMd3.IC_SHIELD_CHECK, pal.goodSoft, pal.good, 36);
-        ((LinearLayout.LayoutParams) statusIconTile.getLayoutParams()).rightMargin =
-                AlwaysStrongMd3.dp(ctx, 12);
-        statusRow.addView(statusIconTile);
+        LinearLayout gridTop = new LinearLayout(ctx);
+        gridTop.setOrientation(LinearLayout.HORIZONTAL);
+        LinearLayout gridBot = new LinearLayout(ctx);
+        gridBot.setOrientation(LinearLayout.HORIZONTAL);
+        LinearLayout.LayoutParams botLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        botLp.topMargin = AlwaysStrongMd3.dp(ctx, 8);
 
-        LinearLayout statusCol = new LinearLayout(ctx);
-        statusCol.setOrientation(LinearLayout.VERTICAL);
-        TextView statusTitle = new TextView(ctx);
-        statusTitle.setText("Kernel & Stealth Engine");
-        statusTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
-        statusTitle.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
-        statusTitle.setTextColor(pal.ink);
-        statusCol.addView(statusTitle);
+        final TextView[] statVals = new TextView[4];
+        final String[] statLabels = new String[]{"SELinux", "Stealth Daemon", "Kernel", "Protection"};
+        for (int i = 0; i < 4; i++) {
+            LinearLayout cell = new LinearLayout(ctx);
+            cell.setOrientation(LinearLayout.VERTICAL);
+            cell.setBackground(AlwaysStrongMd3.roundedRect(pal.field, 0, 0, AlwaysStrongMd3.dpf(ctx, 12)));
+            cell.setPadding(AlwaysStrongMd3.dp(ctx, 12), AlwaysStrongMd3.dp(ctx, 10),
+                    AlwaysStrongMd3.dp(ctx, 12), AlwaysStrongMd3.dp(ctx, 10));
 
-        final TextView statusDetail = new TextView(ctx);
-        statusDetail.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
-        statusDetail.setTextColor(pal.sub);
-        statusDetail.setPadding(0, AlwaysStrongMd3.dp(ctx, 2), 0, 0);
-        statusCol.addView(statusDetail);
-        statusRow.addView(statusCol, new LinearLayout.LayoutParams(
-                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+            TextView lbl = new TextView(ctx);
+            lbl.setText(statLabels[i]);
+            lbl.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f);
+            lbl.setTextColor(pal.sub);
+            lbl.setSingleLine(true);
+            cell.addView(lbl);
 
-        LinearLayout checksRow = new LinearLayout(ctx);
-        checksRow.setOrientation(LinearLayout.HORIZONTAL);
-        checksRow.setGravity(Gravity.CENTER_VERTICAL);
-        final AlwaysStrongMd3.GlyphDrawable[] engineChecks = new AlwaysStrongMd3.GlyphDrawable[3];
-        for (int i = 0; i < 3; i++) {
-            ImageView civ = new ImageView(ctx);
-            engineChecks[i] = new AlwaysStrongMd3.GlyphDrawable(
-                    AlwaysStrongMd3.IC_CHECK_CIRCLE, pal.track, 2.0f);
-            civ.setImageDrawable(engineChecks[i]);
+            TextView val = new TextView(ctx);
+            val.setText("...");
+            val.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f);
+            val.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
+            val.setTextColor(pal.ink);
+            val.setSingleLine(true);
+            val.setEllipsize(TextUtils.TruncateAt.END);
+            val.setPadding(0, AlwaysStrongMd3.dp(ctx, 2), 0, 0);
+            cell.addView(val);
+            statVals[i] = val;
+
             LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(
-                    AlwaysStrongMd3.dp(ctx, 24), AlwaysStrongMd3.dp(ctx, 24));
-            if (i > 0) clp.leftMargin = AlwaysStrongMd3.dp(ctx, 5);
-            checksRow.addView(civ, clp);
+                    0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+            if (i % 2 == 0) clp.rightMargin = AlwaysStrongMd3.dp(ctx, 4);
+            else clp.leftMargin = AlwaysStrongMd3.dp(ctx, 4);
+            if (i < 2) gridTop.addView(cell, clp);
+            else gridBot.addView(cell, clp);
         }
-        statusRow.addView(checksRow);
-        statusCard.addView(statusRow);
+        statusCard.addView(gridTop);
+        statusCard.addView(gridBot, botLp);
         content.addView(statusCard);
 
         // 2B. Section: Play Integrity & Device Identity
@@ -381,6 +373,21 @@ public final class RomStealthUiController {
                         "Auto-Protect Exclusions",
                         "Selected apps will NOT be auto-protected (useful for dev tools).",
                         false, () -> { if (refreshRef[0] != null) refreshRef[0].run(); })));
+        autoCard.addView(AlwaysStrongMd3.makeDivider(ctx, pal, 68, 0));
+
+        final AlwaysStrongMd3.Md3Switch[] modGuardSw = new AlwaysStrongMd3.Md3Switch[1];
+        final TextView[] modGuardSub = new TextView[1];
+        autoCard.addView(makeSwitchRow(ctx, pal, AlwaysStrongMd3.IC_SYNC, AlwaysStrongMd3.TILE_SPRUCE,
+                "FinaSU Module Conflict Guard",
+                "Standalone ROM Stealth · Scanning FinaSU modules",
+                modGuardSw, modGuardSub, (sw, on) -> {
+                    Settings.Global.putInt(ctx.getContentResolver(),
+                            RomStealth.KEY_MODULE_GUARD, on ? 1 : 0);
+                    if (refreshRef[0] != null) refreshRef[0].run();
+                    AlwaysStrongMd3.showFloatingToast(overlayHost,
+                            on ? "Auto-harmonize enabled for external FinaSU modules"
+                               : "Conflict guard off (built-in layers forced)", pal);
+                }));
         content.addView(autoCard);
 
         // 2C. Section: Per-App Stealth Guards
@@ -476,6 +483,28 @@ public final class RomStealthUiController {
                             on ? "Auto ADB enabled" : "Auto ADB disabled", pal);
                 }));
         rescueCard.addView(AlwaysStrongMd3.makeDivider(ctx, pal, 68, 0));
+        final AlwaysStrongMd3.Md3Switch[] perfGarapSw = new AlwaysStrongMd3.Md3Switch[1];
+        final TextView[] perfSubRef = new TextView[1];
+        rescueCard.addView(makeSwitchRow(ctx, pal, AlwaysStrongMd3.IC_SYNC, AlwaysStrongMd3.TILE_GOLD,
+                "Performance Mode (Garap / Balance)",
+                "OFF = Balance Performance (cool & smooth) · ON = Mode Garap (max CPU/IO boost)",
+                perfGarapSw, (sw, on) -> {
+                    String mode = on ? "garap" : "balance";
+                    Settings.Global.putString(ctx.getContentResolver(), "rom_stealth_perf_mode", mode);
+                    SystemProperties.set("persist.sys.rom_stealth.perf_mode", mode);
+                    AlwaysStrongMd3.showFloatingToast(overlayHost,
+                            on ? "Mode Garap ACTIVE (max perf)" : "Balance Performance ACTIVE", pal);
+                }));
+        rescueCard.addView(AlwaysStrongMd3.makeDivider(ctx, pal, 68, 0));
+        final TextView[] uptimeSubRef = new TextView[1];
+        rescueCard.addView(makeNavRow(ctx, pal, AlwaysStrongMd3.IC_RESTART, AlwaysStrongMd3.TILE_SPRUCE,
+                "Uptime Change",
+                "Off (Real system uptime) · Tap to shift global app uptime",
+                uptimeSubRef,
+                () -> showMd3UptimeDialog(ctx, pal, overlayHost, () -> {
+                    if (refreshRef[0] != null) refreshRef[0].run();
+                })));
+        rescueCard.addView(AlwaysStrongMd3.makeDivider(ctx, pal, 68, 0));
         final AlwaysStrongMd3.Md3Switch[] stayAwakeSw = new AlwaysStrongMd3.Md3Switch[1];
         rescueCard.addView(makeSwitchRow(ctx, pal, AlwaysStrongMd3.IC_SUN, AlwaysStrongMd3.TILE_COCOA,
                 "Stay Awake on USB",
@@ -489,7 +518,7 @@ public final class RomStealthUiController {
         content.addView(rescueCard);
 
         TextView footNote = new TextView(ctx);
-        footNote.setText("ROM Stealth · Nusantara Christmas Edition");
+        footNote.setText("ROM Stealth v40.3 · Nusantara EOL (Unofficial)");
         footNote.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
         footNote.setTextColor(pal.sub);
         footNote.setGravity(Gravity.CENTER);
@@ -512,13 +541,15 @@ public final class RomStealthUiController {
             boolean daemonUp = "running".equals(svc);
             String krel = System.getProperty("os.version", "unknown");
 
-            heroSub.setText("SELinux " + se + " · Daemon " + svc);
-            statusDetail.setText("Kernel " + krel + " · SELinux " + se + " · Daemon " + svc);
-            engineChecks[0].setCheckColors(pal.checkGreen, pal.checkMark);
-            engineChecks[1].setCheckColors(enforcing ? pal.checkGreen : pal.track,
-                    enforcing ? pal.checkMark : pal.sub);
-            engineChecks[2].setCheckColors(daemonUp ? pal.checkGreen : pal.track,
-                    daemonUp ? pal.checkMark : pal.sub);
+            boolean autoProtNow = Settings.Secure.getInt(cr, RomStealth.KEY_AUTO_PROTECT_USER_APPS, 1) != 0;
+            heroSub.setText("Nusantara EOL Unofficial v40.3 · @admsoloraya");
+            statVals[0].setText(se);
+            statVals[0].setTextColor(enforcing ? pal.good : pal.amber);
+            statVals[1].setText(daemonUp ? "Running" : "Stopped");
+            statVals[1].setTextColor(daemonUp ? pal.good : pal.danger);
+            statVals[2].setText(krel);
+            statVals[3].setText(autoProtNow ? "Auto (All Apps)" : "Manual Lists");
+            statVals[3].setTextColor(autoProtNow ? pal.accent : pal.sub);
 
             if (asSubRef[0] != null) {
                 asSubRef[0].setText(AlwaysStrongPrefsController.buildEntrySummary(ctx));
@@ -534,6 +565,24 @@ public final class RomStealthUiController {
             }
             setCountSub(cr, autoExclSub[0], RomStealth.KEY_AUTO_PROTECT_EXCLUDED,
                     "No exclusions · All user apps auto-protected");
+            boolean modGuardOn = Settings.Global.getInt(cr, RomStealth.KEY_MODULE_GUARD, 1) != 0;
+            if (modGuardSw[0] != null) {
+                modGuardSw[0].setCheckedSilent(modGuardOn);
+            }
+            if (modGuardSub[0] != null) {
+                String guardSummary = Settings.Global.getString(cr, RomStealth.KEY_MODULE_GUARD_SUMMARY);
+                String zygConflict = Settings.Global.getString(cr, RomStealth.KEY_EXT_ZYGISK_CONFLICT);
+                if (!modGuardOn) {
+                    modGuardSub[0].setText("Off · Built-in ROM Stealth layers run regardless of external modules");
+                    modGuardSub[0].setTextColor(pal.sub);
+                } else if (!TextUtils.isEmpty(guardSummary)) {
+                    modGuardSub[0].setText(guardSummary);
+                    modGuardSub[0].setTextColor(!TextUtils.isEmpty(zygConflict) ? pal.amber : pal.sub);
+                } else {
+                    modGuardSub[0].setText("Standalone ROM Stealth · Waiting for sync daemon");
+                    modGuardSub[0].setTextColor(pal.sub);
+                }
+            }
             if (mockGlobalSw[0] != null) {
                 mockGlobalSw[0].setCheckedSilent(
                         Settings.Secure.getInt(cr, RomStealth.KEY_HIDE_MOCK_LOCATION, 1) == 1);
@@ -542,26 +591,49 @@ public final class RomStealthUiController {
                 autoAdbSw[0].setCheckedSilent(
                         Settings.Secure.getInt(cr, RomStealth.KEY_AUTO_ADB, 1) == 1);
             }
+            if (perfGarapSw[0] != null) {
+                String pm = SystemProperties.get("persist.sys.rom_stealth.perf_mode", "balance");
+                perfGarapSw[0].setCheckedSilent("garap".equals(pm));
+            }
+            if (uptimeSubRef[0] != null) {
+                uptimeSubRef[0].setText(buildUptimeSummary(cr));
+            }
             if (stayAwakeSw[0] != null) {
                 stayAwakeSw[0].setCheckedSilent(
                         Settings.Global.getInt(cr, Settings.Global.STAY_ON_WHILE_PLUGGED_IN, 0) != 0);
             }
 
-            String autoTag = autoProtOn ? "Auto-Protect ON (all user apps) · Tap for extra manual apps" : null;
-            setCountSub(cr, hideDevSub[0], RomStealth.KEY_HIDE_DEV_APPS,
-                    autoTag != null ? autoTag : "Hide ADB, USB debugging, Developer Options & mock location per app");
-            setCountSub(cr, hideMockAppsSub[0], RomStealth.KEY_HIDE_MOCK_APPS,
-                    autoTag != null ? autoTag : "Hide mock location flags, AppOps & ACCESS_MOCK_LOCATION apps for selected targets");
-            setCountSub(cr, hideAppListSub[0], RomStealth.KEY_HIDE_APP_LIST_APPS,
-                    autoTag != null ? autoTag : "Hide root, stealth, modding & custom-ROM packages from selected apps");
+            setAutoGuardSub(cr, hideDevSub[0], RomStealth.KEY_HIDE_DEV_APPS, autoProtOn,
+                    "Hide ADB, USB debugging, Developer Options & mock location per app");
+            setAutoGuardSub(cr, hideMockAppsSub[0], RomStealth.KEY_HIDE_MOCK_APPS, autoProtOn,
+                    "Hide mock location flags, AppOps & ACCESS_MOCK_LOCATION apps for selected targets");
+            setAutoGuardSub(cr, hideAppListSub[0], RomStealth.KEY_HIDE_APP_LIST_APPS, autoProtOn,
+                    "Hide root, stealth, modding & custom-ROM packages from selected apps");
             setCountSub(cr, extraHiddenSub[0], RomStealth.KEY_HIDDEN_PACKAGES,
                     "Additional packages hidden from the target apps above");
-            setCountSub(cr, hideA11ySub[0], RomStealth.KEY_HIDE_A11Y_APPS,
-                    autoTag != null ? autoTag : "Report zero installed and enabled accessibility services per app");
+            setAutoGuardSub(cr, hideA11ySub[0], RomStealth.KEY_HIDE_A11Y_APPS, autoProtOn,
+                    "Report zero installed and enabled accessibility services per app");
         };
         refreshRef[0] = refreshFn;
         REFRESHERS.put(frag, refreshFn);
         refreshFn.run();
+    }
+
+    private static void setAutoGuardSub(ContentResolver cr, TextView tv, String secureKey,
+            boolean autoProtOn, String manualFallback) {
+        if (tv == null) return;
+        Set<String> set = RomStealth.parseSet(Settings.Secure.getString(cr, secureKey));
+        if (autoProtOn) {
+            if (set.isEmpty()) {
+                tv.setText("Auto-Protect ON (all user apps) · No manual setup needed");
+            } else {
+                tv.setText("Auto-Protect ON (all user apps) · " + set.size() + " manual override(s)");
+            }
+        } else if (set.isEmpty()) {
+            tv.setText(manualFallback);
+        } else {
+            tv.setText(set.size() + " app(s) selected · Tap to configure");
+        }
     }
 
     private static void setCountSub(ContentResolver cr, TextView tv, String secureKey, String fallback) {
@@ -574,7 +646,7 @@ public final class RomStealthUiController {
         }
     }
 
-    // ---- Christmas MD3 28dp App Picker Modal (replaces legacy bottom-sheet picker) ----
+    // ---- Material Design 3 28dp App Picker Modal (replaces legacy bottom-sheet picker) ----
 
     private static final class PickerEntry {
         final String label;
@@ -655,7 +727,7 @@ public final class RomStealthUiController {
         oml.bottomMargin = AlwaysStrongMd3.dp(ctx, 10);
         body.addView(overflowMenu, oml);
 
-        // Viewport-bounded 24dp Christmas card hosting recycled ListView (zero HWUI overflow)
+        // Viewport-bounded 24dp MD3 card hosting recycled ListView (zero HWUI overflow)
         FrameLayout listCard = new FrameLayout(ctx);
         listCard.setBackground(AlwaysStrongMd3.roundedRect(
                 pal.card, pal.line, Math.max(1, AlwaysStrongMd3.dp(ctx, 0.8f)), AlwaysStrongMd3.dpf(ctx, 24)));
@@ -895,11 +967,251 @@ public final class RomStealthUiController {
         }, "RomStealthMd3Picker").start();
     }
 
+    // ---- Global Uptime Change Modal (MD3 28dp) ----
+
+    private static long parseLongSafe(String s, long def) {
+        if (TextUtils.isEmpty(s)) return def;
+        try {
+            long v = Long.parseLong(s.trim());
+            return (v >= 0L && v < 315360000L) ? v : def;
+        } catch (Throwable ignored) {
+            return def;
+        }
+    }
+
+    private static String formatDurationShort(long sec) {
+        if (sec < 0L) sec = 0L;
+        long d = sec / 86400L;
+        long h = (sec % 86400L) / 3600L;
+        long m = (sec % 3600L) / 60L;
+        if (d > 0L) {
+            return h > 0L ? (d + "d " + h + "h") : (d + "d");
+        }
+        if (h > 0L) {
+            return m > 0L ? (h + "h " + m + "m") : (h + "h");
+        }
+        return m + "m";
+    }
+
+    private static String buildUptimeSummary(ContentResolver cr) {
+        String mode = Settings.Global.getString(cr, RomStealth.KEY_UPTIME_MODE);
+        if (TextUtils.isEmpty(mode)) mode = RomStealth.UPTIME_MODE_OFF;
+        long off = parseLongSafe(Settings.Global.getString(cr, RomStealth.KEY_UPTIME_OFFSET_SEC), 0L);
+        if (off == 0L) {
+            off = parseLongSafe(SystemProperties.get(RomStealth.PROP_UPTIME_OFFSET, "0"), 0L);
+        }
+        long realSec = Math.max(0L, SystemClock.elapsedRealtime() / 1000L);
+        if (RomStealth.UPTIME_MODE_OFF.equals(mode) || off <= 0L) {
+            return "Off · Real uptime " + formatDurationShort(realSec) + " · Tap to shift";
+        }
+        long effSec = realSec + off;
+        String label = RomStealth.UPTIME_MODE_RANDOM.equals(mode) ? "Random/boot" : "Custom";
+        return label + " (+" + formatDurationShort(off) + ") · Apps see " + formatDurationShort(effSec);
+    }
+
+    private static long randomOffset1To7Days() {
+        SecureRandom sr = new SecureRandom();
+        return 86400L + (long) sr.nextInt(518400);
+    }
+
+    private static void applyGlobalUptime(Context ctx, String mode, long offSec) {
+        if (offSec < 0L || offSec >= 315360000L) offSec = 0L;
+        if (offSec == 0L) mode = RomStealth.UPTIME_MODE_OFF;
+        ContentResolver cr = ctx.getContentResolver();
+        Settings.Global.putString(cr, RomStealth.KEY_UPTIME_MODE, mode);
+        Settings.Global.putString(cr, RomStealth.KEY_UPTIME_OFFSET_SEC, String.valueOf(offSec));
+        try {
+            SystemProperties.set(RomStealth.PROP_UPTIME_OFFSET, String.valueOf(offSec));
+        } catch (Throwable ignored) {}
+    }
+
+    private static void showMd3UptimeDialog(final Context ctx,
+            final AlwaysStrongMd3.Palette pal, final FrameLayout overlayHost,
+            final Runnable onSaved) {
+        final ContentResolver cr = ctx.getContentResolver();
+        String curMode = Settings.Global.getString(cr, RomStealth.KEY_UPTIME_MODE);
+        if (TextUtils.isEmpty(curMode)) curMode = RomStealth.UPTIME_MODE_OFF;
+        final String activeMode = curMode;
+        final long activeOff = parseLongSafe(
+                Settings.Global.getString(cr, RomStealth.KEY_UPTIME_OFFSET_SEC),
+                parseLongSafe(SystemProperties.get(RomStealth.PROP_UPTIME_OFFSET, "0"), 0L));
+        final long realSec = Math.max(0L, SystemClock.elapsedRealtime() / 1000L);
+        final long effSec = realSec + (RomStealth.UPTIME_MODE_OFF.equals(activeMode) ? 0L : activeOff);
+
+        LinearLayout body = new LinearLayout(ctx);
+        body.setOrientation(LinearLayout.VERTICAL);
+        body.setPadding(AlwaysStrongMd3.dp(ctx, 18), 0, AlwaysStrongMd3.dp(ctx, 18), AlwaysStrongMd3.dp(ctx, 16));
+
+        // Live Real vs Effective summary strip
+        LinearLayout infoBox = new LinearLayout(ctx);
+        infoBox.setOrientation(LinearLayout.VERTICAL);
+        infoBox.setPadding(AlwaysStrongMd3.dp(ctx, 14), AlwaysStrongMd3.dp(ctx, 11),
+                AlwaysStrongMd3.dp(ctx, 14), AlwaysStrongMd3.dp(ctx, 11));
+        infoBox.setBackground(AlwaysStrongMd3.roundedRect(pal.field, pal.line,
+                Math.max(1, AlwaysStrongMd3.dp(ctx, 1f)), AlwaysStrongMd3.dpf(ctx, 16)));
+
+        TextView infoLine1 = new TextView(ctx);
+        infoLine1.setText("Real host uptime: " + formatDurationShort(realSec)
+                + "  ·  Effective app uptime: " + formatDurationShort(effSec));
+        infoLine1.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
+        infoLine1.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
+        infoLine1.setTextColor(pal.ink);
+        infoBox.addView(infoLine1);
+
+        TextView infoLine2 = new TextView(ctx);
+        infoLine2.setText("Applies consistently to /proc/uptime, /proc/stat btime, sysinfo, CLOCK_BOOTTIME, and SystemClock. Per-profile offsets take priority when set.");
+        infoLine2.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f);
+        infoLine2.setTextColor(pal.sub);
+        infoLine2.setPadding(0, AlwaysStrongMd3.dp(ctx, 4), 0, 0);
+        infoBox.addView(infoLine2);
+
+        LinearLayout.LayoutParams ibLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        ibLp.bottomMargin = AlwaysStrongMd3.dp(ctx, 12);
+        body.addView(infoBox, ibLp);
+
+        final Dialog[] dlgRef = new Dialog[1];
+
+        final String[] optLabels = new String[]{
+                "Off (Real system uptime)",
+                "Random per boot (1 to 7 days)",
+                "+2 Hours",
+                "+12 Hours",
+                "+1 Day (24h)",
+                "+3 Days (72h)",
+                "+7 Days (168h)",
+                "+14 Days (336h)"
+        };
+        final String[] optModes = new String[]{
+                RomStealth.UPTIME_MODE_OFF,
+                RomStealth.UPTIME_MODE_RANDOM,
+                RomStealth.UPTIME_MODE_CUSTOM,
+                RomStealth.UPTIME_MODE_CUSTOM,
+                RomStealth.UPTIME_MODE_CUSTOM,
+                RomStealth.UPTIME_MODE_CUSTOM,
+                RomStealth.UPTIME_MODE_CUSTOM,
+                RomStealth.UPTIME_MODE_CUSTOM
+        };
+        final long[] optSecs = new long[]{
+                0L, -1L, 7200L, 43200L, 86400L, 259200L, 604800L, 1209600L
+        };
+
+        LinearLayout listCard = AlwaysStrongMd3.makeCard(ctx, pal);
+        for (int i = 0; i < optLabels.length; i++) {
+            final int idx = i;
+            boolean isSel;
+            if (idx == 0) {
+                isSel = RomStealth.UPTIME_MODE_OFF.equals(activeMode) || activeOff == 0L;
+            } else if (idx == 1) {
+                isSel = RomStealth.UPTIME_MODE_RANDOM.equals(activeMode);
+            } else {
+                isSel = RomStealth.UPTIME_MODE_CUSTOM.equals(activeMode) && activeOff == optSecs[idx];
+            }
+
+            LinearLayout row = new LinearLayout(ctx);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            row.setMinimumHeight(AlwaysStrongMd3.dp(ctx, 48));
+            row.setPadding(AlwaysStrongMd3.dp(ctx, 16), AlwaysStrongMd3.dp(ctx, 10),
+                    AlwaysStrongMd3.dp(ctx, 14), AlwaysStrongMd3.dp(ctx, 10));
+            row.setClickable(true);
+            row.setFocusable(true);
+            row.setBackground(AlwaysStrongMd3.pressableBackground(
+                    Color.TRANSPARENT, pal.press, pal.accent, AlwaysStrongMd3.dp(ctx, 2), 0));
+
+            TextView tv = new TextView(ctx);
+            tv.setText(optLabels[idx]);
+            tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f);
+            tv.setTypeface(Typeface.create("sans-serif-medium", isSel ? Typeface.BOLD : Typeface.NORMAL));
+            tv.setTextColor(isSel ? pal.accentSolid : pal.ink);
+            row.addView(tv, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+            if (isSel) {
+                row.addView(AlwaysStrongMd3.makeBadge(ctx, "ACTIVE", pal.accentSoft, pal.accentOnSoft));
+            }
+            row.setOnClickListener(v -> {
+                long nextOff = (optSecs[idx] < 0L) ? randomOffset1To7Days() : optSecs[idx];
+                applyGlobalUptime(ctx, optModes[idx], nextOff);
+                if (onSaved != null) onSaved.run();
+                if (dlgRef[0] != null) dlgRef[0].dismiss();
+                String msg = nextOff == 0L
+                        ? "Global uptime reset to real system time"
+                        : ("Global uptime offset set: +" + formatDurationShort(nextOff));
+                AlwaysStrongMd3.showFloatingToast(overlayHost, msg, pal);
+            });
+            listCard.addView(row);
+            if (i < optLabels.length - 1) {
+                listCard.addView(AlwaysStrongMd3.makeDivider(ctx, pal, 16, 16));
+            }
+        }
+        LinearLayout.LayoutParams lcLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lcLp.bottomMargin = AlwaysStrongMd3.dp(ctx, 12);
+        body.addView(listCard, lcLp);
+
+        // Custom hours input row
+        LinearLayout customRow = new LinearLayout(ctx);
+        customRow.setOrientation(LinearLayout.HORIZONTAL);
+        customRow.setGravity(Gravity.CENTER_VERTICAL);
+
+        final EditText etHours = new EditText(ctx);
+        etHours.setHint("Custom hours (e.g. 48)");
+        etHours.setHintTextColor(pal.faint);
+        etHours.setTextColor(pal.ink);
+        etHours.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f);
+        etHours.setInputType(InputType.TYPE_CLASS_NUMBER);
+        etHours.setSingleLine(true);
+        etHours.setPadding(AlwaysStrongMd3.dp(ctx, 14), AlwaysStrongMd3.dp(ctx, 10),
+                AlwaysStrongMd3.dp(ctx, 14), AlwaysStrongMd3.dp(ctx, 10));
+        etHours.setBackground(AlwaysStrongMd3.roundedRect(pal.field, pal.line,
+                Math.max(1, AlwaysStrongMd3.dp(ctx, 1f)), AlwaysStrongMd3.dpf(ctx, 14)));
+        if (RomStealth.UPTIME_MODE_CUSTOM.equals(activeMode) && activeOff > 0L) {
+            etHours.setText(String.valueOf(Math.max(1L, activeOff / 3600L)));
+        }
+        LinearLayout.LayoutParams etLp = new LinearLayout.LayoutParams(
+                0, AlwaysStrongMd3.dp(ctx, 44), 1f);
+        etLp.rightMargin = AlwaysStrongMd3.dp(ctx, 8);
+        customRow.addView(etHours, etLp);
+
+        TextView applyCustomBtn = AlwaysStrongMd3.makePillButton(ctx, "Apply", true, false, pal, v -> {
+            String raw = etHours.getText() != null ? etHours.getText().toString().trim() : "";
+            long hrs = parseLongSafe(raw, -1L);
+            if (hrs < 0L || hrs > 8760L) {
+                AlwaysStrongMd3.showFloatingToast(overlayHost, "Enter hours between 0 and 8760", pal);
+                return;
+            }
+            long sec = hrs * 3600L;
+            applyGlobalUptime(ctx, sec == 0L ? RomStealth.UPTIME_MODE_OFF : RomStealth.UPTIME_MODE_CUSTOM, sec);
+            if (onSaved != null) onSaved.run();
+            if (dlgRef[0] != null) dlgRef[0].dismiss();
+            AlwaysStrongMd3.showFloatingToast(overlayHost,
+                    sec == 0L ? "Global uptime reset to real" : ("Global uptime offset set: +" + formatDurationShort(sec)),
+                    pal);
+        });
+        customRow.addView(applyCustomBtn);
+        body.addView(customRow);
+
+        ScrollView sv = new ScrollView(ctx);
+        sv.setVerticalScrollBarEnabled(false);
+        sv.addView(body);
+
+        Dialog d = AlwaysStrongMd3.createMd3Dialog(ctx, pal, "Uptime Change", null, null, sv, false);
+        dlgRef[0] = d;
+        d.show();
+    }
+
     // ---- Shared Row Builders ----
 
     private static LinearLayout makeSwitchRow(Context ctx, AlwaysStrongMd3.Palette pal,
             int iconId, int[] gradColors, String title, String subtitle,
             AlwaysStrongMd3.Md3Switch[] swOut,
+            AlwaysStrongMd3.Md3Switch.OnCheckedListener listener) {
+        return makeSwitchRow(ctx, pal, iconId, gradColors, title, subtitle, swOut, null, listener);
+    }
+
+    private static LinearLayout makeSwitchRow(Context ctx, AlwaysStrongMd3.Palette pal,
+            int iconId, int[] gradColors, String title, String subtitle,
+            AlwaysStrongMd3.Md3Switch[] swOut, TextView[] subOut,
             AlwaysStrongMd3.Md3Switch.OnCheckedListener listener) {
         LinearLayout row = new LinearLayout(ctx);
         row.setOrientation(LinearLayout.HORIZONTAL);
@@ -930,6 +1242,7 @@ public final class RomStealthUiController {
         s.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
         s.setTextColor(pal.sub);
         s.setPadding(0, AlwaysStrongMd3.dp(ctx, 2), AlwaysStrongMd3.dp(ctx, 10), 0);
+        if (subOut != null) subOut[0] = s;
         col.addView(s);
         row.addView(col, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 

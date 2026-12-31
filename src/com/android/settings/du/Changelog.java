@@ -1,123 +1,185 @@
-/*
- * Copyright (C) 2015 AospExtended Rom
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *      http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
-
 package com.android.settings.du;
 
-import android.app.Fragment;
-import android.content.res.Resources;
-import android.os.Bundle;
-import android.graphics.Color;
+import android.content.Context;
+import android.content.res.Configuration;
 import android.graphics.Typeface;
-import android.text.Spannable;
-import android.text.SpannableStringBuilder;
-import android.text.style.ForegroundColorSpan;
-import android.text.style.StyleSpan;
-import android.util.Log;
+import android.graphics.drawable.GradientDrawable;
+import android.os.Bundle;
 import android.util.TypedValue;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.LinearLayout;
-import android.widget.LinearLayout.LayoutParams;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
-import com.android.settings.R;
+import com.android.internal.logging.nano.MetricsProto;
 import com.android.settings.SettingsPreferenceFragment;
 
+import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.IOException;
-import java.io.InputStreamReader;
-import java.util.regex.Pattern;
-import java.util.regex.Matcher;
+import java.util.ArrayList;
+import java.util.List;
 
-import com.android.internal.logging.nano.MetricsProto;
-
+/**
+ * Structured, card-based Release Changelog viewer for Nusantara Project EOL (Unofficial).
+ * Replaces legacy raw-TextView dump with clean version cards, category headers,
+ * properly indented bullet lists, and full Dark/Light WCAG AA contrast.
+ */
 public class Changelog extends SettingsPreferenceFragment {
 
     private static final String CHANGELOG_PATH = "/system/etc/Changelog.txt";
 
+    private static int dp(Context ctx, float v) {
+        return Math.round(v * ctx.getResources().getDisplayMetrics().density);
+    }
+
     @Override
-    public View onCreateView(LayoutInflater inflater, ViewGroup container,
-                Bundle savedInstanceState) {
-        InputStreamReader inputReader = null;
-        String text = null;
-        StringBuilder data = new StringBuilder();
+    public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
+        final Context ctx = getContext();
+        final boolean dark = (ctx.getResources().getConfiguration().uiMode
+                & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+        final int bgColor = dark ? 0xFF101113 : 0xFFEFF1F4;
+        final int cardColor = dark ? 0xFF1E2024 : 0xFFFFFFFF;
+        final int inkColor = dark ? 0xFFF2F4F7 : 0xFF16181D;
+        final int subColor = dark ? 0xFFA2A8B3 : 0xFF5B616C;
+        final int accentColor = dark ? 0xFF8AB4F8 : 0xFF1A73E8;
+        final int lineColor = dark ? 0xFF2C3038 : 0xFFE4E7EC;
 
-        Pattern date = Pattern.compile("(={20}|\\d{4}-\\d{2}-\\d{2})");
-        Pattern commit = Pattern.compile("([a-f0-9]{7})");
-        Pattern committer = Pattern.compile("\\[(\\D.*?)]");
-        Pattern title = Pattern.compile("(\\R\\s+[\\*]\\s.*)");
+        ScrollView scroll = new ScrollView(ctx);
+        scroll.setBackgroundColor(bgColor);
+        scroll.setFillViewport(true);
 
-        try {
-            char tmp[] = new char[2048];
-            int numRead;
+        LinearLayout root = new LinearLayout(ctx);
+        root.setOrientation(LinearLayout.VERTICAL);
+        int padH = dp(ctx, 16);
+        root.setPadding(padH, dp(ctx, 10), padH, dp(ctx, 32));
 
-            inputReader = new FileReader(CHANGELOG_PATH);
-            while ((numRead = inputReader.read(tmp)) >= 0) {
-                data.append(tmp, 0, numRead);
-            }
-//            text = data.toString();
-        } catch (IOException e) {
-//            text = getString(R.string.changelog_error);
-        } finally {
-            try {
-                if (inputReader != null) {
-                    inputReader.close();
+        List<String> lines = readLines();
+        if (lines.isEmpty()) {
+            LinearLayout errCard = makeCard(ctx, cardColor);
+            TextView t = new TextView(ctx);
+            t.setText("Changelog Unavailable");
+            t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
+            t.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
+            t.setTextColor(inkColor);
+            errCard.addView(t);
+
+            TextView s = new TextView(ctx);
+            s.setText("Could not read /system/etc/Changelog.txt on this build.");
+            s.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f);
+            s.setTextColor(subColor);
+            s.setPadding(0, dp(ctx, 6), 0, 0);
+            errCard.addView(s);
+            root.addView(errCard);
+            scroll.addView(root);
+            return scroll;
+        }
+
+        LinearLayout currentCard = null;
+        for (String raw : lines) {
+            String line = raw.trim();
+            if (line.isEmpty()) continue;
+
+            if (line.startsWith("[Nusantara ") && line.endsWith("]")) {
+                String titleText = line.substring(1, line.length() - 1).trim();
+                currentCard = makeCard(ctx, cardColor);
+                TextView verTitle = new TextView(ctx);
+                verTitle.setText(titleText);
+                verTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16.5f);
+                verTitle.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
+                verTitle.setTextColor(inkColor);
+                verTitle.setPadding(0, 0, 0, dp(ctx, 6));
+                currentCard.addView(verTitle);
+                root.addView(currentCard);
+            } else if (line.startsWith("[") && line.endsWith("]")) {
+                if (currentCard == null) {
+                    currentCard = makeCard(ctx, cardColor);
+                    root.addView(currentCard);
                 }
-            } catch (IOException e) {
+                String secText = line.substring(1, line.length() - 1).trim();
+                View div = new View(ctx);
+                div.setBackgroundColor(lineColor);
+                LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, dp(ctx, 0.8f)));
+                dlp.topMargin = dp(ctx, 10);
+                dlp.bottomMargin = dp(ctx, 10);
+                div.setLayoutParams(dlp);
+                currentCard.addView(div);
+
+                TextView sec = new TextView(ctx);
+                sec.setText(secText);
+                sec.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f);
+                sec.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
+                sec.setTextColor(accentColor);
+                sec.setPadding(0, 0, 0, dp(ctx, 6));
+                currentCard.addView(sec);
+            } else if (line.startsWith("- ")) {
+                if (currentCard == null) {
+                    currentCard = makeCard(ctx, cardColor);
+                    root.addView(currentCard);
+                }
+                String body = line.substring(2).trim();
+                LinearLayout row = new LinearLayout(ctx);
+                row.setOrientation(LinearLayout.HORIZONTAL);
+                row.setPadding(0, dp(ctx, 3), 0, dp(ctx, 4));
+
+                TextView dot = new TextView(ctx);
+                dot.setText("\u2022");
+                dot.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+                dot.setTextColor(accentColor);
+                dot.setPadding(0, 0, dp(ctx, 8), 0);
+                row.addView(dot);
+
+                TextView tv = new TextView(ctx);
+                tv.setText(body);
+                tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f);
+                tv.setLineSpacing(dp(ctx, 3), 1.0f);
+                tv.setTextColor(inkColor);
+                row.addView(tv, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+                currentCard.addView(row);
+            } else {
+                if (currentCard == null) {
+                    currentCard = makeCard(ctx, cardColor);
+                    root.addView(currentCard);
+                }
+                TextView meta = new TextView(ctx);
+                meta.setText(line);
+                meta.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
+                meta.setTextColor(subColor);
+                meta.setPadding(0, dp(ctx, 2), 0, dp(ctx, 4));
+                currentCard.addView(meta);
             }
         }
 
-        SpannableStringBuilder sb = new SpannableStringBuilder(data);
-        Resources.Theme theme = getContext().getTheme();
-        TypedValue typedValue = new TypedValue();
-        theme.resolveAttribute(android.R.attr.colorAccent, typedValue, true);
-        final int color = getContext().getColor(typedValue.resourceId);
+        scroll.addView(root);
+        return scroll;
+    }
 
-        Matcher m = date.matcher(data);
-        while (m.find()){
-            sb.setSpan(new ForegroundColorSpan(color), m.start(1), m.end(1), Spannable.SPAN_INCLUSIVE_INCLUSIVE);
-            sb.setSpan(new StyleSpan(Typeface.BOLD), m.start(1), m.end(1), Spannable.SPAN_INCLUSIVE_INCLUSIVE);
-        }
-        m = commit.matcher(data);
-        while (m.find()){
-            sb.setSpan(new StyleSpan(Typeface.NORMAL), m.start(1), m.end(1), Spannable.SPAN_INCLUSIVE_INCLUSIVE);
-        }
-        m = committer.matcher(data);
-        while (m.find()){
-            sb.setSpan(new ForegroundColorSpan(color), m.start(1), m.end(1), Spannable.SPAN_INCLUSIVE_INCLUSIVE);
-            sb.setSpan(new StyleSpan(Typeface.NORMAL), m.start(1), m.end(1), Spannable.SPAN_INCLUSIVE_INCLUSIVE);
-        }
-        m = title.matcher(data);
-        while (m.find()){
-            sb.setSpan(new ForegroundColorSpan(color), m.start(1), m.end(1), Spannable.SPAN_INCLUSIVE_INCLUSIVE);
-            sb.setSpan(new StyleSpan(Typeface.BOLD), m.start(1), m.end(1), Spannable.SPAN_INCLUSIVE_INCLUSIVE);
-        }
+    private static List<String> readLines() {
+        List<String> out = new ArrayList<>();
+        try (BufferedReader br = new BufferedReader(new FileReader(CHANGELOG_PATH))) {
+            String l;
+            while ((l = br.readLine()) != null) out.add(l);
+        } catch (IOException ignored) {}
+        return out;
+    }
 
-        final TextView textView = new TextView(getActivity());
-        LinearLayout.LayoutParams llp = new LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT);
-        llp.setMargins(20, 0, 0, 0); // llp.setMargins(left, top, right, bottom);
-        textView.setLayoutParams(llp);
-        textView.setText(sb);
-
-        final ScrollView scrollView = new ScrollView(getActivity());
-        scrollView.addView(textView);
-
-        return scrollView;
+    private static LinearLayout makeCard(Context ctx, int cardColor) {
+        LinearLayout card = new LinearLayout(ctx);
+        card.setOrientation(LinearLayout.VERTICAL);
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(cardColor);
+        bg.setCornerRadius(dp(ctx, 20));
+        card.setBackground(bg);
+        int p = dp(ctx, 18);
+        card.setPadding(p, dp(ctx, 16), p, dp(ctx, 16));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.bottomMargin = dp(ctx, 14);
+        card.setLayoutParams(lp);
+        return card;
     }
 
     @Override

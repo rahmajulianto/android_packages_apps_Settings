@@ -158,9 +158,23 @@ public class RomStealthFragment extends SettingsPreferenceFragment {
     }
 
     @Override
+    public View onCreateView(LayoutInflater inflater, ViewGroup container,
+            Bundle savedInstanceState) {
+        View superView = super.onCreateView(inflater, container, savedInstanceState);
+        return RomStealthUiController.wrapView(this, superView);
+    }
+
+    @Override
+    public void onDestroyView() {
+        RomStealthUiController.onDestroyView(this);
+        super.onDestroyView();
+    }
+
+    @Override
     public void onResume() {
         super.onResume();
         refreshSummaries();
+        RomStealthUiController.refresh(this);
     }
 
     private void bindHideMockSwitch() {

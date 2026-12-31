@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="stealth_sheet_bg">#FFFFFF</color>
-    <color name="stealth_canvas">#F4F7EE</color>
-    <color name="stealth_stroke">#DCE3D1</color>
-    <color name="stealth_tonal">#E7F0D9</color>
-    <color name="stealth_chip_bg">#E2ECCE</color>
-    <color name="stealth_accent">#476810</color>
+    <color name="stealth_canvas">#F7F9FC</color>
+    <color name="stealth_stroke">#D7DEE9</color>
+    <color name="stealth_tonal">#E8EFFA</color>
+    <color name="stealth_chip_bg">#D8E2FF</color>
+    <color name="stealth_accent">#1B6EF3</color>
     <color name="stealth_cta_fg">#FFFFFF</color>
-    <color name="stealth_ripple">#22476810</color>
-    <color name="stealth_check_off">#6F7865</color>
+    <color name="stealth_ripple">#1F1B6EF3</color>
+    <color name="stealth_check_off">#5E6470</color>
 </resources>

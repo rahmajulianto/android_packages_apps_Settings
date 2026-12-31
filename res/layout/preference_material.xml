@@ -14,21 +14,21 @@
 
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:gravity="center_vertical"
-    android:background="@drawable/md3_pref_card_bg"
-    android:paddingLeft="24dp"
-    android:paddingRight="24dp"
+    android:background="@android:color/transparent"
+    android:paddingLeft="16dp"
+    android:paddingRight="16dp"
     android:clipToPadding="false"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:baselineAligned="false"
     android:minHeight="?android:attr/listPreferredItemHeightSmall"
-    android:paddingStart="24dp"
-    android:paddingEnd="24dp">
+    android:paddingStart="16dp"
+    android:paddingEnd="16dp">
     <include layout="@layout/image_frame" />
 
     <RelativeLayout
-        android:paddingTop="16dp"
-        android:paddingBottom="16dp"
+        android:paddingTop="4dp"
+        android:paddingBottom="4dp"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1.0">

@@ -64,6 +64,7 @@ public class SettingsHomepageActivity extends FragmentActivity {
                 View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_STABLE);
 
         setHomepageContainerPaddingTop();
+        com.android.settings.stealth.SettingsUiPolish.applyHomepage(this);
 
 
         final View wingsCard = findViewById(R.id.nad_card_wings);
@@ -122,7 +123,7 @@ public class SettingsHomepageActivity extends FragmentActivity {
         avatarView = root.findViewById(R.id.account_avatar);
         //final AvatarViewMixin avatarViewMixin = new AvatarViewMixin(this, avatarView);
         avatarView.setImageDrawable(getCircularUserIcon(context));
-        avatarView.setColorFilter(0xFFDC2626, android.graphics.PorterDuff.Mode.SRC_IN);
+        avatarView.setColorFilter(getColor(R.color.md3_text_secondary), android.graphics.PorterDuff.Mode.SRC_IN);
         avatarView.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -137,8 +138,10 @@ public class SettingsHomepageActivity extends FragmentActivity {
             // Nusantara 5.8 clean segmented homepage: hide empty contextual card pill
         }
         showFragment(new TopLevelSettings(), R.id.main_content);
-        ((FrameLayout) findViewById(R.id.main_content))
-                .getLayoutTransition().enableTransitionType(LayoutTransition.CHANGING);
+        final FrameLayout mainContent = (FrameLayout) findViewById(R.id.main_content);
+        if (mainContent != null && mainContent.getLayoutTransition() != null) {
+            mainContent.getLayoutTransition().enableTransitionType(LayoutTransition.CHANGING);
+        }
     }
 
     private void showFragment(Fragment fragment, int id) {
@@ -158,12 +161,10 @@ public class SettingsHomepageActivity extends FragmentActivity {
     void setHomepageContainerPaddingTop() {
         final View view = this.findViewById(R.id.homepage_container);
 
-        final int searchBarHeight = getResources().getDimensionPixelSize(R.dimen.search_bar_height);
-        final int searchBarMargin = getResources().getDimensionPixelSize(R.dimen.search_bar_margin);
-
-        // The top padding is the height of action bar(48dp) + top/bottom margins(16dp)
-        final int paddingTop = searchBarHeight + searchBarMargin * 2;
-        view.setPadding(0 /* left */, paddingTop, 0 /* right */, 0 /* bottom */);
+        // iOS 26 layout: search pill floats at bottom, so homepage title starts cleanly at top.
+        if (view != null) {
+            view.setPadding(0 /* left */, 0 /* top */, 0 /* right */, 0 /* bottom */);
+        }
     }
 
     private Drawable getCircularUserIcon(Context context) {

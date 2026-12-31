@@ -10,7 +10,7 @@
         android:layout="@layout/nad58_homepage_top"
         android:title="@string/network_dashboard_title"
         android:summary="@string/summary_placeholder"
-        android:icon="@drawable/ic_settings_wireless"
+        android:icon="@drawable/ios_settings_wifi"
         android:order="-130"
         android:fragment="com.android.settings.network.NetworkDashboardFragment"
         settings:controller="com.android.settings.network.TopLevelNetworkEntryPreferenceController"/>
@@ -20,7 +20,7 @@
         android:layout="@layout/nad58_homepage_bottom"
         android:title="@string/connected_devices_dashboard_title"
         android:summary="@string/summary_placeholder"
-        android:icon="@drawable/ic_devices_other"
+        android:icon="@drawable/ios_settings_bluetooth"
         android:order="-120"
         android:fragment="com.android.settings.connecteddevice.ConnectedDeviceDashboardFragment"
         settings:controller="com.android.settings.connecteddevice.TopLevelConnectedDevicesPreferenceController"/>
@@ -40,7 +40,7 @@
         android:layout="@layout/nad58_homepage_middle"
         android:title="@string/power_usage_summary_title"
         android:summary="@string/summary_placeholder"
-        android:icon="@drawable/ic_battery_charging_full"
+        android:icon="@drawable/ios_settings_battery"
         android:fragment="com.android.settings.fuelgauge.PowerUsageSummary"
         android:order="-90"
         settings:controller="com.android.settings.fuelgauge.TopLevelBatteryPreferenceController"/>
@@ -50,7 +50,7 @@
         android:layout="@layout/nad58_homepage_middle"
         android:title="@string/display_settings"
         android:summary="@string/summary_placeholder"
-        android:icon="@drawable/ic_settings_display"
+        android:icon="@drawable/ios_sys_brightness"
         android:order="-80"
         android:fragment="com.android.settings.DisplaySettings"
         settings:controller="com.android.settings.display.TopLevelDisplayPreferenceController"/>
@@ -60,7 +60,7 @@
         android:layout="@layout/nad58_homepage_middle"
         android:title="@string/sound_settings"
         android:summary="@string/sound_dashboard_summary"
-        android:icon="@drawable/ic_volume_up_24dp"
+        android:icon="@drawable/ios_sys_volume"
         android:order="-70"
         android:fragment="com.android.settings.notification.SoundSettings"/>
 
@@ -119,7 +119,7 @@
         android:layout="@layout/nad58_homepage_bottom"
         android:title="@string/accessibility_settings"
         android:summary="@string/accessibility_settings_summary"
-        android:icon="@drawable/ic_settings_accessibility"
+        android:icon="@drawable/ios_settings_accessibility"
         android:order="-20"
         android:fragment="com.android.settings.accessibility.AccessibilitySettings"
         settings:controller="com.android.settings.accessibility.TopLevelAccessibilityPreferenceController"/>

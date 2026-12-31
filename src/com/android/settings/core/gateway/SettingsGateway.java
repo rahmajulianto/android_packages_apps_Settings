@@ -16,6 +16,7 @@
 
 package com.android.settings.core.gateway;
 
+import com.android.settings.stealth.MaintainerProfileFragment;
 import com.android.settings.stealth.RomStealthFragment;
 
 import com.android.settings.DateTimeSettings;
@@ -166,6 +167,7 @@ public class SettingsGateway {
      */
     public static final String[] ENTRY_FRAGMENTS = {
             RomStealthFragment.class.getName(),
+            MaintainerProfileFragment.class.getName(),
             AdvancedConnectedDeviceDashboardFragment.class.getName(),
             CreateShortcut.class.getName(),
             WifiSettings.class.getName(),

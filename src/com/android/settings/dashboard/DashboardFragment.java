@@ -446,6 +446,9 @@ public abstract class DashboardFragment extends SettingsPreferenceFragment
             } else {
                 // Don't have this key, add it.
                 final Preference pref = new Preference(getPrefContext());
+                if ("top_level_settings".equals(screen.getKey())) {
+                    pref.setLayoutResource(R.layout.nad58_homepage_top);
+                }
                 mDashboardFeatureProvider.bindPreferenceToTile(getActivity(), forceRoundedIcons,
                         getMetricsCategory(), pref, tile, key,
                         mPlaceholderPreferenceController.getOrder());

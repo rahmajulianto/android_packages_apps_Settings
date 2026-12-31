@@ -28,13 +28,11 @@
         android:selectable="false"
         settings:isPreferenceVisible="false"/-->
 
-    <!-- Changelog -->
-    <Preference
-        android:key="changelog"
-        android:order="1"
-        android:title="@string/changelog_title"
-        android:summary="@string/changelog_summary"
-        android:fragment="com.android.settings.du.Changelog" />
+    <com.android.settingslib.widget.LayoutPreference
+        android:key="nad_ios_about_hero"
+        android:order="50"
+        android:layout="@layout/logo_nad"
+        android:selectable="false"/>
 
     <!-- Device name -->
     <com.android.settings.widget.ValidatedEditTextPreference
@@ -48,7 +46,7 @@
     <!-- Account name -->
     <Preference
         android:key="branded_account"
-        android:order="3"
+        android:order="52"
         android:title="@string/my_device_info_account_preference_title"
         android:summary="@string/summary_placeholder"
         settings:controller="com.android.settings.deviceinfo.BrandedAccountPreferenceController"/>
@@ -56,7 +54,7 @@
     <!-- Phone number -->
     <Preference
         android:key="phone_number"
-        android:order="4"
+        android:order="102"
         android:title="@string/status_number"
         android:summary="@string/summary_placeholder"
         android:selectable="true"
@@ -95,10 +93,15 @@
         <intent android:action="android.settings.SHOW_SAFETY_AND_REGULATORY_INFO"/>
     </Preference>
 
+    <PreferenceCategory
+        android:key="about_sim_section"
+        android:order="100"
+        android:title="@string/sim_settings_title" />
+
     <!-- SIM status -->
     <Preference
         android:key="sim_status"
-        android:order="18"
+        android:order="106"
         android:title="@string/sim_status_title"
         settings:keywords="@string/keywords_sim_status"
         android:summary="@string/summary_placeholder"
@@ -107,7 +110,7 @@
     <!-- Model & hardware -->
     <Preference
         android:key="device_model"
-        android:order="31"
+        android:order="4"
         android:title="@string/hardware_info"
         settings:keywords="@string/keywords_model_and_hardware"
         android:summary="@string/summary_placeholder"
@@ -117,7 +120,7 @@
     <!-- IMEI -->
     <Preference
         android:key="imei_info"
-        android:order="32"
+        android:order="110"
         android:title="@string/status_imei"
         settings:keywords="@string/keywords_imei_info"
         android:summary="@string/summary_placeholder"
@@ -126,16 +129,21 @@
     <!-- Android version -->
     <Preference
         android:key="firmware_version"
-        android:order="42"
+        android:order="3"
         android:title="@string/firmware_version"
         android:summary="@string/summary_placeholder"
         android:fragment="com.android.settings.deviceinfo.firmwareversion.FirmwareVersionSettings"
         settings:controller="com.android.settings.deviceinfo.firmwareversion.FirmwareVersionPreferenceController"/>
 
+    <PreferenceCategory
+        android:key="about_network_section"
+        android:order="59"
+        android:title="@string/network_dashboard_title" />
+
     <!--IP address -->
     <Preference
         android:key="wifi_ip_address"
-        android:order="44"
+        android:order="62"
         android:title="@string/wifi_ip_address"
         android:summary="@string/summary_placeholder"
         android:selectable="false"
@@ -145,7 +153,7 @@
     <!-- Wi-Fi MAC address -->
     <Preference
         android:key="wifi_mac_address"
-        android:order="45"
+        android:order="60"
         android:title="@string/status_wifi_mac_address"
         android:summary="@string/summary_placeholder"
         android:selectable="false"
@@ -154,7 +162,7 @@
     <!-- Bluetooth address -->
     <Preference
         android:key="bt_address"
-        android:order="44"
+        android:order="61"
         android:title="@string/status_bt_address"
         android:summary="@string/summary_placeholder"
         android:selectable="false"
@@ -163,7 +171,7 @@
     <!-- Build number -->
     <Preference
         android:key="build_number"
-        android:order="47"
+        android:order="5"
         android:title="@string/build_number"
         android:summary="@string/summary_placeholder"
         settings:allowDividerAbove="true"
@@ -173,7 +181,7 @@
     <!-- Up time -->
     <Preference
         android:key="status_up_time"
-        android:order="46"
+        android:order="63"
         android:title="@string/status_up_time"
         android:summary="@string/summary_placeholder"/>
 

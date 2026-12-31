@@ -71,8 +71,14 @@ public class SettingsBaseActivity extends FragmentActivity {
         final long startTime = System.currentTimeMillis();
         getLifecycle().addObserver(new HideNonSystemOverlayMixin(this));
 
+        final boolean windowNoTitle;
         final TypedArray theme = getTheme().obtainStyledAttributes(android.R.styleable.Theme);
-        if (!theme.getBoolean(android.R.styleable.Theme_windowNoTitle, false)) {
+        try {
+            windowNoTitle = theme.getBoolean(android.R.styleable.Theme_windowNoTitle, false);
+        } finally {
+            theme.recycle();
+        }
+        if (!windowNoTitle && !getWindow().hasFeature(Window.FEATURE_ACTION_BAR)) {
             requestWindowFeature(Window.FEATURE_NO_TITLE);
         }
         // Apply SetupWizard light theme during setup flow. This is for SubSettings pages.
@@ -84,8 +90,8 @@ public class SettingsBaseActivity extends FragmentActivity {
         final Toolbar toolbar = findViewById(R.id.action_bar);
         final View headerWrap = findViewById(R.id.nad58_header_wrap);
         final View contentFrame = findViewById(R.id.content_frame);
-        if (theme.getBoolean(android.R.styleable.Theme_windowNoTitle, false)) {
-            toolbar.setVisibility(View.GONE);
+        if (windowNoTitle) {
+            if (toolbar != null) toolbar.setVisibility(View.GONE);
             if (headerWrap != null) headerWrap.setVisibility(View.GONE);
             if (contentFrame != null) {
                 contentFrame.setBackgroundColor(getColor(R.color.md3_surface_bg));
@@ -93,8 +99,19 @@ public class SettingsBaseActivity extends FragmentActivity {
             }
             return;
         }
-        toolbar.setTitleTextColor(0x00000000);
-        setActionBar(toolbar);
+        if (toolbar != null) {
+            toolbar.setTitleTextColor(0x00000000);
+            if (!getWindow().hasFeature(Window.FEATURE_ACTION_BAR)) {
+                try {
+                    setActionBar(toolbar);
+                } catch (IllegalStateException e) {
+                    Log.w(TAG, "Decor already owns ActionBar on relaunch, hiding custom Toolbar", e);
+                    toolbar.setVisibility(View.GONE);
+                }
+            } else {
+                toolbar.setVisibility(View.GONE);
+            }
+        }
         if (contentFrame != null) {
             contentFrame.setClipToOutline(true);
         }
@@ -136,6 +153,7 @@ public class SettingsBaseActivity extends FragmentActivity {
     protected void onPostCreate(@Nullable Bundle savedInstanceState) {
         super.onPostCreate(savedInstanceState);
         suppressSmallToolbarTitle();
+        com.android.settings.stealth.SettingsUiPolish.applySubpage(this);
     }
 
     @Override
