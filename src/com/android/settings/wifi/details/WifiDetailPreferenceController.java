@@ -27,10 +27,6 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
-import android.graphics.Bitmap;
-import android.graphics.drawable.BitmapDrawable;
-import android.graphics.drawable.Drawable;
-import android.graphics.drawable.VectorDrawable;
 import android.net.ConnectivityManager;
 import android.net.ConnectivityManager.NetworkCallback;
 import android.net.LinkAddress;
@@ -46,26 +42,28 @@ import android.net.wifi.WifiInfo;
 import android.net.wifi.WifiManager;
 import android.os.CountDownTimer;
 import android.os.Handler;
+import android.text.SpannableString;
+import android.text.Spanned;
 import android.text.TextUtils;
+import android.text.style.TtsSpan;
 import android.util.FeatureFlagUtils;
 import android.util.Log;
-import android.widget.ImageView;
 import android.widget.Toast;
 
 import androidx.annotation.VisibleForTesting;
 import androidx.core.text.BidiFormatter;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceCategory;
+import androidx.preference.PreferenceGroup;
 import androidx.preference.PreferenceFragmentCompat;
 import androidx.preference.PreferenceScreen;
 
 import com.android.settings.R;
-import com.android.settings.Utils;
 import com.android.settings.core.FeatureFlags;
 import com.android.settings.core.PreferenceControllerMixin;
 import com.android.settings.datausage.WifiDataUsageSummaryPreferenceController;
 import com.android.settings.development.featureflags.FeatureFlagPersistent;
-import com.android.settings.widget.EntityHeaderController;
+import com.android.settings.wifi.WifiConnectListener;
 import com.android.settings.wifi.WifiDialog;
 import com.android.settings.wifi.WifiDialog.WifiDialogListener;
 import com.android.settings.wifi.WifiUtils;
@@ -76,8 +74,6 @@ import com.android.settingslib.core.lifecycle.Lifecycle;
 import com.android.settingslib.core.lifecycle.LifecycleObserver;
 import com.android.settingslib.core.lifecycle.events.OnPause;
 import com.android.settingslib.core.lifecycle.events.OnResume;
-import com.android.settingslib.widget.ActionButtonsPreference;
-import com.android.settingslib.widget.LayoutPreference;
 import com.android.settingslib.wifi.AccessPoint;
 import com.android.settingslib.wifi.WifiTracker;
 import com.android.settingslib.wifi.WifiTrackerFactory;
@@ -101,12 +97,23 @@ public class WifiDetailPreferenceController extends AbstractPreferenceController
     private static final String TAG = "WifiDetailsPrefCtrl";
     private static final boolean DEBUG = Log.isLoggable(TAG, Log.DEBUG);
 
-    @VisibleForTesting
-    static final String KEY_HEADER = "connection_header";
+    private static final String KEY_STATUS_PREF = "connection_status";
     @VisibleForTesting
     static final String KEY_DATA_USAGE_HEADER = "status_header";
     @VisibleForTesting
-    static final String KEY_BUTTONS_PREF = "buttons";
+    static final String KEY_FORGET_PREF = "forget_network";
+    @VisibleForTesting
+    static final String KEY_JOIN_PREF = "join_network";
+    @VisibleForTesting
+    static final String KEY_SIGN_IN_PREF = "sign_in_network";
+    @VisibleForTesting
+    static final String KEY_PASSWORD_PREF = "password";
+    @VisibleForTesting
+    static final String KEY_SHARE_PREF = "share_network";
+    private static final String KEY_ACTIONS_CATEGORY = "actions_category";
+    private static final String KEY_PASSWORD_CATEGORY = "password_category";
+    private static final String KEY_METERED_CATEGORY = "metered_category";
+    private static final String KEY_OPTIONS_CATEGORY = "options_category";
     @VisibleForTesting
     static final String KEY_SIGNAL_STRENGTH_PREF = "signal_strength";
     @VisibleForTesting
@@ -170,8 +177,15 @@ public class WifiDetailPreferenceController extends AbstractPreferenceController
     private WifiManager.ActionListener mConnectListener;
 
     // UI elements - in order of appearance
-    private ActionButtonsPreference mButtonsPref;
-    private EntityHeaderController mEntityHeaderController;
+    private PreferenceCategory mActionsCategory;
+    private Preference mForgetPref;
+    private Preference mJoinPref;
+    private Preference mSignInPref;
+    private PreferenceCategory mPasswordCategory;
+    private PreferenceCategory mMeteredCategory;
+    private PreferenceCategory mOptionsCategory;
+    private Preference mSharePref;
+    private Preference mStatusPref;
     private Preference mSignalStrengthPref;
     private Preference mTxLinkSpeedPref;
     private Preference mRxLinkSpeedPref;
@@ -189,7 +203,6 @@ public class WifiDetailPreferenceController extends AbstractPreferenceController
     Preference mDataUsageSummaryPref;
     WifiDataUsageSummaryPreferenceController mSummaryHeaderController;
 
-    private final IconInjector mIconInjector;
     private final IntentFilter mFilter;
     private final BroadcastReceiver mReceiver = new BroadcastReceiver() {
         @Override
@@ -305,7 +318,7 @@ public class WifiDetailPreferenceController extends AbstractPreferenceController
             MetricsFeatureProvider metricsFeatureProvider) {
         return new WifiDetailPreferenceController(
                 accessPoint, connectivityManager, context, fragment, handler, lifecycle,
-                wifiManager, metricsFeatureProvider, new IconInjector(context));
+                wifiManager, metricsFeatureProvider);
     }
 
     @VisibleForTesting
@@ -317,8 +330,7 @@ public class WifiDetailPreferenceController extends AbstractPreferenceController
             Handler handler,
             Lifecycle lifecycle,
             WifiManager wifiManager,
-            MetricsFeatureProvider metricsFeatureProvider,
-            IconInjector injector) {
+            MetricsFeatureProvider metricsFeatureProvider) {
         super(context);
 
         mAccessPoint = accessPoint;
@@ -329,7 +341,6 @@ public class WifiDetailPreferenceController extends AbstractPreferenceController
         mWifiConfig = accessPoint.getConfig();
         mWifiManager = wifiManager;
         mMetricsFeatureProvider = metricsFeatureProvider;
-        mIconInjector = injector;
 
         mFilter = new IntentFilter();
         mFilter.addAction(WifiManager.NETWORK_STATE_CHANGED_ACTION);
@@ -380,20 +391,20 @@ public class WifiDetailPreferenceController extends AbstractPreferenceController
 
         setupEntityHeader(screen);
 
-        mButtonsPref = ((ActionButtonsPreference) screen.findPreference(KEY_BUTTONS_PREF))
-                .setButton1Text(R.string.forget)
-                .setButton1Icon(R.drawable.ic_settings_delete)
-                .setButton1OnClickListener(view -> forgetNetwork())
-                .setButton2Text(R.string.wifi_sign_in_button_text)
-                .setButton2Icon(R.drawable.ic_settings_sign_in)
-                .setButton2OnClickListener(view -> signIntoNetwork())
-                .setButton3Text(R.string.wifi_connect)
-                .setButton3Icon(R.drawable.ic_settings_wireless)
-                .setButton3OnClickListener(view -> connectNetwork())
-                .setButton3Enabled(true)
-                .setButton4Text(R.string.share)
-                .setButton4Icon(R.drawable.ic_qrcode_24dp)
-                .setButton4OnClickListener(view -> shareNetwork());
+        mActionsCategory = screen.findPreference(KEY_ACTIONS_CATEGORY);
+        mForgetPref = setUpAction(screen, KEY_FORGET_PREF, this::forgetNetwork);
+        mJoinPref = setUpAction(screen, KEY_JOIN_PREF, this::connectNetwork);
+        mSignInPref = setUpAction(screen, KEY_SIGN_IN_PREF, this::signIntoNetwork);
+
+        mPasswordCategory = screen.findPreference(KEY_PASSWORD_CATEGORY);
+        setUpAction(screen, KEY_PASSWORD_PREF, this::shareNetwork)
+                .setSummary(getHiddenPassword());
+        mMeteredCategory = screen.findPreference(KEY_METERED_CATEGORY);
+        mOptionsCategory = screen.findPreference(KEY_OPTIONS_CATEGORY);
+        mSharePref = setUpAction(screen, KEY_SHARE_PREF, this::shareNetwork);
+        mStatusPref = screen.findPreference(KEY_STATUS_PREF);
+        updatePreference(mStatusPref,
+                mAccessPoint.getSettingsSummary(true /*convertSavedAsDisconnected*/));
 
         mSignalStrengthPref = screen.findPreference(KEY_SIGNAL_STRENGTH_PREF);
         mTxLinkSpeedPref = screen.findPreference(KEY_TX_LINK_SPEED);
@@ -412,43 +423,44 @@ public class WifiDetailPreferenceController extends AbstractPreferenceController
         mIpv6AddressPref = screen.findPreference(KEY_IPV6_ADDRESSES_PREF);
 
         mSecurityPref.setSummary(mAccessPoint.getSecurityString(/* concise */ false));
+        refreshButtons();
+    }
+
+    private static Preference setUpAction(PreferenceScreen screen, String key, Runnable action) {
+        final Preference preference = screen.findPreference(key);
+        preference.setOnPreferenceClickListener(p -> {
+            action.run();
+            return true;
+        });
+        return preference;
+    }
+
+    /** A fixed number of dots, so that not even the length of the password is shown. */
+    private CharSequence getHiddenPassword() {
+        final SpannableString dots = new SpannableString(
+                "\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022");
+        dots.setSpan(new TtsSpan.TextBuilder(
+                mContext.getString(R.string.wifi_password_hidden)).build(),
+                0, dots.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        return dots;
     }
 
     private void setupEntityHeader(PreferenceScreen screen) {
-        LayoutPreference headerPref = screen.findPreference(KEY_HEADER);
-
         if (usingDataUsageHeader(mContext)) {
-            headerPref.setVisible(false);
             mDataUsageSummaryPref = screen.findPreference(KEY_DATA_USAGE_HEADER);
             mDataUsageSummaryPref.setVisible(true);
             mSummaryHeaderController =
                 new WifiDataUsageSummaryPreferenceController(mFragment.getActivity(),
                         mLifecycle, (PreferenceFragmentCompat) mFragment, mAccessPoint.getSsid());
-            return;
         }
-
-        mEntityHeaderController =
-                EntityHeaderController.newInstance(
-                        mFragment.getActivity(), mFragment,
-                        headerPref.findViewById(R.id.entity_header));
-
-        ImageView iconView = headerPref.findViewById(R.id.entity_header_icon);
-
-        iconView.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
-
-        mEntityHeaderController.setLabel(mAccessPoint.getTitle());
     }
 
     private void refreshEntityHeader() {
         if (usingDataUsageHeader(mContext)) {
             mSummaryHeaderController.updateState(mDataUsageSummaryPref);
-        } else {
-            mEntityHeaderController
-                    .setSummary(
-                            mAccessPoint.getSettingsSummary(true /*convertSavedAsDisconnected*/))
-                    .setRecyclerView(mFragment.getListView(), mLifecycle)
-                    .done(mFragment.getActivity(), true /* rebind */);
         }
+        updatePreference(mStatusPref,
+                mAccessPoint.getSettingsSummary(true /*convertSavedAsDisconnected*/));
     }
 
     private void updateNetworkInfo() {
@@ -576,46 +588,8 @@ public class WifiDetailPreferenceController extends AbstractPreferenceController
             return;
         }
         mRssiSignalLevel = signalLevel;
-        Drawable wifiIcon = mIconInjector.getIcon(mRssiSignalLevel);
-
-        if (mEntityHeaderController != null) {
-            mEntityHeaderController
-                    .setIcon(redrawIconForHeader(wifiIcon)).done(mFragment.getActivity(),
-                            true /* rebind */);
-        }
-
-        Drawable wifiIconDark = wifiIcon.getConstantState().newDrawable().mutate();
-        wifiIconDark.setTintList(Utils.getColorAttr(mContext, android.R.attr.colorControlNormal));
-        mSignalStrengthPref.setIcon(wifiIconDark);
-
         mSignalStrengthPref.setSummary(mSignalStr[mRssiSignalLevel]);
         mSignalStrengthPref.setVisible(true);
-    }
-
-    private Drawable redrawIconForHeader(Drawable original) {
-        final int iconSize = mContext.getResources().getDimensionPixelSize(
-                R.dimen.wifi_detail_page_header_image_size);
-        final int actualWidth = original.getMinimumWidth();
-        final int actualHeight = original.getMinimumHeight();
-
-        if ((actualWidth == iconSize && actualHeight == iconSize)
-                || !VectorDrawable.class.isInstance(original)) {
-            return original;
-        }
-
-        // clear tint list to make sure can set 87% black after enlarge
-        original.setTintList(null);
-
-        // enlarge icon size
-        final Bitmap bitmap = Utils.createBitmap(original,
-                iconSize /*width*/,
-                iconSize /*height*/);
-        Drawable newIcon = new BitmapDrawable(null /*resource*/, bitmap);
-
-        // config color for 87% black after enlarge
-        newIcon.setTintList(Utils.getColorAttr(mContext, android.R.attr.textColorPrimary));
-
-        return newIcon;
     }
 
     private void refreshFrequency() {
@@ -698,9 +672,14 @@ public class WifiDetailPreferenceController extends AbstractPreferenceController
             return mWifiInfo.getMacAddress();
         }
 
+        // Which address a network will see is not known before it is saved.
+        if (mWifiConfig == null && !mAccessPoint.isPasspointConfig()) {
+            return null;
+        }
+
         // return randomized MAC address
-        if (mWifiConfig != null &&
-                mWifiConfig.macRandomizationSetting == WifiConfiguration.RANDOMIZATION_PERSISTENT) {
+        if (mWifiConfig != null
+                && mWifiConfig.macRandomizationSetting == WifiConfiguration.RANDOMIZATION_PERSISTENT) {
             return mWifiConfig.getRandomizedMacAddress().toString();
         }
 
@@ -725,22 +704,37 @@ public class WifiDetailPreferenceController extends AbstractPreferenceController
 
     private void refreshButtons() {
         // Ephemeral network won't be removed permanently, but be putted in blacklist.
-        mButtonsPref.setButton1Text(
-                mIsEphemeral ? R.string.wifi_disconnect_button_text : R.string.forget);
+        mForgetPref.setTitle(mIsEphemeral
+                ? R.string.wifi_disconnect_this_network : R.string.wifi_forget_this_network);
 
         boolean canForgetNetwork = canForgetNetwork();
         boolean canSignIntoNetwork = canSignIntoNetwork();
         boolean canConnectNetwork = canConnectNetwork();
         boolean canShareNetwork = canShareNetwork();
 
-        mButtonsPref.setButton1Visible(canForgetNetwork);
-        mButtonsPref.setButton2Visible(canSignIntoNetwork);
-        mButtonsPref.setButton3Visible(canConnectNetwork);
-        mButtonsPref.setButton4Visible(canShareNetwork);
-        mButtonsPref.setVisible(canForgetNetwork
-                || canSignIntoNetwork
-                || canConnectNetwork
-                || canShareNetwork);
+        mForgetPref.setVisible(canForgetNetwork);
+        mSignInPref.setVisible(canSignIntoNetwork);
+        mJoinPref.setVisible(canConnectNetwork);
+        mActionsCategory.setVisible(canForgetNetwork || canSignIntoNetwork || canConnectNetwork);
+
+        final int security = mAccessPoint.getSecurity();
+        mPasswordCategory.setVisible(canShareNetwork && security != AccessPoint.SECURITY_NONE
+                && security != AccessPoint.SECURITY_OWE);
+
+        // A network that was never joined has no settings of its own yet.
+        final boolean hasSettings = mWifiConfig != null || mIsEphemeral;
+        mMeteredCategory.setVisible(mWifiConfig != null);
+        mSharePref.setVisible(canShareNetwork);
+        mOptionsCategory.setVisible(hasSettings && hasVisibleChild(mOptionsCategory));
+    }
+
+    private static boolean hasVisibleChild(PreferenceGroup group) {
+        for (int i = 0; i < group.getPreferenceCount(); i++) {
+            if (group.getPreference(i).isVisible()) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private boolean canConnectNetwork() {
@@ -948,22 +942,6 @@ public class WifiDetailPreferenceController extends AbstractPreferenceController
         }
     }
 
-    /**
-     * Wrapper for testing compatibility.
-     */
-    @VisibleForTesting
-    static class IconInjector {
-        private final Context mContext;
-
-        public IconInjector(Context context) {
-            mContext = context;
-        }
-
-        public Drawable getIcon(int level) {
-            return mContext.getDrawable(Utils.getWifiIconResource(level)).mutate();
-        }
-    }
-
     private boolean usingDataUsageHeader(Context context) {
         return FeatureFlagUtils.isEnabled(context, FeatureFlags.WIFI_DETAILS_DATAUSAGE_HEADER);
     }
@@ -971,6 +949,11 @@ public class WifiDetailPreferenceController extends AbstractPreferenceController
     @VisibleForTesting
     void connectNetwork() {
         final Activity activity = mFragment.getActivity();
+        if (mWifiConfig == null && !mAccessPoint.isActive() && !mAccessPoint.isPasspoint()
+                && !mAccessPoint.isPasspointConfig()) {
+            joinNewNetwork();
+            return;
+        }
         // error handling, connected/saved network should have mWifiConfig.
         if (mWifiConfig == null) {
             Toast.makeText(activity,
@@ -988,6 +971,28 @@ public class WifiDetailPreferenceController extends AbstractPreferenceController
             // Enable Wi-Fi automatically to connect AP
             updateConnectingState(STATE_ENABLE_WIFI);
         }
+    }
+
+    /** Joins a network that is not saved yet, in the same way as a tap in the network list. */
+    private void joinNewNetwork() {
+        if (WifiUtils.getConnectingType(mAccessPoint) == WifiUtils.CONNECT_TYPE_OPEN_NETWORK) {
+            mAccessPoint.generateOpenNetworkConfig();
+            connectNewNetwork(mAccessPoint.getConfig());
+        } else {
+            ((WifiNetworkDetailsFragment) mFragment).showConnectDialog(mAccessPoint);
+        }
+    }
+
+    /** Connects and returns to the network list, which shows the progress. */
+    void connectNewNetwork(WifiConfiguration config) {
+        if (config == null) {
+            return;
+        }
+        final Activity activity = mFragment.getActivity();
+        mMetricsFeatureProvider.action(activity, SettingsEnums.ACTION_WIFI_CONNECT,
+                false /* isSavedNetwork */);
+        mWifiManager.connect(config, new WifiConnectListener(activity.getApplicationContext()));
+        activity.finish();
     }
 
     private void updateConnectingState(int state) {
@@ -1081,24 +1086,22 @@ public class WifiDetailPreferenceController extends AbstractPreferenceController
         switch (state) {
             case STATE_ENABLE_WIFI:
             case STATE_CONNECTING:
-                mButtonsPref.setButton3Text(R.string.wifi_connecting)
-                        .setButton3Enabled(false);
+                mJoinPref.setTitle(R.string.wifi_connecting);
+                mJoinPref.setEnabled(false);
                 break;
             case STATE_CONNECTED:
                 // init button state and set as invisible
-                mButtonsPref.setButton3Text(R.string.wifi_connect)
-                        .setButton3Icon(R.drawable.ic_settings_wireless)
-                        .setButton3Enabled(true)
-                        .setButton3Visible(false);
+                mJoinPref.setTitle(R.string.wifi_join_this_network);
+                mJoinPref.setEnabled(true);
+                refreshButtons();
                 break;
             case STATE_DISCONNECTED:
             case STATE_NOT_IN_RANGE:
             case STATE_FAILED:
             case STATE_ENABLE_WIFI_FAILED:
-                mButtonsPref.setButton3Text(R.string.wifi_connect)
-                        .setButton3Icon(R.drawable.ic_settings_wireless)
-                        .setButton3Enabled(true)
-                        .setButton3Visible(true);
+                mJoinPref.setTitle(R.string.wifi_join_this_network);
+                mJoinPref.setEnabled(true);
+                refreshButtons();
                 break;
             default:
                 Log.e(TAG, "Invalid connect button state : " + state);

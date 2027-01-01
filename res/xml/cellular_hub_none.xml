@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:settings="http://schemas.android.com/apk/res-auto"
+    android:key="cellular_hub_none"
+    android:title="@string/cellular_title">
+
+    <com.android.settings.stealth.IosHeroPreference
+        android:key="cellular_hero"
+        android:title="@string/cellular_title"
+        android:icon="@drawable/cellular_hero_icon"
+        android:summary="@string/cellular_hero_text"
+        settings:searchable="false" />
+
+    <PreferenceCategory
+        android:key="no_sim_group"
+        android:layout="@layout/preference_category_no_label">
+        <Preference
+            android:key="no_sim"
+            android:title="@string/cellular_no_sim"
+            android:layout="@layout/ios_row_value"
+            android:selectable="false"
+            settings:searchable="false" />
+    </PreferenceCategory>
+
+    <com.android.settings.stealth.IosFooterPreference
+        android:key="no_sim_footer"
+        android:title="@string/cellular_no_sim_footer"
+        settings:searchable="false" />
+
+    <PreferenceCategory
+        android:key="add_more_group"
+        android:layout="@layout/preference_category_no_label">
+        <com.android.settingslib.RestrictedPreference
+            android:key="add_more"
+            android:title="@string/mobile_network_list_add_more"
+            settings:isPreferenceVisible="false"
+            settings:userRestriction="no_config_mobile_networks"
+            settings:useAdminDisabledSummary="true"
+            settings:searchable="false">
+            <intent android:action="android.telephony.euicc.action.PROVISION_EMBEDDED_SUBSCRIPTION">
+                <extra
+                    android:name="android.telephony.euicc.extra.FORCE_PROVISION"
+                    android:value="true" />
+            </intent>
+        </com.android.settingslib.RestrictedPreference>
+    </PreferenceCategory>
+
+</PreferenceScreen>

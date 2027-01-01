@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cellular_title">Seluler</string>
+    <string name="cellular_hero_text">Cari tahu berapa banyak data yang Anda gunakan, atur pembatasan data, dan kelola pengaturan operator seperti pemilihan jaringan dan APN.</string>
+    <string name="cellular_hero_text_esim">Cari tahu berapa banyak data yang Anda gunakan, atur pembatasan data, dan kelola pengaturan operator seperti eSIM dan panggilan Wi\u2011Fi.</string>
+    <string name="cellular_on">Nyala</string>
+    <string name="cellular_off">Mati</string>
+    <string name="cellular_data">Data Seluler</string>
+    <string name="cellular_options">Pilihan Data Seluler</string>
+    <string name="cellular_roaming_on">Roaming Nyala</string>
+    <string name="cellular_roaming_off">Roaming Mati</string>
+    <string name="cellular_hotspot">Hotspot Pribadi</string>
+    <string name="cellular_data_footer">Matikan data seluler agar semua data dibatasi untuk hanya menggunakan Wi\u2011Fi, termasuk email, penelusuran web, dan pemberitahuan push.</string>
+    <string name="cellular_voice_line">Saluran Suara Default</string>
+    <string name="cellular_sms_line">Saluran SMS Default</string>
+    <string name="cellular_sims">SIM</string>
+    <string name="cellular_sim_number">SIM %1$d</string>
+    <string name="cellular_line_on">Nyalakan Saluran Ini</string>
+    <string name="cellular_my_number">Nomor Saya</string>
+    <string name="cellular_label">Label Paket Seluler</string>
+    <string name="cellular_network_selection">Pemilihan Jaringan</string>
+    <string name="cellular_sim_pin">PIN SIM</string>
+    <string name="cellular_voice_and_data">Suara &amp; Data</string>
+    <string name="cellular_data_roaming">Roaming Data</string>
+    <string name="cellular_usage">Penggunaan</string>
+    <string name="cellular_switching">Izinkan Data Seluler Saat Menelepon</string>
+    <string name="cellular_switching_footer">Jika fitur ini dinyalakan, <xliff:g id="line" xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">%1$s</xliff:g> dapat menyediakan data seluler selama Anda menelepon dengan saluran tersebut.</string>
+    <string name="cellular_current_period">Periode Saat Ini</string>
+    <string name="cellular_current_roaming">Roaming Periode Saat Ini</string>
+    <string name="cellular_show_all">Tampilkan Semua</string>
+    <string name="cellular_usage_footer">Penggunaan <xliff:g id="period" xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">%1$s</xliff:g> menurut hitungan ponsel ini. Hitungan operator dapat berbeda.</string>
+    <string name="cellular_usage_unavailable">Tidak tersedia</string>
+    <string name="cellular_no_sim">Tidak Ada SIM</string>
+    <string name="cellular_no_sim_footer">Masukkan SIM untuk menggunakan data seluler, panggilan, dan pesan.</string>
+    <string name="cellular_learn_more">Lebih\u00A0lanjut...</string>
+    <string name="cellular_learn_more_body">Kelola penggunaan data seluler, roaming, saluran suara dan SMS default, APN operator, serta Mode Data Rendah untuk membatasi data latar belakang aplikasi.</string>
+    <string name="cellular_system_services">Layanan Sistem</string>
+    <string name="cellular_data_mode">Mode Data</string>
+    <string name="cellular_data_mode_standard">Standar</string>
+    <string name="cellular_data_mode_low">Mode Data Rendah</string>
+    <string name="cellular_data_mode_footer">Standar mengizinkan pembaruan otomatis dan tugas latar belakang menggunakan data seluler.\n\nMode Data Rendah mengaktifkan Penghemat Data Android untuk menjeda penggunaan data latar belakang aplikasi.</string>
+    <string name="cellular_keywords">seluler, jaringan seluler, kartu sim, dual sim, data, panggilan, sms, mode data</string>
+</resources>

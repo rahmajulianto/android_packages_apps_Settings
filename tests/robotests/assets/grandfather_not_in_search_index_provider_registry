@@ -1,3 +1,5 @@
 com.android.settings.display.FontSizePreferenceFragmentForSetupWizard
 com.android.settings.display.ScreenZoomPreferenceFragmentForSetupWizard
 com.android.settings.search.FakeSettingsFragment
+com.android.settings.network.telephony.CellularOptionsFragment
+com.android.settings.network.telephony.LineChoiceFragment

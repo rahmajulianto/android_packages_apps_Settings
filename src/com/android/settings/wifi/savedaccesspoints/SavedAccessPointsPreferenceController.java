@@ -135,6 +135,7 @@ public class SavedAccessPointsPreferenceController extends BasePreferenceControl
             if (preference == null) {
                 preference = new AccessPointPreference(ap, prefContext, mUserBadgeCache, true);
                 preference.setKey(key);
+                preference.setLayoutResource(R.layout.wifi_link_row);
                 preference.setIcon(null);
                 preference.setOnPreferenceClickListener(this);
                 mPreferenceGroup.addPreference(preference);

@@ -43,11 +43,12 @@
         android:padding="4dp">
         <Button
             android:id="@+id/confirm"
+            style="@style/Widget.Glass.Button.Primary"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/storage_menu_format"
             android:textColor="@android:color/white"
-            android:backgroundTint="@color/storage_wizard_button_red" />
+            android:backgroundTint="@color/glass_destructive" />
     </FrameLayout>
 
 </LinearLayout>

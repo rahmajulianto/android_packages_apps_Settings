@@ -36,6 +36,7 @@ import com.android.settings.R;
 import com.android.settings.dashboard.RestrictedDashboardFragment;
 import com.android.settings.wifi.WifiConfigUiBase;
 import com.android.settings.wifi.WifiDialog;
+import com.android.settings.wifi.dpp.WifiDppUtils;
 import com.android.settingslib.RestrictedLockUtils;
 import com.android.settingslib.RestrictedLockUtilsInternal;
 import com.android.settingslib.core.AbstractPreferenceController;
@@ -54,6 +55,7 @@ public class WifiNetworkDetailsFragment extends RestrictedDashboardFragment impl
         WifiDialog.WifiDialogListener {
 
     private static final String TAG = "WifiNetworkDetailsFrg";
+    private static final int CONNECT_DIALOG_ID = WIFI_DIALOG_ID + 1;
 
     @VisibleForTesting
     boolean mIsUiRestricted;
@@ -71,6 +73,12 @@ public class WifiNetworkDetailsFragment extends RestrictedDashboardFragment impl
         super.onCreate(icicle);
         setIfOnlyAvailableForAdmins(true);
         mIsUiRestricted = isUiRestricted();
+    }
+
+    @Override
+    public void onActivityCreated(Bundle savedInstanceState) {
+        super.onActivityCreated(savedInstanceState);
+        getActivity().setTitle(mAccessPoint.getTitle());
     }
 
     @Override
@@ -112,7 +120,7 @@ public class WifiNetworkDetailsFragment extends RestrictedDashboardFragment impl
 
     @Override
     public int getDialogMetricsCategory(int dialogId) {
-        if (dialogId == WIFI_DIALOG_ID) {
+        if (dialogId == WIFI_DIALOG_ID || dialogId == CONNECT_DIALOG_ID) {
             return SettingsEnums.DIALOG_WIFI_AP_EDIT;
         }
         return 0;
@@ -125,13 +133,20 @@ public class WifiNetworkDetailsFragment extends RestrictedDashboardFragment impl
             return null;
         }
         return WifiDialog.createModal(getActivity(), this, mAccessPoint,
-                WifiConfigUiBase.MODE_MODIFY);
+                dialogId == CONNECT_DIALOG_ID
+                        ? WifiConfigUiBase.MODE_CONNECT : WifiConfigUiBase.MODE_MODIFY);
     }
 
+    /** Asks for the password of a network that is not saved yet. */
+    void showConnectDialog(AccessPoint accessPoint) {
+        mAccessPoint = accessPoint;
+        showDialog(CONNECT_DIALOG_ID);
+    }
 
     @Override
     public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
-        if (!mIsUiRestricted) {
+        // There is nothing to modify in a network that is not saved yet.
+        if (!mIsUiRestricted && (mAccessPoint.getConfig() != null || mAccessPoint.isActive())) {
             MenuItem item = menu.add(0, Menu.FIRST, 0, R.string.wifi_modify);
             item.setIcon(com.android.internal.R.drawable.ic_mode_edit);
             item.setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS);
@@ -194,7 +209,20 @@ public class WifiNetworkDetailsFragment extends RestrictedDashboardFragment impl
     }
 
     @Override
+    public void onScan(WifiDialog dialog, String ssid) {
+        dialog.dismiss();
+        startActivity(WifiDppUtils.getEnrolleeQrCodeScannerIntent(ssid));
+    }
+
+    @Override
     public void onSubmit(WifiDialog dialog) {
+        if (dialog.getMode() == WifiConfigUiBase.MODE_CONNECT) {
+            if (dialog.getController() != null) {
+                mWifiDetailPreferenceController.connectNewNetwork(
+                        dialog.getController().getConfig());
+            }
+            return;
+        }
         for (WifiDialog.WifiDialogListener listener : mWifiDialogListeners) {
             listener.onSubmit(dialog);
         }

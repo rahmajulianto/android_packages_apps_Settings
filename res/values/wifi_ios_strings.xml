@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="wifi_hero_text">Connect to Wi\u2011Fi, view available networks, and manage settings for joining networks and nearby hotspots.</string>
+    <string name="wifi_edit_saved">Edit</string>
+    <string name="wifi_edit_saved_label">Edit saved networks</string>
+    <string name="wifi_networks_title">Networks</string>
+    <string name="wifi_other_networks_title">Other Networks</string>
+    <string name="wifi_other_network">Other\u2026</string>
+    <string name="wifi_network_info">More about <xliff:g id="network">%1$s</xliff:g></string>
+    <string name="wifi_forget_this_network">Forget This Network</string>
+    <string name="wifi_disconnect_this_network">Disconnect from This Network</string>
+    <string name="wifi_join_this_network">Join This Network</string>
+    <string name="wifi_sign_in_this_network">Sign In to This Network</string>
+    <string name="wifi_password_row">Password</string>
+    <string name="wifi_password_hidden">Hidden. Opens after you confirm it is you.</string>
+    <string name="wifi_share_row">Share with QR Code</string>
+    <string name="wifi_low_data_title">Low Data Mode</string>
+    <string name="wifi_low_data_footer">Low Data Mode treats this network as metered, so Android limits background data and large downloads on it. When it is off, the choice under Modify applies, which is automatic unless you changed it.</string>
+    <string name="wifi_private_address">Private Wi\u2011Fi Address</string>
+    <string name="wifi_status_row">Status</string>
+    <string name="apn_group_cellular">Cellular Data</string>
+    <string name="apn_group_mms">MMS</string>
+    <string name="apn_group_other">Other</string>
+    <string name="apn_password_row">Password</string>
+    <string name="apn_use_this">Use <xliff:g id="name">%1$s</xliff:g></string>
+</resources>

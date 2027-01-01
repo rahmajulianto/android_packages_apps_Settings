@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="battery_last_charge">Terakhir diisi hingga <xliff:g id="level">^1</xliff:g>: <xliff:g id="time">^2</xliff:g></string>
+    <string name="battery_last_charge_now">sekarang</string>
+    <string name="battery_daily_title">Pemakaian harian</string>
+    <string name="battery_daily_average">Rata-rata</string>
+    <string name="battery_daily_today">Hari ini</string>
+    <string name="battery_daily_similar">Pemakaian baterai hari ini hampir sama dengan biasanya hingga pukul <xliff:g id="time">%1$s</xliff:g>.</string>
+    <string name="battery_daily_more">Pemakaian baterai hari ini lebih banyak dari biasanya hingga pukul <xliff:g id="time">%1$s</xliff:g>.</string>
+    <string name="battery_daily_less">Pemakaian baterai hari ini lebih sedikit dari biasanya hingga pukul <xliff:g id="time">%1$s</xliff:g>.</string>
+    <string name="battery_daily_collecting">Mengumpulkan data. Hari penuh yang tercatat: <xliff:g id="days">%1$d</xliff:g> dari <xliff:g id="needed">%2$d</xliff:g>.</string>
+    <string name="battery_daily_partial">Sebagian hari ini tidak tercatat, jadi pemakaian sebenarnya bisa lebih tinggi.</string>
+    <string name="battery_daily_legend_all_day">Seharian</string>
+    <string name="battery_daily_legend_by_time">Harian hingga <xliff:g id="time">%1$s</xliff:g></string>
+    <string name="battery_daily_day_recorded"><xliff:g id="day">%1$s</xliff:g> <xliff:g id="all_day">%2$s</xliff:g>, <xliff:g id="by_now">%3$s</xliff:g> hingga <xliff:g id="time">%4$s</xliff:g></string>
+    <string name="battery_daily_day_missing"><xliff:g id="day">%1$s</xliff:g> tidak tercatat</string>
+    <string name="battery_daily_info_label">Tentang angka ini</string>
+    <string name="battery_daily_info" formatted="false">Pemakaian harian menjumlahkan setiap penurunan level baterai saat ponsel tidak diisi daya, jadi hari dengan pengisian ulang bisa di atas 100%. Hari yang tidak tercatat penuh tidak ditampilkan.</string>
+</resources>

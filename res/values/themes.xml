@@ -64,6 +64,19 @@
 
         <!-- For slice view in settings -->
         <item name="sliceViewStyle">@style/Widget.SliceView.Settings</item>
+
+        <!-- Glass controls, see glass_controls.xml -->
+        <item name="android:switchStyle">@style/Widget.Glass.Switch</item>
+        <item name="android:seekBarStyle">@style/Widget.Glass.SeekBar</item>
+        <item name="android:buttonStyle">@style/Widget.Glass.Button</item>
+        <item name="android:spinnerStyle">@style/Widget.Glass.Spinner</item>
+        <item name="android:popupMenuStyle">@style/Widget.Glass.PopupMenu</item>
+        <item name="android:actionOverflowMenuStyle">@style/Widget.Glass.PopupMenu.Overflow</item>
+        <item name="android:listPopupWindowStyle">@style/Widget.Glass.ListPopupWindow</item>
+        <item name="android:listChoiceIndicatorSingle">@drawable/glass_radio</item>
+        <item name="android:listChoiceIndicatorMultiple">@drawable/glass_check</item>
+        <item name="android:actionBarItemBackground">@drawable/glass_menu_item</item>
+        <item name="android:alertDialogTheme">@style/Theme.Glass.FrameworkAlertDialog</item>
     </style>
 
     <!-- Variant of the settings theme with no action bar. -->
@@ -96,7 +109,7 @@
         <item name="switchBarMarginStart">@dimen/switchbar_subsettings_margin_start</item>
         <item name="switchBarMarginEnd">@dimen/switchbar_subsettings_margin_end</item>
         <item name="switchBarBackgroundColor">@color/switchbar_background_color</item>
-        <item name="switchBarBackgroundActivatedColor">?android:attr/colorAccent</item>
+        <item name="switchBarBackgroundActivatedColor">@color/switchbar_background_color</item>
         <item name="switchBarRestrictionIcon">@*android:drawable/ic_info</item>
     </style>
 
@@ -127,7 +140,7 @@
         <item name="android:colorBackground">@color/dialog_background</item>
     </style>
 
-    <style name="Theme.AlertDialog" parent="Theme.AlertDialog.Base">
+    <style name="Theme.AlertDialog.Plain" parent="Theme.AlertDialog.Base">
         <item name="android:windowSoftInputMode">adjustResize</item>
         <item name="android:clipToPadding">true</item>
         <item name="android:clipChildren">true</item>
@@ -140,6 +153,32 @@
         <item name="android:windowTitleStyle">@*android:style/DialogWindowTitle.DeviceDefault</item>
         <item name="android:textAppearanceMedium">@style/TextAppearance.DialogMessage</item>
         <item name="buttonBarButtonStyle">@*android:style/Widget.DeviceDefault.Button.ButtonBar.AlertDialog</item>
+    </style>
+
+    <!-- AppCompat swaps the views of its dialogs, so both sets of attributes are needed. -->
+    <style name="Theme.AlertDialog" parent="Theme.AlertDialog.Plain">
+        <item name="android:windowBackground">@drawable/glass_dialog_card</item>
+        <item name="android:backgroundDimAmount">0.32</item>
+        <item name="android:buttonBarPositiveButtonStyle">@style/Widget.Glass.Button.Primary.Dialog</item>
+        <item name="android:buttonBarNegativeButtonStyle">@style/Widget.Glass.Button.Dialog</item>
+        <item name="android:buttonBarNeutralButtonStyle">@style/Widget.Glass.Button.Dialog</item>
+        <item name="buttonBarPositiveButtonStyle">@style/Widget.Glass.Button.Primary.Dialog</item>
+        <item name="buttonBarNegativeButtonStyle">@style/Widget.Glass.Button.Dialog</item>
+        <item name="buttonBarNeutralButtonStyle">@style/Widget.Glass.Button.Dialog</item>
+        <item name="android:switchStyle">@style/Widget.Glass.Switch</item>
+        <item name="android:seekBarStyle">@style/Widget.Glass.SeekBar</item>
+        <item name="android:buttonStyle">@style/Widget.Glass.Button</item>
+        <item name="android:spinnerStyle">@style/Widget.Glass.Spinner</item>
+        <item name="android:popupMenuStyle">@style/Widget.Glass.PopupMenu</item>
+        <item name="android:actionOverflowMenuStyle">@style/Widget.Glass.PopupMenu.Overflow</item>
+        <item name="android:listPopupWindowStyle">@style/Widget.Glass.ListPopupWindow</item>
+        <item name="android:listChoiceIndicatorSingle">@drawable/glass_radio</item>
+        <item name="android:listChoiceIndicatorMultiple">@drawable/glass_check</item>
+        <item name="seekBarStyle">@style/Widget.Glass.SeekBar</item>
+        <item name="buttonStyle">@style/Widget.Glass.Button</item>
+        <item name="spinnerStyle">@style/Widget.Glass.Spinner.AppCompat</item>
+        <item name="listChoiceIndicatorSingleAnimated">@drawable/glass_radio</item>
+        <item name="listChoiceIndicatorMultipleAnimated">@drawable/glass_check</item>
     </style>
 
     <style name="Theme.ConfirmDeviceCredentials" parent="Theme.SubSettings">
@@ -186,7 +225,8 @@
         <item name="android:navigationBarColor">#00000000</item>
     </style>
 
-    <style name="Theme.BluetoothPermission" parent="@style/Theme.AlertDialog">
+    <!-- Permission prompt: keeps the system look. -->
+    <style name="Theme.BluetoothPermission" parent="@style/Theme.AlertDialog.Plain">
         <item name="android:windowNoTitle">true</item>
     </style>
 

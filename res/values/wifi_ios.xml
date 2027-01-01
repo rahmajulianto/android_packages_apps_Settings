@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Text of the rows on the Wi-Fi and APN pages, 17sp like the rows of the other pages. -->
+<resources>
+    <style name="TextAppearance.WifiRow" parent="@android:style/TextAppearance.DeviceDefault">
+        <item name="android:textSize">17sp</item>
+        <item name="android:textColor">@color/ios_row_title</item>
+    </style>
+
+    <style name="TextAppearance.WifiRow.Secondary">
+        <item name="android:textSize">13sp</item>
+        <item name="android:textColor">@color/ios_row_value</item>
+    </style>
+
+    <style name="TextAppearance.WifiRow.Value">
+        <item name="android:textColor">@color/ios_row_value</item>
+    </style>
+</resources>

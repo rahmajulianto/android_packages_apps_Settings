@@ -67,19 +67,17 @@
 
     <Button
             android:id="@+id/backup_pw_cancel_button"
+            style="@style/Widget.Glass.Button"
             android:layout_below="@id/confirm_new_backup_pw"
             android:text="@string/backup_pw_cancel_button_text"
-            android:backgroundTint="?android:attr/colorAccent"
-            android:textColor="?android:textColorPrimaryInverse"
             android:layout_height="wrap_content"
             android:layout_width="wrap_content" />
 
     <Button
             android:id="@+id/backup_pw_set_button"
+            style="@style/Widget.Glass.Button.Primary"
             android:layout_below="@id/confirm_new_backup_pw"
             android:layout_toEndOf="@id/backup_pw_cancel_button"
-            android:backgroundTint="?android:attr/colorAccent"
-            android:textColor="?android:textColorPrimaryInverse"
             android:text="@string/backup_pw_set_button_text"
             android:layout_height="wrap_content"
             android:layout_width="wrap_content" />

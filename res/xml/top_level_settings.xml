@@ -4,28 +4,45 @@
     xmlns:settings="http://schemas.android.com/apk/res-auto"
     android:key="top_level_settings">
 
-    <!-- Group 1: Connectivity -->
     <Preference
-        android:key="top_level_network"
+        android:key="top_level_accessibility"
         android:layout="@layout/nad58_homepage_top"
-        android:title="@string/network_dashboard_title"
-        android:summary="@string/summary_placeholder"
-        android:icon="@drawable/ios_settings_wifi"
+        android:title="@string/accessibility_settings"
+        android:summary="@string/accessibility_settings_summary"
+        android:icon="@drawable/ios_settings_accessibility"
         android:order="-130"
-        android:fragment="com.android.settings.network.NetworkDashboardFragment"
-        settings:controller="com.android.settings.network.TopLevelNetworkEntryPreferenceController"/>
+        android:fragment="com.android.settings.accessibility.AccessibilitySettings"
+        settings:controller="com.android.settings.accessibility.TopLevelAccessibilityPreferenceController"/>
 
     <Preference
-        android:key="top_level_connected_devices"
-        android:layout="@layout/nad58_homepage_bottom"
-        android:title="@string/connected_devices_dashboard_title"
+        android:key="top_level_display"
+        android:layout="@layout/nad58_homepage_middle"
+        android:title="@string/display_settings"
         android:summary="@string/summary_placeholder"
-        android:icon="@drawable/ios_settings_bluetooth"
-        android:order="-120"
-        android:fragment="com.android.settings.connecteddevice.ConnectedDeviceDashboardFragment"
-        settings:controller="com.android.settings.connecteddevice.TopLevelConnectedDevicesPreferenceController"/>
+        android:icon="@drawable/ios_sys_brightness"
+        android:order="-125"
+        android:fragment="com.android.settings.DisplaySettings"
+        settings:controller="com.android.settings.display.TopLevelDisplayPreferenceController"/>
 
-    <!-- Group 2: Apps, Battery, Display, Sound, Storage -->
+    <Preference
+        android:key="top_level_luma_island"
+        android:layout="@layout/nad58_homepage_middle"
+        android:title="@string/luma_island_title"
+        android:summary="@string/luma_island_summary"
+        android:icon="@drawable/ic_luma_island"
+        android:order="-123"
+        android:fragment="com.android.settings.display.LumaIslandSettings"/>
+
+    <Preference
+        android:key="top_level_storage"
+        android:layout="@layout/nad58_homepage_bottom"
+        android:title="@string/storage_settings"
+        android:summary="@string/summary_placeholder"
+        android:icon="@drawable/ic_storage"
+        android:order="-120"
+        android:fragment="com.android.settings.deviceinfo.StorageSettings"
+        settings:controller="com.android.settings.deviceinfo.TopLevelStoragePreferenceController"/>
+
     <Preference
         android:key="top_level_apps_and_notifs"
         android:layout="@layout/nad58_homepage_top"
@@ -36,52 +53,21 @@
         android:fragment="com.android.settings.applications.AppAndNotificationDashboardFragment"/>
 
     <Preference
-        android:key="top_level_battery"
-        android:layout="@layout/nad58_homepage_middle"
-        android:title="@string/power_usage_summary_title"
-        android:summary="@string/summary_placeholder"
-        android:icon="@drawable/ios_settings_battery"
-        android:fragment="com.android.settings.fuelgauge.PowerUsageSummary"
-        android:order="-90"
-        settings:controller="com.android.settings.fuelgauge.TopLevelBatteryPreferenceController"/>
-
-    <Preference
-        android:key="top_level_display"
-        android:layout="@layout/nad58_homepage_middle"
-        android:title="@string/display_settings"
-        android:summary="@string/summary_placeholder"
-        android:icon="@drawable/ios_sys_brightness"
-        android:order="-80"
-        android:fragment="com.android.settings.DisplaySettings"
-        settings:controller="com.android.settings.display.TopLevelDisplayPreferenceController"/>
-
-    <Preference
         android:key="top_level_sound"
-        android:layout="@layout/nad58_homepage_middle"
+        android:layout="@layout/nad58_homepage_bottom"
         android:title="@string/sound_settings"
         android:summary="@string/sound_dashboard_summary"
         android:icon="@drawable/ios_sys_volume"
-        android:order="-70"
+        android:order="-95"
         android:fragment="com.android.settings.notification.SoundSettings"/>
 
-    <Preference
-        android:key="top_level_storage"
-        android:layout="@layout/nad58_homepage_bottom"
-        android:title="@string/storage_settings"
-        android:summary="@string/summary_placeholder"
-        android:icon="@drawable/ic_storage"
-        android:order="-60"
-        android:fragment="com.android.settings.deviceinfo.StorageSettings"
-        settings:controller="com.android.settings.deviceinfo.TopLevelStoragePreferenceController"/>
-
-    <!-- Group 3: Privacy, Location, Security, Accounts, Accessibility -->
     <Preference
         android:key="top_level_privacy"
         android:layout="@layout/nad58_homepage_top"
         android:title="@string/privacy_dashboard_title"
         android:summary="@string/privacy_dashboard_summary"
         android:icon="@drawable/ic_settings_privacy"
-        android:order="-55"
+        android:order="-70"
         android:fragment="com.android.settings.privacy.PrivacyDashboardFragment"/>
 
     <Preference
@@ -90,7 +76,7 @@
         android:title="@string/location_settings_title"
         android:summary="@string/location_settings_loading_app_permission_stats"
         android:icon="@drawable/ic_settings_location"
-        android:order="-50"
+        android:order="-65"
         android:fragment="com.android.settings.location.LocationSettings"
         settings:controller="com.android.settings.location.TopLevelLocationPreferenceController"/>
 
@@ -100,29 +86,39 @@
         android:title="@string/security_settings_title"
         android:summary="@string/summary_placeholder"
         android:icon="@drawable/ic_settings_security"
-        android:order="-40"
+        android:order="-60"
         android:fragment="com.android.settings.security.SecuritySettings"
         settings:controller="com.android.settings.security.TopLevelSecurityEntryPreferenceController"/>
 
     <Preference
         android:key="top_level_accounts"
-        android:layout="@layout/nad58_homepage_middle"
+        android:layout="@layout/nad58_homepage_bottom"
         android:title="@string/account_dashboard_title"
         android:summary="@string/summary_placeholder"
         android:icon="@drawable/ic_settings_accounts"
-        android:order="-30"
+        android:order="-55"
         android:fragment="com.android.settings.accounts.AccountDashboardFragment"
         settings:controller="com.android.settings.accounts.TopLevelAccountEntryPreferenceController"/>
 
     <Preference
-        android:key="top_level_accessibility"
+        android:key="top_level_network"
+        android:layout="@layout/nad58_homepage_top"
+        android:title="@string/network_dashboard_title"
+        android:summary="@string/summary_placeholder"
+        android:icon="@drawable/ios_settings_wifi"
+        android:order="-40"
+        android:fragment="com.android.settings.network.NetworkDashboardFragment"
+        settings:controller="com.android.settings.network.TopLevelNetworkEntryPreferenceController"/>
+
+    <Preference
+        android:key="top_level_connected_devices"
         android:layout="@layout/nad58_homepage_bottom"
-        android:title="@string/accessibility_settings"
-        android:summary="@string/accessibility_settings_summary"
-        android:icon="@drawable/ios_settings_accessibility"
-        android:order="-20"
-        android:fragment="com.android.settings.accessibility.AccessibilitySettings"
-        settings:controller="com.android.settings.accessibility.TopLevelAccessibilityPreferenceController"/>
+        android:title="@string/connected_devices_dashboard_title"
+        android:summary="@string/summary_placeholder"
+        android:icon="@drawable/ios_settings_bluetooth"
+        android:order="-35"
+        android:fragment="com.android.settings.connecteddevice.ConnectedDeviceDashboardFragment"
+        settings:controller="com.android.settings.connecteddevice.TopLevelConnectedDevicesPreferenceController"/>
 
     <Preference
         android:key="top_level_support"

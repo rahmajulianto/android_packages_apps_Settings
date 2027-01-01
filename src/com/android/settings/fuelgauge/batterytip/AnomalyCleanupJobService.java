@@ -27,6 +27,7 @@ import android.util.Log;
 import androidx.annotation.VisibleForTesting;
 
 import com.android.settings.R;
+import com.android.settings.fuelgauge.BatteryDailyStore;
 import com.android.settingslib.utils.ThreadUtils;
 
 import java.util.concurrent.TimeUnit;
@@ -67,6 +68,8 @@ public class AnomalyCleanupJobService extends JobService {
             batteryDatabaseManager.deleteAllAnomaliesBeforeTimeStamp(
                     System.currentTimeMillis() - TimeUnit.DAYS.toMillis(
                             policy.dataHistoryRetainDay));
+            // The history is about to restart if the phone is fully charged.
+            BatteryDailyStore.recordNow(this);
             jobFinished(params, false /* wantsReschedule */);
         });
 

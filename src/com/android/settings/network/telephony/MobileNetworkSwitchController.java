@@ -24,27 +24,27 @@ import android.telephony.SubscriptionInfo;
 import android.telephony.SubscriptionManager;
 import android.util.Log;
 
-import com.android.settings.R;
 import com.android.settings.core.BasePreferenceController;
 import com.android.settings.core.FeatureFlags;
 import com.android.settings.development.featureflags.FeatureFlagPersistent;
 import com.android.settings.network.SubscriptionUtil;
 import com.android.settings.network.SubscriptionsChangeListener;
-import com.android.settings.widget.SwitchBar;
-import com.android.settingslib.widget.LayoutPreference;
 
 import java.util.List;
 
 import androidx.lifecycle.Lifecycle;
 import androidx.lifecycle.LifecycleObserver;
 import androidx.lifecycle.OnLifecycleEvent;
+import androidx.preference.Preference;
 import androidx.preference.PreferenceScreen;
+import androidx.preference.SwitchPreference;
 
 /** This controls a switch to allow enabling/disabling a mobile network */
 public class MobileNetworkSwitchController extends BasePreferenceController implements
-        SubscriptionsChangeListener.SubscriptionsChangeListenerClient, LifecycleObserver {
+        SubscriptionsChangeListener.SubscriptionsChangeListenerClient, LifecycleObserver,
+        Preference.OnPreferenceChangeListener {
     private static final String TAG = "MobileNetworkSwitchCtrl";
-    private SwitchBar mSwitchBar;
+    private SwitchPreference mSwitch;
     private int mSubId;
     private SubscriptionsChangeListener mChangeListener;
     private SubscriptionManager mSubscriptionManager;
@@ -75,41 +75,40 @@ public class MobileNetworkSwitchController extends BasePreferenceController impl
     @Override
     public void displayPreference(PreferenceScreen screen) {
         super.displayPreference(screen);
-        final LayoutPreference pref = screen.findPreference(mPreferenceKey);
-        mSwitchBar = pref.findViewById(R.id.switch_bar);
-        mSwitchBar.setSwitchBarText(R.string.mobile_network_use_sim_on,
-                R.string.mobile_network_use_sim_off);
-
-        mSwitchBar.addOnSwitchChangeListener((switchView, isChecked) -> {
-            if (mSubscriptionManager.isSubscriptionEnabled(mSubId) != isChecked
-                    && (!mSubscriptionManager.setSubscriptionEnabled(mSubId, isChecked))) {
-                mSwitchBar.setChecked(!isChecked);
-            }
-        });
+        mSwitch = screen.findPreference(mPreferenceKey);
+        mSwitch.setOnPreferenceChangeListener(this);
         update();
     }
 
+    @Override
+    public boolean onPreferenceChange(Preference preference, Object newValue) {
+        final boolean isChecked = (Boolean) newValue;
+        // The switch stays as it is when the phone cannot do it.
+        return mSubscriptionManager.isSubscriptionEnabled(mSubId) == isChecked
+                || mSubscriptionManager.setSubscriptionEnabled(mSubId, isChecked);
+    }
+
     private void update() {
-        if (mSwitchBar == null) {
+        if (mSwitch == null) {
             return;
         }
         final List<SubscriptionInfo> subs = SubscriptionUtil.getAvailableSubscriptions(
                 mContext);
         if (mSubId == SubscriptionManager.INVALID_SUBSCRIPTION_ID ||
                 mSubscriptionManager.isSubscriptionEnabled(mSubId) && subs.size() < 2) {
-            mSwitchBar.hide();
+            mSwitch.setVisible(false);
             return;
         }
 
         for (SubscriptionInfo info : subs) {
             if (info.getSubscriptionId() == mSubId) {
-                mSwitchBar.show();
-                mSwitchBar.setChecked(mSubscriptionManager.isSubscriptionEnabled(mSubId));
+                mSwitch.setVisible(true);
+                mSwitch.setChecked(mSubscriptionManager.isSubscriptionEnabled(mSubId));
                 return;
             }
         }
         // This subscription was not found in the available list.
-        mSwitchBar.hide();
+        mSwitch.setVisible(false);
     }
 
     @Override

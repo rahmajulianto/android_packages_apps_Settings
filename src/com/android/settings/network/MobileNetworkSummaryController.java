@@ -22,14 +22,12 @@ import static androidx.lifecycle.Lifecycle.Event.ON_RESUME;
 import android.content.Context;
 import android.content.Intent;
 import android.os.UserManager;
-import android.provider.Settings;
 import android.telephony.SubscriptionInfo;
 import android.telephony.SubscriptionManager;
 import android.telephony.euicc.EuiccManager;
 
 import com.android.settings.R;
 import com.android.settings.core.PreferenceControllerMixin;
-import com.android.settings.network.telephony.MobileNetworkActivity;
 import com.android.settings.network.telephony.MobileNetworkUtils;
 import com.android.settings.widget.AddPreference;
 import com.android.settingslib.Utils;
@@ -40,7 +38,6 @@ import java.util.List;
 import androidx.lifecycle.Lifecycle;
 import androidx.lifecycle.LifecycleObserver;
 import androidx.lifecycle.OnLifecycleEvent;
-import androidx.preference.Preference;
 import androidx.preference.PreferenceScreen;
 
 public class MobileNetworkSummaryController extends AbstractPreferenceController implements
@@ -56,19 +53,9 @@ public class MobileNetworkSummaryController extends AbstractPreferenceController
     private AddPreference mPreference;
 
     /**
-     * This controls the summary text and click behavior of the "Mobile network" item on the
-     * Network & internet page. There are 3 separate cases depending on the number of mobile network
-     * subscriptions:
-     * <ul>
-     * <li>No subscription: click action begins a UI flow to add a network subscription, and
-     * the summary text indicates this</li>
-     *
-     * <li>One subscription: click action takes you to details for that one network, and
-     * the summary text is the network name</li>
-     *
-     * <li>More than one subscription: click action takes you to a page listing the subscriptions,
-     * and the summary text gives the count of SIMs</li>
-     * </ul>
+     * This controls the summary text of the "Cellular" item on the Network & internet page: no
+     * SIM, the name of the only SIM, or the number of SIMs. It always opens the Cellular page,
+     * which adapts to the SIMs itself.
      */
     public MobileNetworkSummaryController(Context context, Lifecycle lifecycle) {
         super(context);
@@ -106,7 +93,7 @@ public class MobileNetworkSummaryController extends AbstractPreferenceController
                 return mContext.getResources().getString(
                         R.string.mobile_network_summary_add_a_network);
             }
-            return null;
+            return mContext.getString(R.string.cellular_no_sim);
         } else if (subs.size() == 1) {
             return subs.get(0).getDisplayName();
         } else {
@@ -127,41 +114,18 @@ public class MobileNetworkSummaryController extends AbstractPreferenceController
             return;
         }
         refreshSummary(mPreference);
-        mPreference.setOnPreferenceClickListener(null);
         mPreference.setOnAddClickListener(null);
-        mPreference.setFragment(null);
+        mPreference.setFragment(MobileNetworkListFragment.class.getCanonicalName());
         mPreference.setEnabled(!mChangeListener.isAirplaneModeOn());
 
         final List<SubscriptionInfo> subs = SubscriptionUtil.getAvailableSubscriptions(
                 mContext);
 
-        if (subs.isEmpty()) {
-            if (MobileNetworkUtils.showEuiccSettings(mContext)) {
-                mPreference.setOnPreferenceClickListener((Preference pref) -> {
-                    startAddSimFlow();
-                    return true;
-                });
-            } else {
-                mPreference.setEnabled(false);
-            }
-        } else {
-            // We have one or more existing subscriptions, so we want the plus button if eSIM is
-            // supported.
-            if (MobileNetworkUtils.showEuiccSettings(mContext)) {
-                mPreference.setAddWidgetEnabled(!mChangeListener.isAirplaneModeOn());
-                mPreference.setOnAddClickListener(p -> startAddSimFlow());
-            }
-
-            if (subs.size() == 1) {
-                mPreference.setOnPreferenceClickListener((Preference pref) -> {
-                    final Intent intent = new Intent(mContext, MobileNetworkActivity.class);
-                    intent.putExtra(Settings.EXTRA_SUB_ID, subs.get(0).getSubscriptionId());
-                    mContext.startActivity(intent);
-                    return true;
-                });
-            } else {
-                mPreference.setFragment(MobileNetworkListFragment.class.getCanonicalName());
-            }
+        // We have one or more existing subscriptions, so we want the plus button if eSIM is
+        // supported. Without a SIM the page has a row for it.
+        if (!subs.isEmpty() && MobileNetworkUtils.showEuiccSettings(mContext)) {
+            mPreference.setAddWidgetEnabled(!mChangeListener.isAirplaneModeOn());
+            mPreference.setOnAddClickListener(p -> startAddSimFlow());
         }
     }
 

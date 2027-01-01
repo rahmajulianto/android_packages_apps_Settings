@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- iOS 26 look of the sub pages. The md3_ names replace the colours of SettingsLib. -->
+<resources>
+    <color name="md3_surface_bg">#FFF2F2F7</color>
+    <color name="md3_surface_header">#FFF2F2F7</color>
+    <color name="md3_card_bg">#FFFFFFFF</color>
+    <color name="md3_hero_bg">#FFFFFFFF</color>
+    <color name="md3_card_stroke">#FFE5E5E7</color>
+    <color name="md3_text_primary">#FF000000</color>
+    <color name="md3_text_secondary">#FF7C7C81</color>
+    <color name="ios_chevron">#FFBFBFC2</color>
+    <color name="ios_header_scrolled">#FFFBFBFE</color>
+    <color name="ios_header_line">#FFE6E6EA</color>
+
+    <dimen name="ios_card_radius">24dp</dimen>
+    <dimen name="ios_separator">0.9dp</dimen>
+</resources>

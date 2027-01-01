@@ -77,7 +77,7 @@ public class PreferredNetworkModePreferenceController extends TelephonyBasePrefe
         final ListPreference listPreference = (ListPreference) preference;
         final int networkMode = getPreferredNetworkMode();
         listPreference.setValue(Integer.toString(networkMode));
-        listPreference.setSummary(getPreferredNetworkModeSummaryResId(networkMode));
+        updateSummary(listPreference, networkMode);
     }
 
     @Override
@@ -89,7 +89,7 @@ public class PreferredNetworkModePreferenceController extends TelephonyBasePrefe
                     Settings.Global.PREFERRED_NETWORK_MODE + mSubId,
                     settingsMode);
             final ListPreference listPreference = (ListPreference) preference;
-            listPreference.setSummary(getPreferredNetworkModeSummaryResId(settingsMode));
+            updateSummary(listPreference, settingsMode);
             return true;
         }
 
@@ -105,6 +105,42 @@ public class PreferredNetworkModePreferenceController extends TelephonyBasePrefe
                 mTelephonyManager.getLteOnCdmaMode() == PhoneConstants.LTE_ON_CDMA_TRUE;
         mIsGlobalCdma = isLteOnCdma
                 && carrierConfig.getBoolean(CarrierConfigManager.KEY_SHOW_CDMA_CHOICES_BOOL);
+    }
+
+    /** The newest network the mode allows, or its name in the list. */
+    private void updateSummary(ListPreference preference, int networkMode) {
+        switch (networkMode) {
+            case TelephonyManager.NETWORK_MODE_LTE_ONLY:
+            case TelephonyManager.NETWORK_MODE_LTE_CDMA_EVDO:
+            case TelephonyManager.NETWORK_MODE_LTE_GSM_WCDMA:
+            case TelephonyManager.NETWORK_MODE_LTE_CDMA_EVDO_GSM_WCDMA:
+            case TelephonyManager.NETWORK_MODE_LTE_WCDMA:
+            case TelephonyManager.NETWORK_MODE_LTE_TDSCDMA:
+            case TelephonyManager.NETWORK_MODE_LTE_TDSCDMA_GSM:
+            case TelephonyManager.NETWORK_MODE_LTE_TDSCDMA_WCDMA:
+            case TelephonyManager.NETWORK_MODE_LTE_TDSCDMA_GSM_WCDMA:
+            case TelephonyManager.NETWORK_MODE_LTE_TDSCDMA_CDMA_EVDO_GSM_WCDMA:
+                preference.setSummary(R.string.network_lte_pure);
+                return;
+            case TelephonyManager.NETWORK_MODE_WCDMA_PREF:
+            case TelephonyManager.NETWORK_MODE_GSM_UMTS:
+                preference.setSummary(R.string.network_3G);
+                return;
+            case TelephonyManager.NETWORK_MODE_GSM_ONLY:
+                preference.setSummary(R.string.network_2G);
+                return;
+            default:
+                break;
+        }
+        final CharSequence[] values = preference.getEntryValues();
+        final CharSequence[] entries = preference.getEntries();
+        for (int i = 0; values != null && entries != null && i < values.length; i++) {
+            if (Integer.toString(networkMode).contentEquals(values[i])) {
+                preference.setSummary(entries[i]);
+                return;
+            }
+        }
+        preference.setSummary(getPreferredNetworkModeSummaryResId(networkMode));
     }
 
     private int getPreferredNetworkMode() {

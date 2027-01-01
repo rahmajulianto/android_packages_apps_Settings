@@ -41,10 +41,9 @@ public class AddWifiNetworkPreference extends Preference {
     public AddWifiNetworkPreference(Context context) {
         super(context);
 
-        setLayoutResource(com.android.settingslib.R.layout.preference_access_point);
+        setLayoutResource(R.layout.wifi_indented_row);
         setWidgetLayoutResource(R.layout.wifi_button_preference_widget);
-        setIcon(R.drawable.ic_add_24dp);
-        setTitle(R.string.wifi_add_network);
+        setTitle(R.string.wifi_other_network);
 
         mScanIconDrawable = getDrawable(R.drawable.ic_scan_24dp);
     }
@@ -53,8 +52,11 @@ public class AddWifiNetworkPreference extends Preference {
     public void onBindViewHolder(PreferenceViewHolder holder) {
         super.onBindViewHolder(holder);
 
+        holder.itemView.setContentDescription(getContext().getString(R.string.wifi_add_network));
+
         final ImageButton scanButton = (ImageButton) holder.findViewById(R.id.button_icon);
         scanButton.setImageDrawable(mScanIconDrawable);
+        scanButton.setColorFilter(getContext().getColor(R.color.md3_accent));
         scanButton.setContentDescription(
                 getContext().getString(R.string.wifi_dpp_scan_qr_code));
         scanButton.setOnClickListener(view -> {

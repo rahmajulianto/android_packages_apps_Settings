@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="wifi_hero_text">Hubungkan ke Wi\u2011Fi, lihat jaringan yang tersedia, dan kelola pengaturan untuk bergabung dengan jaringan dan hotspot di sekitar.</string>
+    <string name="wifi_edit_saved">Edit</string>
+    <string name="wifi_edit_saved_label">Edit jaringan tersimpan</string>
+    <string name="wifi_networks_title">Jaringan</string>
+    <string name="wifi_other_networks_title">Jaringan Lainnya</string>
+    <string name="wifi_other_network">Lainnya\u2026</string>
+    <string name="wifi_network_info">Info lainnya tentang <xliff:g id="network">%1$s</xliff:g></string>
+    <string name="wifi_forget_this_network">Lupakan Jaringan Ini</string>
+    <string name="wifi_disconnect_this_network">Putuskan dari Jaringan Ini</string>
+    <string name="wifi_join_this_network">Gabung ke Jaringan Ini</string>
+    <string name="wifi_sign_in_this_network">Masuk ke Jaringan Ini</string>
+    <string name="wifi_password_row">Kata Sandi</string>
+    <string name="wifi_password_hidden">Tersembunyi. Terbuka setelah Anda memverifikasi diri.</string>
+    <string name="wifi_share_row">Bagikan dengan Kode QR</string>
+    <string name="wifi_low_data_title">Mode Data Rendah</string>
+    <string name="wifi_low_data_footer">Mode Data Rendah memperlakukan jaringan ini sebagai jaringan berkuota, sehingga Android membatasi data latar belakang dan unduhan besar. Jika nonaktif, pilihan di menu Ubah yang berlaku, yaitu otomatis kecuali Anda mengubahnya.</string>
+    <string name="wifi_private_address">Alamat Wi\u2011Fi Pribadi</string>
+    <string name="wifi_status_row">Status</string>
+    <string name="apn_group_cellular">Data Seluler</string>
+    <string name="apn_group_mms">MMS</string>
+    <string name="apn_group_other">Lainnya</string>
+    <string name="apn_password_row">Kata Sandi</string>
+    <string name="apn_use_this">Gunakan <xliff:g id="name">%1$s</xliff:g></string>
+</resources>

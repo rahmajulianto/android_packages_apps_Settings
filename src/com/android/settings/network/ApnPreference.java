@@ -41,6 +41,7 @@ public class ApnPreference extends Preference implements CompoundButton.OnChecke
 
     public ApnPreference(Context context, AttributeSet attrs, int defStyle) {
         super(context, attrs, defStyle);
+        setLayoutResource(R.layout.cellular_apn_row);
     }
 
     public ApnPreference(Context context, AttributeSet attrs) {
@@ -77,6 +78,8 @@ public class ApnPreference extends Preference implements CompoundButton.OnChecke
                 rb.setChecked(isChecked);
                 mProtectFromCheckedChange = false;
                 rb.setVisibility(View.VISIBLE);
+                rb.setContentDescription(
+                        getContext().getString(R.string.apn_use_this, getTitle()));
             } else {
                 rb.setVisibility(View.GONE);
             }

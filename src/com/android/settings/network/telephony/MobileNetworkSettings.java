@@ -21,9 +21,12 @@ import android.app.settings.SettingsEnums;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.UserManager;
 import android.provider.SearchIndexableResource;
 import android.provider.Settings;
+import android.telephony.SubscriptionInfo;
 import android.telephony.SubscriptionManager;
 import android.telephony.TelephonyManager;
 import android.text.TextUtils;
@@ -33,6 +36,9 @@ import android.view.MenuInflater;
 import android.view.MenuItem;
 
 import androidx.annotation.VisibleForTesting;
+import androidx.fragment.app.DialogFragment;
+import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentManager;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceScreen;
 
@@ -49,6 +55,7 @@ import com.android.settings.network.telephony.gsm.AutoSelectPreferenceController
 import com.android.settings.network.telephony.gsm.OpenNetworkSelectPagePreferenceController;
 import com.android.settings.search.BaseSearchIndexProvider;
 import com.android.settings.search.Indexable;
+import com.android.settings.security.SimLockPreferenceController;
 import com.android.settings.widget.PreferenceCategoryController;
 import com.android.settingslib.core.AbstractPreferenceController;
 import com.android.settingslib.search.SearchIndexable;
@@ -57,12 +64,11 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
-
-import androidx.annotation.VisibleForTesting;
-import androidx.preference.Preference;
+import java.util.function.Consumer;
 
 @SearchIndexable(forTarget = SearchIndexable.ALL & ~SearchIndexable.ARC)
-public class MobileNetworkSettings extends RestrictedDashboardFragment {
+public class MobileNetworkSettings extends RestrictedDashboardFragment implements
+        CellularRowsController.Host {
 
     private static final String LOG_TAG = "NetworkSettings";
     public static final int REQUEST_CODE_EXIT_ECM = 17;
@@ -84,6 +90,12 @@ public class MobileNetworkSettings extends RestrictedDashboardFragment {
     private String mClickedPrefKey;
 
     private List<AbstractPreferenceController> mHiddenControllerList;
+
+    private static final long LEAVE_DELAY_MILLIS = 1500;
+    private final Handler mHandler = new Handler(Looper.getMainLooper());
+    private final Runnable mLeave = this::leave;
+    private String mPageState;
+    private boolean mReloading;
 
     public MobileNetworkSettings() {
         super(UserManager.DISALLOW_CONFIG_MOBILE_NETWORKS);
@@ -120,67 +132,193 @@ public class MobileNetworkSettings extends RestrictedDashboardFragment {
         return false;
     }
 
+    /** The SIM this page is about. */
+    protected int resolveSubId(Context context) {
+        final int fallback = MobileNetworkUtils.getSearchableSubscriptionId(context);
+        final Bundle args = getArguments();
+        return args == null ? fallback : args.getInt(Settings.EXTRA_SUB_ID, fallback);
+    }
+
+    protected boolean isV2Page(Context context) {
+        return FeatureFlagPersistent.isEnabled(context, FeatureFlags.NETWORK_INTERNET_V2);
+    }
+
+    protected int getSubId() {
+        return mSubId;
+    }
+
+    /** The page for the v2 network settings. */
+    protected int getPageResId() {
+        return R.xml.mobile_network_settings_v2;
+    }
+
+    /** Whether the page has the legacy usage chart card at the bottom. */
+    protected boolean hasUsageHeader() {
+        return false;
+    }
+
+    /** False when the SIM of the page is gone. */
+    protected boolean isPageValid(Context context) {
+        return CellularLines.find(CellularLines.available(context), mSubId) != null;
+    }
+
+    /** The page is built again when this changes. */
+    protected String getPageState(Context context) {
+        return String.valueOf(CellularLines.isActive(context, mSubId));
+    }
+
     @Override
     protected List<AbstractPreferenceController> createPreferenceControllers(Context context) {
-        mSubId = getArguments().getInt(Settings.EXTRA_SUB_ID,
-                MobileNetworkUtils.getSearchableSubscriptionId(context));
+        mSubId = resolveSubId(context);
         Log.i(LOG_TAG, "display subId: " + mSubId);
 
-        if (!SubscriptionManager.isValidSubscriptionId(mSubId)) {
-            return Arrays.asList();
+        final List<AbstractPreferenceController> controllers = new ArrayList<>();
+        final boolean isValid = SubscriptionManager.isValidSubscriptionId(mSubId);
+        if (isV2Page(context)) {
+            mPageState = getPageState(context);
+            if (isValid && hasUsageHeader()) {
+                controllers.add(new DataUsageSummaryPreferenceController(getActivity(),
+                        getSettingsLifecycle(), this, mSubId));
+            }
+            controllers.add(new SimLockPreferenceController(context));
+            controllers.add(new CellularRowsController(context, getSettingsLifecycle(),
+                    getFragmentManager(), mSubId, this));
         }
-        return Arrays.asList(
-                new DataUsageSummaryPreferenceController(getActivity(), getSettingsLifecycle(),
-                        this, mSubId));
+        return controllers;
+    }
+
+    /** For the page that lists the apps that used most mobile data (single or dual SIM). */
+    protected void addUsageController(Context context,
+            List<AbstractPreferenceController> controllers) {
+        controllers.add(new CellularUsageController(context, getSettingsLifecycle(), mSubId));
+    }
+
+    private <T extends AbstractPreferenceController> void setUp(Class<T> type,
+            Consumer<T> action) {
+        final T controller = use(type);
+        if (controller != null) {
+            action.accept(controller);
+        }
     }
 
     @Override
     public void onAttach(Context context) {
         super.onAttach(context);
 
-        if (FeatureFlagPersistent.isEnabled(getContext(), FeatureFlags.NETWORK_INTERNET_V2)) {
-            use(CallsDefaultSubscriptionController.class).init(getLifecycle());
-            use(SmsDefaultSubscriptionController.class).init(getLifecycle());
-            use(MobileNetworkSwitchController.class).init(getLifecycle(), mSubId);
-            use(CarrierSettingsVersionPreferenceController.class).init(mSubId);
-            use(BillingCyclePreferenceController.class).init(mSubId);
-            use(MmsMessagePreferenceController.class).init(mSubId);
-            use(DataDuringCallsPreferenceController.class).init(getLifecycle(), mSubId);
-            use(DisabledSubscriptionController.class).init(getLifecycle(), mSubId);
-            use(DeleteSimProfilePreferenceController.class).init(mSubId, this,
-                    REQUEST_CODE_DELETE_SUBSCRIPTION);
-        }
-        use(MobileDataPreferenceController.class).init(getFragmentManager(), mSubId);
-        use(RoamingPreferenceController.class).init(getFragmentManager(), mSubId);
-        use(ApnPreferenceController.class).init(mSubId);
-        use(CarrierPreferenceController.class).init(mSubId);
-        use(DataUsagePreferenceController.class).init(mSubId);
-        use(PreferredNetworkModePreferenceController.class).init(mSubId);
-        use(EnabledNetworkModePreferenceController.class).init(getLifecycle(), mSubId);
-        use(DataServiceSetupPreferenceController.class).init(mSubId);
-        if (!FeatureFlagPersistent.isEnabled(getContext(), FeatureFlags.NETWORK_INTERNET_V2)) {
-            use(EuiccPreferenceController.class).init(mSubId);
-        }
-        use(WifiCallingPreferenceController.class).init(mSubId);
+        // Every page has only some of these.
+        setUp(CallsDefaultSubscriptionController.class, c -> c.init(getLifecycle()));
+        setUp(SmsDefaultSubscriptionController.class, c -> c.init(getLifecycle()));
+        setUp(MobileNetworkSwitchController.class, c -> c.init(getLifecycle(), mSubId));
+        setUp(CarrierSettingsVersionPreferenceController.class, c -> c.init(mSubId));
+        setUp(BillingCyclePreferenceController.class, c -> c.init(mSubId));
+        setUp(MmsMessagePreferenceController.class, c -> c.init(mSubId));
+        setUp(DataDuringCallsPreferenceController.class, c -> c.init(getLifecycle(), mSubId));
+        setUp(DisabledSubscriptionController.class, c -> c.init(getLifecycle(), mSubId));
+        setUp(DeleteSimProfilePreferenceController.class, c -> c.init(mSubId, this,
+                REQUEST_CODE_DELETE_SUBSCRIPTION));
+        setUp(MobileDataPreferenceController.class, c -> c.init(getFragmentManager(), mSubId));
+        setUp(RoamingPreferenceController.class, c -> c.init(getFragmentManager(), mSubId));
+        setUp(ApnPreferenceController.class, c -> c.init(mSubId));
+        setUp(CarrierPreferenceController.class, c -> c.init(mSubId));
+        setUp(DataUsagePreferenceController.class, c -> c.init(mSubId));
+        setUp(PreferredNetworkModePreferenceController.class, c -> c.init(mSubId));
+        setUp(EnabledNetworkModePreferenceController.class, c -> c.init(getLifecycle(), mSubId));
+        setUp(DataServiceSetupPreferenceController.class, c -> c.init(mSubId));
+        setUp(EuiccPreferenceController.class, c -> c.init(mSubId));
+        setUp(WifiCallingPreferenceController.class, c -> c.init(mSubId));
 
-        final OpenNetworkSelectPagePreferenceController openNetworkSelectPagePreferenceController =
-                use(OpenNetworkSelectPagePreferenceController.class).init(mSubId);
-        final AutoSelectPreferenceController autoSelectPreferenceController =
-                use(AutoSelectPreferenceController.class)
-                        .init(mSubId)
-                        .addListener(openNetworkSelectPagePreferenceController);
-        use(PreferenceCategoryController.class).setChildren(
-                Arrays.asList(autoSelectPreferenceController));
+        setUp(AutoSelectPreferenceController.class, autoSelect -> {
+            autoSelect.init(mSubId);
+            setUp(OpenNetworkSelectPagePreferenceController.class, openNetworkSelect ->
+                    autoSelect.addListener(openNetworkSelect.init(mSubId)));
+            setUp(PreferenceCategoryController.class, c -> c.setChildren(
+                    Arrays.asList(autoSelect)));
+        });
 
         mCdmaSystemSelectPreferenceController = use(CdmaSystemSelectPreferenceController.class);
-        mCdmaSystemSelectPreferenceController.init(getPreferenceManager(), mSubId);
+        if (mCdmaSystemSelectPreferenceController != null) {
+            mCdmaSystemSelectPreferenceController.init(getPreferenceManager(), mSubId);
+        }
         mCdmaSubscriptionPreferenceController = use(CdmaSubscriptionPreferenceController.class);
-        mCdmaSubscriptionPreferenceController.init(getPreferenceManager(), mSubId);
+        if (mCdmaSubscriptionPreferenceController != null) {
+            mCdmaSubscriptionPreferenceController.init(getPreferenceManager(), mSubId);
+        }
 
-        final VideoCallingPreferenceController videoCallingPreferenceController =
-                use(VideoCallingPreferenceController.class).init(mSubId);
-        use(Enhanced4gLtePreferenceController.class).init(mSubId)
-                .addListener(videoCallingPreferenceController);
+        setUp(Enhanced4gLtePreferenceController.class, volte -> {
+            volte.init(mSubId);
+            setUp(VideoCallingPreferenceController.class, videoCalling ->
+                    volte.addListener(videoCalling.init(mSubId)));
+        });
+    }
+
+    @Override
+    public void onLinesChanged() {
+        final Context context = getContext();
+        if (context == null || mReloading) {
+            return;
+        }
+        mHandler.removeCallbacks(mLeave);
+        if (!isPageValid(context)) {
+            // The SIM can be missing for a moment while it is switched on or off.
+            mHandler.postDelayed(mLeave, LEAVE_DELAY_MILLIS);
+            return;
+        }
+        if (!TextUtils.equals(mPageState, getPageState(context))) {
+            reload();
+        }
+        updateTitle(context);
+    }
+
+    @Override
+    public void onLineConfigChanged() {
+        reload();
+    }
+
+    /** The line page is named after its SIM. */
+    protected void updateTitle(Context context) {
+        if (getPageResId() != R.xml.mobile_network_settings_v2) {
+            return;
+        }
+        final SubscriptionInfo line = CellularLines.find(CellularLines.available(context), mSubId);
+        if (line != null && getActivity() != null) {
+            getActivity().setTitle(CellularLines.name(context, line));
+        }
+    }
+
+    /** Builds the page again, because the controllers read the SIM only once. */
+    private void reload() {
+        final FragmentManager manager = getFragmentManager();
+        if (manager == null || mReloading || !isAdded()) {
+            return;
+        }
+        mReloading = true;
+        for (Fragment dialog : manager.getFragments()) {
+            // Dialogs of preferences belong to this fragment and cannot outlive it.
+            if (dialog instanceof DialogFragment && dialog.getTargetFragment() == this) {
+                ((DialogFragment) dialog).dismissAllowingStateLoss();
+            }
+        }
+        final Fragment page = Fragment.instantiate(getContext(), getClass().getName(),
+                getArguments());
+        manager.beginTransaction().replace(getId(), page, getTag()).commitAllowingStateLoss();
+    }
+
+    private void leave() {
+        final Activity activity = getActivity();
+        if (activity == null || isStateSaved() || isPageValid(activity)) {
+            return;
+        }
+        if (activity instanceof MobileNetworkActivity) {
+            ((MobileNetworkActivity) activity).onPageInvalid();
+        } else {
+            activity.finish();
+        }
+    }
+
+    @Override
+    public void onPause() {
+        mHandler.removeCallbacks(mLeave);
+        super.onPause();
     }
 
     @Override
@@ -248,8 +386,8 @@ public class MobileNetworkSettings extends RestrictedDashboardFragment {
 
     @Override
     protected int getPreferenceScreenResId() {
-        if (FeatureFlagPersistent.isEnabled(getContext(), FeatureFlags.NETWORK_INTERNET_V2)) {
-            return R.xml.mobile_network_settings_v2;
+        if (isV2Page(getContext())) {
+            return getPageResId();
         } else {
             return R.xml.mobile_network_settings;
         }
@@ -294,7 +432,9 @@ public class MobileNetworkSettings extends RestrictedDashboardFragment {
 
     @Override
     public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
-        if (SubscriptionManager.isValidSubscriptionId(mSubId)) {
+        // The v2 page has a row for it.
+        if (SubscriptionManager.isValidSubscriptionId(mSubId)
+                && !isV2Page(getContext())) {
             final MenuItem item = menu.add(Menu.NONE, R.id.edit_sim_name, Menu.NONE,
                     R.string.mobile_network_sim_name);
             item.setIcon(com.android.internal.R.drawable.ic_mode_edit);
@@ -323,7 +463,9 @@ public class MobileNetworkSettings extends RestrictedDashboardFragment {
                     final ArrayList<SearchIndexableResource> result = new ArrayList<>();
 
                     final SearchIndexableResource sir = new SearchIndexableResource(context);
-                    sir.xmlResId = R.xml.mobile_network_settings;
+                    sir.xmlResId = FeatureFlagPersistent.isEnabled(context,
+                            FeatureFlags.NETWORK_INTERNET_V2) ? R.xml.mobile_network_settings_v2
+                            : R.xml.mobile_network_settings;
                     result.add(sir);
                     return result;
                 }

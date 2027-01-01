@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Texts of the Cellular pages. -->
+<resources>
+    <string name="cellular_title">Cellular</string>
+    <string name="cellular_hero_text">Find out how much data you\'re using, set data restrictions, and manage carrier settings such as network selection and APN.</string>
+    <string name="cellular_hero_text_esim">Find out how much data you\'re using, set data restrictions, and manage carrier settings such as eSIM and Wi\u2011Fi calling.</string>
+    <string name="cellular_on">On</string>
+    <string name="cellular_off">Off</string>
+    <string name="cellular_data">Cellular Data</string>
+    <string name="cellular_options">Cellular Data Options</string>
+    <string name="cellular_roaming_on">Roaming On</string>
+    <string name="cellular_roaming_off">Roaming Off</string>
+    <string name="cellular_hotspot">Personal Hotspot</string>
+    <string name="cellular_data_footer">Turn off cellular data to restrict all data to Wi\u2011Fi, including email, web browsing, and push notifications.</string>
+    <string name="cellular_voice_line">Default Voice Line</string>
+    <string name="cellular_sms_line">Default SMS Line</string>
+    <string name="cellular_sims">SIMs</string>
+    <string name="cellular_sim_number">SIM %1$d</string>
+    <string name="cellular_line_on">Turn On This Line</string>
+    <string name="cellular_my_number">My Number</string>
+    <string name="cellular_label">Cellular Plan Label</string>
+    <string name="cellular_network_selection">Network Selection</string>
+    <string name="cellular_sim_pin">SIM PIN</string>
+    <string name="cellular_voice_and_data">Voice &amp; Data</string>
+    <string name="cellular_data_roaming">Data Roaming</string>
+    <string name="cellular_usage">Usage</string>
+    <string name="cellular_switching">Allow Cellular Data During Calls</string>
+    <string name="cellular_switching_footer">When this is on, <xliff:g id="line" xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">%1$s</xliff:g> can provide cellular data while you are in a call on that line.</string>
+    <string name="cellular_current_period">Current Period</string>
+    <string name="cellular_current_roaming">Current Period Roaming</string>
+    <string name="cellular_show_all">Show All</string>
+    <string name="cellular_usage_footer">Usage from <xliff:g id="period" xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">%1$s</xliff:g>, as counted by this phone. Your carrier may count differently.</string>
+    <string name="cellular_usage_unavailable">Not available</string>
+    <string name="cellular_no_sim">No SIM</string>
+    <string name="cellular_no_sim_footer">Insert a SIM to use cellular data, calls, and messages.</string>
+    <string name="cellular_learn_more">Learn\u00A0more...</string>
+    <string name="cellular_learn_more_body">Manage mobile data usage, roaming, default voice and SMS SIM lines, APN access points, and Low Data Mode restrictions for installed apps.</string>
+    <string name="cellular_system_services">System Services</string>
+    <string name="cellular_data_mode">Data Mode</string>
+    <string name="cellular_data_mode_standard">Standard</string>
+    <string name="cellular_data_mode_low">Low Data Mode</string>
+    <string name="cellular_data_mode_footer">Standard allows background updates and automatic sync over cellular data.\n\nLow Data Mode turns on Android Data Saver to pause background cellular data usage for apps.</string>
+    <string name="cellular_keywords">cellular, mobile network, sim cards, dual sim, data, calls, sms, data mode</string>
+</resources>

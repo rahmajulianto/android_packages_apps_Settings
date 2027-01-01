@@ -57,6 +57,15 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * - Wraps super.onCreateView() safely so PreferenceFragmentCompat lifecycle remains intact.
  */
 public final class RomStealthUiController {
+    private static final String KEY_MODULE_GUARD = "rom_stealth_module_guard";
+    private static final String KEY_MODULE_GUARD_SUMMARY = "rom_stealth_module_guard_summary";
+    private static final String KEY_EXT_ZYGISK_CONFLICT = "rom_stealth_ext_zygisk_conflict";
+    private static final String KEY_UPTIME_MODE = "rom_stealth_uptime_mode";
+    private static final String KEY_UPTIME_OFFSET_SEC = "rom_stealth_uptime_offset_sec";
+    private static final String PROP_UPTIME_OFFSET = "persist.sys.rom_stealth.uptime_off";
+    private static final String UPTIME_MODE_OFF = "off";
+    private static final String UPTIME_MODE_RANDOM = "random";
+    private static final String UPTIME_MODE_CUSTOM = "custom";
     private static final WeakHashMap<PreferenceFragmentCompat, Runnable> REFRESHERS =
             new WeakHashMap<>();
 
@@ -382,7 +391,7 @@ public final class RomStealthUiController {
                 "Standalone ROM Stealth · Scanning FinaSU modules",
                 modGuardSw, modGuardSub, (sw, on) -> {
                     Settings.Global.putInt(ctx.getContentResolver(),
-                            RomStealth.KEY_MODULE_GUARD, on ? 1 : 0);
+                            KEY_MODULE_GUARD, on ? 1 : 0);
                     if (refreshRef[0] != null) refreshRef[0].run();
                     AlwaysStrongMd3.showFloatingToast(overlayHost,
                             on ? "Auto-harmonize enabled for external FinaSU modules"
@@ -565,13 +574,13 @@ public final class RomStealthUiController {
             }
             setCountSub(cr, autoExclSub[0], RomStealth.KEY_AUTO_PROTECT_EXCLUDED,
                     "No exclusions · All user apps auto-protected");
-            boolean modGuardOn = Settings.Global.getInt(cr, RomStealth.KEY_MODULE_GUARD, 1) != 0;
+            boolean modGuardOn = Settings.Global.getInt(cr, KEY_MODULE_GUARD, 1) != 0;
             if (modGuardSw[0] != null) {
                 modGuardSw[0].setCheckedSilent(modGuardOn);
             }
             if (modGuardSub[0] != null) {
-                String guardSummary = Settings.Global.getString(cr, RomStealth.KEY_MODULE_GUARD_SUMMARY);
-                String zygConflict = Settings.Global.getString(cr, RomStealth.KEY_EXT_ZYGISK_CONFLICT);
+                String guardSummary = Settings.Global.getString(cr, KEY_MODULE_GUARD_SUMMARY);
+                String zygConflict = Settings.Global.getString(cr, KEY_EXT_ZYGISK_CONFLICT);
                 if (!modGuardOn) {
                     modGuardSub[0].setText("Off · Built-in ROM Stealth layers run regardless of external modules");
                     modGuardSub[0].setTextColor(pal.sub);
@@ -994,18 +1003,18 @@ public final class RomStealthUiController {
     }
 
     private static String buildUptimeSummary(ContentResolver cr) {
-        String mode = Settings.Global.getString(cr, RomStealth.KEY_UPTIME_MODE);
-        if (TextUtils.isEmpty(mode)) mode = RomStealth.UPTIME_MODE_OFF;
-        long off = parseLongSafe(Settings.Global.getString(cr, RomStealth.KEY_UPTIME_OFFSET_SEC), 0L);
+        String mode = Settings.Global.getString(cr, KEY_UPTIME_MODE);
+        if (TextUtils.isEmpty(mode)) mode = UPTIME_MODE_OFF;
+        long off = parseLongSafe(Settings.Global.getString(cr, KEY_UPTIME_OFFSET_SEC), 0L);
         if (off == 0L) {
-            off = parseLongSafe(SystemProperties.get(RomStealth.PROP_UPTIME_OFFSET, "0"), 0L);
+            off = parseLongSafe(SystemProperties.get(PROP_UPTIME_OFFSET, "0"), 0L);
         }
         long realSec = Math.max(0L, SystemClock.elapsedRealtime() / 1000L);
-        if (RomStealth.UPTIME_MODE_OFF.equals(mode) || off <= 0L) {
+        if (UPTIME_MODE_OFF.equals(mode) || off <= 0L) {
             return "Off · Real uptime " + formatDurationShort(realSec) + " · Tap to shift";
         }
         long effSec = realSec + off;
-        String label = RomStealth.UPTIME_MODE_RANDOM.equals(mode) ? "Random/boot" : "Custom";
+        String label = UPTIME_MODE_RANDOM.equals(mode) ? "Random/boot" : "Custom";
         return label + " (+" + formatDurationShort(off) + ") · Apps see " + formatDurationShort(effSec);
     }
 
@@ -1016,12 +1025,12 @@ public final class RomStealthUiController {
 
     private static void applyGlobalUptime(Context ctx, String mode, long offSec) {
         if (offSec < 0L || offSec >= 315360000L) offSec = 0L;
-        if (offSec == 0L) mode = RomStealth.UPTIME_MODE_OFF;
+        if (offSec == 0L) mode = UPTIME_MODE_OFF;
         ContentResolver cr = ctx.getContentResolver();
-        Settings.Global.putString(cr, RomStealth.KEY_UPTIME_MODE, mode);
-        Settings.Global.putString(cr, RomStealth.KEY_UPTIME_OFFSET_SEC, String.valueOf(offSec));
+        Settings.Global.putString(cr, KEY_UPTIME_MODE, mode);
+        Settings.Global.putString(cr, KEY_UPTIME_OFFSET_SEC, String.valueOf(offSec));
         try {
-            SystemProperties.set(RomStealth.PROP_UPTIME_OFFSET, String.valueOf(offSec));
+            SystemProperties.set(PROP_UPTIME_OFFSET, String.valueOf(offSec));
         } catch (Throwable ignored) {}
     }
 
@@ -1029,14 +1038,14 @@ public final class RomStealthUiController {
             final AlwaysStrongMd3.Palette pal, final FrameLayout overlayHost,
             final Runnable onSaved) {
         final ContentResolver cr = ctx.getContentResolver();
-        String curMode = Settings.Global.getString(cr, RomStealth.KEY_UPTIME_MODE);
-        if (TextUtils.isEmpty(curMode)) curMode = RomStealth.UPTIME_MODE_OFF;
+        String curMode = Settings.Global.getString(cr, KEY_UPTIME_MODE);
+        if (TextUtils.isEmpty(curMode)) curMode = UPTIME_MODE_OFF;
         final String activeMode = curMode;
         final long activeOff = parseLongSafe(
-                Settings.Global.getString(cr, RomStealth.KEY_UPTIME_OFFSET_SEC),
-                parseLongSafe(SystemProperties.get(RomStealth.PROP_UPTIME_OFFSET, "0"), 0L));
+                Settings.Global.getString(cr, KEY_UPTIME_OFFSET_SEC),
+                parseLongSafe(SystemProperties.get(PROP_UPTIME_OFFSET, "0"), 0L));
         final long realSec = Math.max(0L, SystemClock.elapsedRealtime() / 1000L);
-        final long effSec = realSec + (RomStealth.UPTIME_MODE_OFF.equals(activeMode) ? 0L : activeOff);
+        final long effSec = realSec + (UPTIME_MODE_OFF.equals(activeMode) ? 0L : activeOff);
 
         LinearLayout body = new LinearLayout(ctx);
         body.setOrientation(LinearLayout.VERTICAL);
@@ -1083,14 +1092,14 @@ public final class RomStealthUiController {
                 "+14 Days (336h)"
         };
         final String[] optModes = new String[]{
-                RomStealth.UPTIME_MODE_OFF,
-                RomStealth.UPTIME_MODE_RANDOM,
-                RomStealth.UPTIME_MODE_CUSTOM,
-                RomStealth.UPTIME_MODE_CUSTOM,
-                RomStealth.UPTIME_MODE_CUSTOM,
-                RomStealth.UPTIME_MODE_CUSTOM,
-                RomStealth.UPTIME_MODE_CUSTOM,
-                RomStealth.UPTIME_MODE_CUSTOM
+                UPTIME_MODE_OFF,
+                UPTIME_MODE_RANDOM,
+                UPTIME_MODE_CUSTOM,
+                UPTIME_MODE_CUSTOM,
+                UPTIME_MODE_CUSTOM,
+                UPTIME_MODE_CUSTOM,
+                UPTIME_MODE_CUSTOM,
+                UPTIME_MODE_CUSTOM
         };
         final long[] optSecs = new long[]{
                 0L, -1L, 7200L, 43200L, 86400L, 259200L, 604800L, 1209600L
@@ -1101,11 +1110,11 @@ public final class RomStealthUiController {
             final int idx = i;
             boolean isSel;
             if (idx == 0) {
-                isSel = RomStealth.UPTIME_MODE_OFF.equals(activeMode) || activeOff == 0L;
+                isSel = UPTIME_MODE_OFF.equals(activeMode) || activeOff == 0L;
             } else if (idx == 1) {
-                isSel = RomStealth.UPTIME_MODE_RANDOM.equals(activeMode);
+                isSel = UPTIME_MODE_RANDOM.equals(activeMode);
             } else {
-                isSel = RomStealth.UPTIME_MODE_CUSTOM.equals(activeMode) && activeOff == optSecs[idx];
+                isSel = UPTIME_MODE_CUSTOM.equals(activeMode) && activeOff == optSecs[idx];
             }
 
             LinearLayout row = new LinearLayout(ctx);
@@ -1165,7 +1174,7 @@ public final class RomStealthUiController {
                 AlwaysStrongMd3.dp(ctx, 14), AlwaysStrongMd3.dp(ctx, 10));
         etHours.setBackground(AlwaysStrongMd3.roundedRect(pal.field, pal.line,
                 Math.max(1, AlwaysStrongMd3.dp(ctx, 1f)), AlwaysStrongMd3.dpf(ctx, 14)));
-        if (RomStealth.UPTIME_MODE_CUSTOM.equals(activeMode) && activeOff > 0L) {
+        if (UPTIME_MODE_CUSTOM.equals(activeMode) && activeOff > 0L) {
             etHours.setText(String.valueOf(Math.max(1L, activeOff / 3600L)));
         }
         LinearLayout.LayoutParams etLp = new LinearLayout.LayoutParams(
@@ -1181,7 +1190,7 @@ public final class RomStealthUiController {
                 return;
             }
             long sec = hrs * 3600L;
-            applyGlobalUptime(ctx, sec == 0L ? RomStealth.UPTIME_MODE_OFF : RomStealth.UPTIME_MODE_CUSTOM, sec);
+            applyGlobalUptime(ctx, sec == 0L ? UPTIME_MODE_OFF : UPTIME_MODE_CUSTOM, sec);
             if (onSaved != null) onSaved.run();
             if (dlgRef[0] != null) dlgRef[0].dismiss();
             AlwaysStrongMd3.showFloatingToast(overlayHost,

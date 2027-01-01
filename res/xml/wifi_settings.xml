@@ -20,29 +20,49 @@
         android:title="@string/wifi_settings"
         settings:keywords="@string/keywords_wifi">
 
+    <!-- One card: introduction, switch and, with order 2, the connected network. -->
+    <Preference
+        android:key="wifi_hero"
+        android:order="0"
+        android:layout="@layout/wifi_hero_row"
+        android:selectable="false"/>
+
+    <com.android.settingslib.RestrictedSwitchPreference
+        android:key="main_toggle_wifi"
+        android:order="1"
+        android:layout="@layout/wifi_indented_row"
+        android:persistent="false"
+        android:title="@string/wifi_settings"/>
+
     <com.android.settings.wifi.LinkablePreference
-        android:key="wifi_status_message"/>
+        android:key="wifi_status_message"
+        android:order="3"
+        android:layout="@layout/ios_footer_text"/>
 
-    <PreferenceCategory
-        android:key="connected_access_point"
-        android:layout="@layout/preference_category_no_label"/>
-
-    <PreferenceCategory
+    <com.android.settings.wifi.WifiNetworksCategory
         android:key="access_points"
-        android:layout="@layout/preference_category_no_label"/>
+        android:order="4"
+        android:title="@string/wifi_networks_title"/>
 
-    <Preference
-        android:key="configure_settings"
-        android:title="@string/wifi_configure_settings_preference_title"
-        settings:allowDividerAbove="true"
-        android:fragment="com.android.settings.wifi.ConfigureWifiSettings"/>
+    <PreferenceCategory
+        android:key="wifi_more"
+        android:order="5">
 
-    <Preference
-        android:key="saved_networks"
-        android:title="@string/wifi_saved_access_points_label"
-        android:fragment="com.android.settings.wifi.savedaccesspoints.SavedAccessPointsWifiSettings"/>
+        <Preference
+            android:key="saved_networks"
+            android:title="@string/wifi_saved_access_points_label"
+            android:layout="@layout/ios_row_value"
+            android:fragment="com.android.settings.wifi.savedaccesspoints.SavedAccessPointsWifiSettings"/>
 
-    <com.android.settings.datausage.DataUsagePreference
-        android:key="wifi_data_usage"
-        android:title="@string/wifi_data_usage"/>
+        <Preference
+            android:key="configure_settings"
+            android:title="@string/wifi_configure_settings_preference_title"
+            android:layout="@layout/wifi_link_row"
+            android:fragment="com.android.settings.wifi.ConfigureWifiSettings"/>
+
+        <com.android.settings.datausage.DataUsagePreference
+            android:key="wifi_data_usage"
+            android:layout="@layout/wifi_link_row"
+            android:title="@string/wifi_data_usage"/>
+    </PreferenceCategory>
 </PreferenceScreen>

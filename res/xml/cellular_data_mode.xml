@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:settings="http://schemas.android.com/apk/res-auto"
+    android:key="cellular_data_mode_screen"
+    android:title="@string/cellular_data_mode">
+
+    <PreferenceCategory
+        android:key="data_mode_group"
+        android:layout="@layout/preference_category_no_label">
+        <CheckBoxPreference
+            android:key="data_mode_standard"
+            android:title="@string/cellular_data_mode_standard"
+            android:layout="@layout/ios_row_check"
+            android:persistent="false"
+            settings:searchable="false" />
+
+        <CheckBoxPreference
+            android:key="data_mode_low"
+            android:title="@string/cellular_data_mode_low"
+            android:layout="@layout/ios_row_check"
+            android:persistent="false"
+            settings:searchable="false" />
+    </PreferenceCategory>
+
+    <com.android.settings.stealth.IosFooterPreference
+        android:key="data_mode_footer"
+        android:title="@string/cellular_data_mode_footer"
+        settings:searchable="false" />
+
+</PreferenceScreen>

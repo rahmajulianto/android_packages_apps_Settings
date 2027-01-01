@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="glass_ink">#FFF2F4F7</color>
+    <color name="glass_action">#FF8AB4F8</color>
+    <color name="glass_switch_on">#FF30D158</color>
+    <color name="glass_track">#FF4A4A50</color>
+    <color name="glass_mark">#FF8E8E96</color>
+    <color name="glass_fill">#3D767680</color>
+    <color name="glass_sheen">#1FFFFFFF</color>
+    <color name="glass_edge">#29FFFFFF</color>
+    <color name="glass_ripple">#29FFFFFF</color>
+    <color name="glass_dialog">#D61C1C1F</color>
+    <color name="glass_dialog_solid">#FF1F2024</color>
+    <color name="glass_popup">#FA2A2B30</color>
+    <color name="glass_rim_lit">#8CFFFFFF</color>
+    <color name="glass_rim_weak">#24FFFFFF</color>
+</resources>

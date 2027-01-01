@@ -23,9 +23,7 @@ import static org.mockito.Mockito.spy;
 import android.content.Context;
 import android.net.wifi.WifiConfiguration;
 
-import androidx.preference.DropDownPreference;
-
-import com.android.settings.R;
+import androidx.preference.SwitchPreference;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -46,7 +44,7 @@ public class WifiMeteredPreferenceControllerTest {
 
     private WifiMeteredPreferenceController mPreferenceController;
     private Context mContext;
-    private DropDownPreference mDropDownPreference;
+    private SwitchPreference mPreference;
 
     @Before
     public void setUp() {
@@ -54,36 +52,34 @@ public class WifiMeteredPreferenceControllerTest {
 
         mPreferenceController = spy(
                 new WifiMeteredPreferenceController(mContext, mWifiConfiguration));
-        mDropDownPreference = new DropDownPreference(mContext);
-        mDropDownPreference.setEntries(R.array.wifi_metered_entries);
-        mDropDownPreference.setEntryValues(R.array.wifi_metered_values);
+        mPreference = new SwitchPreference(mContext);
     }
 
     @Test
     public void testUpdateState_wifiMetered_setCorrectValue() {
         doReturn(METERED_OVERRIDE_METERED).when(mPreferenceController).getMeteredOverride();
 
-        mPreferenceController.updateState(mDropDownPreference);
+        mPreferenceController.updateState(mPreference);
 
-        assertThat(mDropDownPreference.getEntry()).isEqualTo("Treat as metered");
+        assertThat(mPreference.isChecked()).isTrue();
     }
 
     @Test
     public void testUpdateState_wifiNotMetered_setCorrectValue() {
         doReturn(METERED_OVERRIDE_NOT_METERED).when(mPreferenceController).getMeteredOverride();
 
-        mPreferenceController.updateState(mDropDownPreference);
+        mPreferenceController.updateState(mPreference);
 
-        assertThat(mDropDownPreference.getEntry()).isEqualTo("Treat as unmetered");
+        assertThat(mPreference.isChecked()).isFalse();
     }
 
     @Test
     public void testUpdateState_wifiAuto_setCorrectValue() {
         doReturn(METERED_OVERRIDE_NONE).when(mPreferenceController).getMeteredOverride();
 
-        mPreferenceController.updateState(mDropDownPreference);
+        mPreferenceController.updateState(mPreference);
 
-        assertThat(mDropDownPreference.getEntry()).isEqualTo("Detect automatically");
+        assertThat(mPreference.isChecked()).isFalse();
     }
 
     @Test
@@ -91,6 +87,6 @@ public class WifiMeteredPreferenceControllerTest {
         mPreferenceController = spy(new WifiMeteredPreferenceController(mContext, null));
 
         mPreferenceController.getMeteredOverride();
-        mPreferenceController.onPreferenceChange(mDropDownPreference, 1);
+        mPreferenceController.onPreferenceChange(mPreference, true);
     }
 }

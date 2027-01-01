@@ -42,9 +42,11 @@ public class BatteryStatsHelperLoader extends AsyncLoaderCompat<BatteryStatsHelp
     @Override
     public BatteryStatsHelper loadInBackground() {
         Context context = getContext();
+        final long now = System.currentTimeMillis();
         final BatteryStatsHelper statsHelper = new BatteryStatsHelper(context,
                 true /* collectBatteryBroadcast */);
         mBatteryUtils.initBatteryStatsHelper(statsHelper, null /* bundle */, mUserManager);
+        BatteryDailyStore.record(context, statsHelper.getStats(), now);
 
         return statsHelper;
     }

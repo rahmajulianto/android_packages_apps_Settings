@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="md3_surface_bg">#FF000000</color>
+    <color name="md3_surface_header">#FF000000</color>
+    <color name="md3_card_bg">#FF1C1C1E</color>
+    <color name="md3_hero_bg">#FF1C1C1E</color>
+    <color name="md3_card_stroke">#FF38383A</color>
+    <color name="md3_text_primary">#FFFFFFFF</color>
+    <color name="md3_text_secondary">#FF98989F</color>
+    <color name="ios_chevron">#FF5A5A5F</color>
+    <color name="ios_header_scrolled">#FF121214</color>
+    <color name="ios_header_line">#FF2A2A2C</color>
+</resources>

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:settings="http://schemas.android.com/apk/res-auto"
+    android:key="cellular_data_line"
+    android:title="@string/cellular_data">
+
+    <PreferenceCategory
+        android:key="lines"
+        android:layout="@layout/preference_category_no_label" />
+
+    <com.android.settings.stealth.IosFooterPreference
+        android:key="cellular_data_footer"
+        android:title="@string/cellular_data_footer"
+        settings:searchable="false" />
+
+    <PreferenceCategory
+        android:key="switching_group"
+        android:layout="@layout/preference_category_no_label">
+        <SwitchPreference
+            android:key="data_during_calls"
+            android:title="@string/cellular_switching"
+            android:persistent="false"
+            settings:controller="com.android.settings.network.telephony.DataDuringCallsPreferenceController"
+            settings:searchable="false" />
+    </PreferenceCategory>
+
+    <com.android.settings.stealth.IosFooterPreference
+        android:key="switching_footer"
+        settings:isPreferenceVisible="false"
+        settings:searchable="false" />
+
+</PreferenceScreen>

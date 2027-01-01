@@ -48,6 +48,7 @@ import androidx.preference.ListPreference;
 import androidx.preference.MultiSelectListPreference;
 import androidx.preference.Preference;
 import androidx.preference.Preference.OnPreferenceChangeListener;
+import androidx.preference.PreferenceGroup;
 import androidx.preference.SwitchPreference;
 
 import com.android.internal.telephony.PhoneConstants;
@@ -316,11 +317,20 @@ public class ApnEditor extends SettingsPreferenceFragment
             disableFields(mReadOnlyApnFields);
         }
 
-        for (int i = 0; i < getPreferenceScreen().getPreferenceCount(); i++) {
-            getPreferenceScreen().getPreference(i).setOnPreferenceChangeListener(this);
-        }
+        listenToChanges(getPreferenceScreen());
 
         fillUI(icicle == null);
+    }
+
+    private void listenToChanges(PreferenceGroup group) {
+        for (int i = 0; i < group.getPreferenceCount(); i++) {
+            final Preference preference = group.getPreference(i);
+            if (preference instanceof PreferenceGroup) {
+                listenToChanges((PreferenceGroup) preference);
+            } else {
+                preference.setOnPreferenceChangeListener(this);
+            }
+        }
     }
 
     @VisibleForTesting

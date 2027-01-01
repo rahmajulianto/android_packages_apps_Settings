@@ -168,6 +168,12 @@ public class SettingsGateway {
     public static final String[] ENTRY_FRAGMENTS = {
             RomStealthFragment.class.getName(),
             MaintainerProfileFragment.class.getName(),
+            com.android.settings.display.LumaIslandSettings.class.getName(),
+            com.android.settings.du.Changelog.class.getName(),
+            com.android.settings.network.telephony.CellularDataModeFragment.class.getName(),
+            com.android.settings.network.telephony.CellularOptionsFragment.class.getName(),
+            com.android.settings.network.telephony.LineChoiceFragment.class.getName(),
+            com.android.settings.network.telephony.NetworkSelectionFragment.class.getName(),
             AdvancedConnectedDeviceDashboardFragment.class.getName(),
             CreateShortcut.class.getName(),
             WifiSettings.class.getName(),

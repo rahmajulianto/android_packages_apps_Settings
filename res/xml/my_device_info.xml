@@ -28,11 +28,17 @@
         android:selectable="false"
         settings:isPreferenceVisible="false"/-->
 
-    <com.android.settingslib.widget.LayoutPreference
-        android:key="nad_ios_about_hero"
+    <!-- Only separates the cards. -->
+    <PreferenceCategory
+        android:key="about_more_section"
+        android:order="49" />
+
+    <Preference
+        android:key="maintainer"
         android:order="50"
-        android:layout="@layout/logo_nad"
-        android:selectable="false"/>
+        android:title="@string/maintainer"
+        android:summary="@string/maintainer_name"
+        android:fragment="com.android.settings.stealth.MaintainerProfileFragment" />
 
     <!-- Device name -->
     <com.android.settings.widget.ValidatedEditTextPreference

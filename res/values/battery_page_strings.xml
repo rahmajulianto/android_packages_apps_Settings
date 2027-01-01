@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="battery_last_charge">Last Charged to <xliff:g id="level" example="100%">^1</xliff:g>: <xliff:g id="time" example="now">^2</xliff:g></string>
+    <string name="battery_last_charge_now">now</string>
+    <string name="battery_daily_title">Daily Usage</string>
+    <string name="battery_daily_average">Average</string>
+    <string name="battery_daily_today">Today</string>
+    <string name="battery_daily_similar">You\u2019re using a similar amount of battery today as you usually do by <xliff:g id="time" example="9:41 AM">%1$s</xliff:g>.</string>
+    <string name="battery_daily_more">You\u2019re using more battery today than you usually do by <xliff:g id="time" example="9:41 AM">%1$s</xliff:g>.</string>
+    <string name="battery_daily_less">You\u2019re using less battery today than you usually do by <xliff:g id="time" example="9:41 AM">%1$s</xliff:g>.</string>
+    <string name="battery_daily_collecting">Collecting data. Full days recorded: <xliff:g id="days" example="1">%1$d</xliff:g> of <xliff:g id="needed" example="2">%2$d</xliff:g>.</string>
+    <string name="battery_daily_partial">Part of today was not recorded, so the real use may be higher.</string>
+    <string name="battery_daily_legend_all_day">All Day</string>
+    <string name="battery_daily_legend_by_time">Daily by <xliff:g id="time" example="9:41 AM">%1$s</xliff:g></string>
+    <string name="battery_daily_day_recorded"><xliff:g id="day" example="Monday">%1$s</xliff:g> <xliff:g id="all_day" example="60%">%2$s</xliff:g>, <xliff:g id="by_now" example="20%">%3$s</xliff:g> by <xliff:g id="time" example="9:41 AM">%4$s</xliff:g></string>
+    <string name="battery_daily_day_missing"><xliff:g id="day" example="Monday">%1$s</xliff:g> not recorded</string>
+    <string name="battery_daily_info_label">About these figures</string>
+    <string name="battery_daily_info" formatted="false">Daily usage adds up every drop in battery level while the phone is not charging, so a day with a recharge can be above 100%. Days that were not fully recorded are left out.</string>
+</resources>

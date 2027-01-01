@@ -341,16 +341,8 @@ public class SimSettings extends RestrictedSettingsFragment implements Indexable
                 @Override
                 public List<SearchIndexableResource> getXmlResourcesToIndex(Context context,
                         boolean enabled) {
-                    ArrayList<SearchIndexableResource> result =
-                            new ArrayList<SearchIndexableResource>();
-
-                    if (Utils.showSimCardTile(context)) {
-                        SearchIndexableResource sir = new SearchIndexableResource(context);
-                        sir.xmlResId = R.xml.sim_settings;
-                        result.add(sir);
-                    }
-
-                    return result;
+                    // The Cellular page replaces this one.
+                    return new ArrayList<SearchIndexableResource>();
                 }
             };
 

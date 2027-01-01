@@ -1,0 +1,340 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Options of the Dynamic Island. SystemUI reads the same keys in
+     com.android.systemui.qs.ios.LumaIslandSettings; keep the defaults equal.
+-->
+<PreferenceScreen
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:settings="http://schemas.android.com/apk/res/com.android.settings"
+    android:key="luma_island_settings"
+    android:title="@string/luma_island_title">
+
+    <com.dirtyunicorns.support.preferences.SystemSettingSwitchPreference
+        android:key="luma_island_enabled"
+        android:title="@string/luma_island_master_title"
+        android:summary="@string/luma_island_master_summary"
+        android:defaultValue="true" />
+
+    <PreferenceCategory
+        android:key="luma_island_general"
+        android:title="@string/luma_island_general_title"
+        android:dependency="luma_island_enabled">
+
+        <com.dirtyunicorns.support.preferences.SystemSettingListPreference
+            android:key="luma_island_position"
+            android:title="@string/luma_island_position_title"
+            android:entries="@array/luma_island_position_entries"
+            android:entryValues="@array/luma_island_position_values"
+            android:defaultValue="0" />
+
+        <com.dirtyunicorns.support.preferences.SystemSettingListPreference
+            android:key="luma_island_duration_ms"
+            android:title="@string/luma_island_duration_title"
+            android:entries="@array/luma_island_duration_entries"
+            android:entryValues="@array/luma_island_duration_values"
+            android:defaultValue="3000" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="luma_island_system"
+        android:title="@string/luma_island_system_title"
+        android:dependency="luma_island_enabled">
+
+        <com.dirtyunicorns.support.preferences.SystemSettingSwitchPreference
+            android:key="luma_island_volume"
+            android:title="@string/luma_island_volume_title"
+            android:summary="@string/luma_island_volume_summary"
+            android:defaultValue="true" />
+
+        <com.dirtyunicorns.support.preferences.SystemSettingSwitchPreference
+            android:key="luma_island_ringer"
+            android:title="@string/luma_island_ringer_title"
+            android:defaultValue="true" />
+
+        <com.dirtyunicorns.support.preferences.SystemSettingSwitchPreference
+            android:key="luma_island_wifi"
+            android:title="@string/luma_island_wifi_title"
+            android:defaultValue="true" />
+
+        <com.dirtyunicorns.support.preferences.SystemSettingSwitchPreference
+            android:key="luma_island_bluetooth"
+            android:title="@string/luma_island_bluetooth_title"
+            android:defaultValue="true" />
+
+        <com.dirtyunicorns.support.preferences.SystemSettingSwitchPreference
+            android:key="luma_island_cellular"
+            android:title="@string/luma_island_cellular_title"
+            android:defaultValue="true" />
+
+        <com.dirtyunicorns.support.preferences.SystemSettingSwitchPreference
+            android:key="luma_island_location"
+            android:title="@string/luma_island_location_title"
+            android:defaultValue="true" />
+
+        <com.dirtyunicorns.support.preferences.SystemSettingSwitchPreference
+            android:key="luma_island_nfc"
+            android:title="@string/luma_island_nfc_title"
+            android:defaultValue="true" />
+
+        <com.dirtyunicorns.support.preferences.SystemSettingSwitchPreference
+            android:key="luma_island_charging"
+            android:title="@string/luma_island_charging_title"
+            android:defaultValue="true" />
+
+        <com.dirtyunicorns.support.preferences.SystemSettingSwitchPreference
+            android:key="luma_island_earbuds"
+            android:title="@string/luma_island_earbuds_title"
+            android:summary="@string/luma_island_earbuds_summary"
+            android:defaultValue="true" />
+
+        <com.dirtyunicorns.support.preferences.SystemSettingSwitchPreference
+            android:key="luma_island_earbuds_low"
+            android:title="@string/luma_island_earbuds_low_title"
+            android:summary="@string/luma_island_earbuds_low_summary"
+            android:dependency="luma_island_earbuds"
+            android:defaultValue="true" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="luma_island_activities"
+        android:title="@string/luma_island_activities_title"
+        android:dependency="luma_island_enabled">
+
+        <com.dirtyunicorns.support.preferences.SystemSettingSwitchPreference
+            android:key="luma_island_media"
+            android:title="@string/luma_island_media_title"
+            android:defaultValue="true" />
+
+        <com.dirtyunicorns.support.preferences.SystemSettingSwitchPreference
+            android:key="luma_island_ongoing"
+            android:title="@string/luma_island_ongoing_title"
+            android:defaultValue="true" />
+
+        <com.dirtyunicorns.support.preferences.SystemSettingSwitchPreference
+            android:key="luma_island_alerts"
+            android:title="@string/luma_island_alerts_title"
+            android:summary="@string/luma_island_alerts_summary"
+            android:defaultValue="true" />
+
+        <com.dirtyunicorns.support.preferences.SystemSettingSwitchPreference
+            android:key="luma_island_otp"
+            android:title="@string/luma_island_otp_title"
+            android:summary="@string/luma_island_otp_summary"
+            android:defaultValue="true" />
+
+        <com.dirtyunicorns.support.preferences.SystemSettingSwitchPreference
+            android:key="luma_island_whatsapp"
+            android:title="@string/luma_island_whatsapp_title"
+            android:summary="@string/luma_island_whatsapp_summary"
+            android:defaultValue="true" />
+
+        <com.dirtyunicorns.support.preferences.SystemSettingSwitchPreference
+            android:key="luma_island_telegram"
+            android:title="@string/luma_island_telegram_title"
+            android:summary="@string/luma_island_telegram_summary"
+            android:defaultValue="true" />
+
+        <com.dirtyunicorns.support.preferences.SystemSettingSwitchPreference
+            android:key="luma_island_play_store"
+            android:title="@string/luma_island_play_store_title"
+            android:summary="@string/luma_island_play_store_summary"
+            android:defaultValue="true" />
+
+        <com.dirtyunicorns.support.preferences.SystemSettingSwitchPreference
+            android:key="luma_island_download"
+            android:title="@string/luma_island_download_title"
+            android:summary="@string/luma_island_download_summary"
+            android:defaultValue="true" />
+
+        <com.dirtyunicorns.support.preferences.SystemSettingSwitchPreference
+            android:key="luma_island_gojek"
+            android:title="@string/luma_island_gojek_title"
+            android:summary="@string/luma_island_gojek_summary"
+            android:defaultValue="true" />
+
+        <com.dirtyunicorns.support.preferences.SystemSettingSwitchPreference
+            android:key="luma_island_shopee"
+            android:title="@string/luma_island_shopee_title"
+            android:summary="@string/luma_island_shopee_summary"
+            android:defaultValue="true" />
+
+        <com.dirtyunicorns.support.preferences.SystemSettingSwitchPreference
+            android:key="luma_island_grab"
+            android:title="@string/luma_island_grab_title"
+            android:summary="@string/luma_island_grab_summary"
+            android:defaultValue="true" />
+
+        <com.dirtyunicorns.support.preferences.SystemSettingEditTextPreference
+            android:key="luma_island_promo_keywords"
+            android:title="@string/luma_island_promo_title"
+            android:dialogMessage="@string/luma_island_promo_message"
+            android:defaultValue="promo,diskon,voucher,cashback,gratis ongkir,klaim,flash sale,hemat" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="luma_island_optional"
+        android:title="@string/luma_island_optional_title"
+        android:dependency="luma_island_enabled">
+
+        <com.dirtyunicorns.support.preferences.SystemSettingSwitchPreference
+            android:key="luma_island_clipboard"
+            android:title="@string/luma_island_clipboard_title"
+            android:summary="@string/luma_island_clipboard_summary"
+            android:defaultValue="false" />
+
+        <com.dirtyunicorns.support.preferences.SystemSettingSwitchPreference
+            android:key="luma_island_wellbeing"
+            android:title="@string/luma_island_wellbeing_title"
+            android:defaultValue="false" />
+
+        <androidx.preference.MultiSelectListPreference
+            android:key="luma_island_wellbeing_packages"
+            android:title="@string/luma_island_wellbeing_packages_title"
+            android:persistent="false" />
+
+        <com.dirtyunicorns.support.preferences.SystemSettingSeekBarPreference
+            android:key="luma_island_wellbeing_minutes"
+            android:title="@string/luma_island_wellbeing_minutes_title"
+            android:max="120"
+            android:defaultValue="20"
+            settings:min="1"
+            settings:units="@string/luma_island_minutes" />
+
+        <com.dirtyunicorns.support.preferences.SystemSettingSwitchPreference
+            android:key="luma_island_temperature"
+            android:title="@string/luma_island_temperature_title"
+            android:summary="@string/luma_island_temperature_summary"
+            android:defaultValue="false" />
+
+        <com.dirtyunicorns.support.preferences.SystemSettingSeekBarPreference
+            android:key="luma_island_temperature_limit"
+            android:title="@string/luma_island_temperature_limit_title"
+            android:max="50"
+            android:defaultValue="40"
+            settings:min="35"
+            settings:units="°C" />
+
+        <com.dirtyunicorns.support.preferences.SystemSettingSwitchPreference
+            android:key="luma_island_prayer"
+            android:title="@string/luma_island_prayer_title"
+            android:summary="@string/luma_island_prayer_summary"
+            android:defaultValue="false" />
+
+        <com.dirtyunicorns.support.preferences.SystemSettingListPreference
+            android:key="luma_island_prayer_city"
+            android:title="@string/luma_island_prayer_city_title"
+            android:entries="@array/luma_island_prayer_city_entries"
+            android:entryValues="@array/luma_island_prayer_city_values"
+            android:defaultValue="Jakarta" />
+
+        <com.dirtyunicorns.support.preferences.SystemSettingEditTextPreference
+            android:key="luma_island_prayer_latitude"
+            android:title="@string/luma_island_prayer_latitude_title"
+            android:defaultValue="-6.1754" />
+
+        <com.dirtyunicorns.support.preferences.SystemSettingEditTextPreference
+            android:key="luma_island_prayer_longitude"
+            android:title="@string/luma_island_prayer_longitude_title"
+            android:defaultValue="106.8272" />
+
+        <com.dirtyunicorns.support.preferences.SystemSettingListPreference
+            android:key="luma_island_prayer_zone"
+            android:title="@string/luma_island_prayer_zone_title"
+            android:entries="@array/luma_island_prayer_zone_entries"
+            android:entryValues="@array/luma_island_prayer_zone_values"
+            android:defaultValue="Asia/Jakarta" />
+
+        <com.dirtyunicorns.support.preferences.SystemSettingSwitchPreference
+            android:key="luma_island_prayer_on_subuh"
+            android:title="@string/luma_island_prayer_on_subuh_title"
+            android:defaultValue="true" />
+
+        <com.dirtyunicorns.support.preferences.SystemSettingSeekBarPreference
+            android:key="luma_island_prayer_shift_subuh"
+            android:title="@string/luma_island_prayer_shift_subuh_title"
+            android:dependency="luma_island_prayer_on_subuh"
+            android:max="30"
+            android:defaultValue="0"
+            settings:min="-30"
+            settings:units="@string/luma_island_minutes" />
+
+        <com.dirtyunicorns.support.preferences.SystemSettingSwitchPreference
+            android:key="luma_island_prayer_on_zuhur"
+            android:title="@string/luma_island_prayer_on_zuhur_title"
+            android:defaultValue="true" />
+
+        <com.dirtyunicorns.support.preferences.SystemSettingSeekBarPreference
+            android:key="luma_island_prayer_shift_zuhur"
+            android:title="@string/luma_island_prayer_shift_zuhur_title"
+            android:dependency="luma_island_prayer_on_zuhur"
+            android:max="30"
+            android:defaultValue="0"
+            settings:min="-30"
+            settings:units="@string/luma_island_minutes" />
+
+        <com.dirtyunicorns.support.preferences.SystemSettingSwitchPreference
+            android:key="luma_island_prayer_on_asar"
+            android:title="@string/luma_island_prayer_on_asar_title"
+            android:defaultValue="true" />
+
+        <com.dirtyunicorns.support.preferences.SystemSettingSeekBarPreference
+            android:key="luma_island_prayer_shift_asar"
+            android:title="@string/luma_island_prayer_shift_asar_title"
+            android:dependency="luma_island_prayer_on_asar"
+            android:max="30"
+            android:defaultValue="0"
+            settings:min="-30"
+            settings:units="@string/luma_island_minutes" />
+
+        <com.dirtyunicorns.support.preferences.SystemSettingSwitchPreference
+            android:key="luma_island_prayer_on_maghrib"
+            android:title="@string/luma_island_prayer_on_maghrib_title"
+            android:defaultValue="true" />
+
+        <com.dirtyunicorns.support.preferences.SystemSettingSeekBarPreference
+            android:key="luma_island_prayer_shift_maghrib"
+            android:title="@string/luma_island_prayer_shift_maghrib_title"
+            android:dependency="luma_island_prayer_on_maghrib"
+            android:max="30"
+            android:defaultValue="0"
+            settings:min="-30"
+            settings:units="@string/luma_island_minutes" />
+
+        <com.dirtyunicorns.support.preferences.SystemSettingSwitchPreference
+            android:key="luma_island_prayer_on_isya"
+            android:title="@string/luma_island_prayer_on_isya_title"
+            android:defaultValue="true" />
+
+        <com.dirtyunicorns.support.preferences.SystemSettingSeekBarPreference
+            android:key="luma_island_prayer_shift_isya"
+            android:title="@string/luma_island_prayer_shift_isya_title"
+            android:dependency="luma_island_prayer_on_isya"
+            android:max="30"
+            android:defaultValue="0"
+            settings:min="-30"
+            settings:units="@string/luma_island_minutes" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="luma_glass_category"
+        android:title="@string/luma_glass_category_title">
+
+        <com.dirtyunicorns.support.preferences.SystemSettingSwitchPreference
+            android:key="luma_glass_controls"
+            android:title="@string/luma_glass_controls_title"
+            android:summary="@string/luma_glass_controls_summary"
+            android:defaultValue="true" />
+
+        <com.dirtyunicorns.support.preferences.SystemSettingSwitchPreference
+            android:key="luma_glass_notifications"
+            android:title="@string/luma_glass_notifications_title"
+            android:summary="@string/luma_glass_notifications_summary"
+            android:defaultValue="true" />
+
+    </PreferenceCategory>
+
+</PreferenceScreen>

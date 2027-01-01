@@ -15,8 +15,8 @@
         android:layout_height="wrap_content"
         android:background="@drawable/nad58_bg_middle"
         android:gravity="start|center_vertical"
-        android:minHeight="56dp"
-        android:paddingStart="16dp"
+        android:minHeight="57dp"
+        android:paddingStart="14dp"
         android:paddingEnd="14dp"
         android:paddingTop="9dp"
         android:paddingBottom="9dp"
@@ -26,7 +26,7 @@
             android:id="@+id/icon_frame"
             android:layout_width="30dp"
             android:layout_height="30dp"
-            android:layout_marginEnd="14dp"
+            android:layout_marginEnd="12dp"
             android:background="@drawable/nad58_icon_pill">
 
             <ImageView
@@ -50,19 +50,10 @@
                 android:layout_height="wrap_content"
                 android:singleLine="true"
                 android:ellipsize="end"
-                android:textSize="17sp"
+                android:textSize="18sp"
                 android:fontFamily="sans-serif"
                 android:textColor="@color/md3_text_primary" />
 
-            <TextView
-                android:id="@android:id/summary"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:singleLine="true"
-                android:ellipsize="end"
-                android:textSize="12.5sp"
-                android:textColor="@color/md3_text_secondary" />
         </LinearLayout>
 
         <ImageView

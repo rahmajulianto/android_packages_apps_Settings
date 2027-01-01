@@ -26,6 +26,7 @@ import androidx.preference.Preference;
 import androidx.preference.PreferenceGroup;
 import androidx.preference.PreferenceScreen;
 
+import com.android.settings.R;
 import com.android.settings.core.BasePreferenceController;
 import com.android.settings.utils.PreferenceGroupChildrenCache;
 import com.android.settingslib.core.lifecycle.LifecycleObserver;
@@ -138,6 +139,7 @@ public class SubscribedAccessPointsPreferenceController extends BasePreferenceCo
             if (preference == null) {
                 preference = new AccessPointPreference(ap, prefContext, mUserBadgeCache, true);
                 preference.setKey(key);
+                preference.setLayoutResource(R.layout.wifi_link_row);
                 preference.setIcon(null);
                 preference.setOnPreferenceClickListener(this);
                 mPreferenceGroup.addPreference(preference);

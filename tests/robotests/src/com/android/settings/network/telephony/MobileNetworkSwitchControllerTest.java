@@ -30,11 +30,8 @@ import android.content.Context;
 import android.telephony.SubscriptionInfo;
 import android.telephony.SubscriptionManager;
 
-import com.android.settings.R;
 import com.android.settings.network.SubscriptionUtil;
-import com.android.settings.widget.SwitchBar;
 import com.android.settingslib.core.lifecycle.Lifecycle;
-import com.android.settingslib.widget.LayoutPreference;
 
 import org.junit.After;
 import org.junit.Before;
@@ -49,6 +46,7 @@ import java.util.Arrays;
 
 import androidx.lifecycle.LifecycleOwner;
 import androidx.preference.PreferenceScreen;
+import androidx.preference.SwitchPreference;
 
 @RunWith(RobolectricTestRunner.class)
 public class MobileNetworkSwitchControllerTest {
@@ -57,15 +55,13 @@ public class MobileNetworkSwitchControllerTest {
     @Mock
     private PreferenceScreen mScreen;
     @Mock
-    private LayoutPreference mLayoutPreference;
-    @Mock
     private SubscriptionInfo mSubscription;
 
     private Context mContext;
     private LifecycleOwner mLifecycleOwner;
     private Lifecycle mLifecycle;
     private MobileNetworkSwitchController mController;
-    private SwitchBar mSwitchBar;
+    private SwitchPreference mSwitch;
     private int mSubId = 123;
 
     @Before
@@ -80,7 +76,7 @@ public class MobileNetworkSwitchControllerTest {
         mLifecycle = new Lifecycle(mLifecycleOwner);
 
         when(mSubscription.getSubscriptionId()).thenReturn(mSubId);
-        // Most tests want to have 2 available subscriptions so that the switch bar will show.
+        // Most tests want to have 2 available subscriptions so that the switch will show.
         SubscriptionInfo sub2 = mock(SubscriptionInfo.class);
         when(sub2.getSubscriptionId()).thenReturn(456);
         SubscriptionUtil.setAvailableSubscriptionsForTesting(Arrays.asList(mSubscription, sub2));
@@ -89,9 +85,9 @@ public class MobileNetworkSwitchControllerTest {
         mController = new MobileNetworkSwitchController(mContext, key);
         mController.init(mLifecycle, mSubscription.getSubscriptionId());
 
-        mSwitchBar = new SwitchBar(mContext);
-        when(mScreen.findPreference(key)).thenReturn(mLayoutPreference);
-        when(mLayoutPreference.findViewById(R.id.switch_bar)).thenReturn(mSwitchBar);
+        mSwitch = new SwitchPreference(mContext);
+        mSwitch.setKey(key);
+        when(mScreen.findPreference(key)).thenReturn(mSwitch);
     }
 
     @After
@@ -100,44 +96,44 @@ public class MobileNetworkSwitchControllerTest {
     }
 
     @Test
-    public void displayPreference_oneEnabledSubscription_switchBarHidden() {
+    public void displayPreference_oneEnabledSubscription_switchHidden() {
         doReturn(true).when(mSubscriptionManager).isSubscriptionEnabled(mSubId);
         SubscriptionUtil.setAvailableSubscriptionsForTesting(Arrays.asList(mSubscription));
         mController.displayPreference(mScreen);
-        assertThat(mSwitchBar.isShowing()).isFalse();
+        assertThat(mSwitch.isVisible()).isFalse();
     }
 
     @Test
-    public void displayPreference_oneDisabledSubscription_switchBarNotHidden() {
+    public void displayPreference_oneDisabledSubscription_switchNotHidden() {
         doReturn(false).when(mSubscriptionManager).isSubscriptionEnabled(mSubId);
         SubscriptionUtil.setAvailableSubscriptionsForTesting(Arrays.asList(mSubscription));
         mController.displayPreference(mScreen);
-        assertThat(mSwitchBar.isShowing()).isTrue();
+        assertThat(mSwitch.isVisible()).isTrue();
     }
 
     @Test
     public void displayPreference_subscriptionEnabled_switchIsOn() {
         when(mSubscriptionManager.isSubscriptionEnabled(mSubId)).thenReturn(true);
         mController.displayPreference(mScreen);
-        assertThat(mSwitchBar.isShowing()).isTrue();
-        assertThat(mSwitchBar.isChecked()).isTrue();
+        assertThat(mSwitch.isVisible()).isTrue();
+        assertThat(mSwitch.isChecked()).isTrue();
     }
 
     @Test
     public void displayPreference_subscriptionDisabled_switchIsOff() {
         when(mSubscriptionManager.isSubscriptionEnabled(mSubId)).thenReturn(false);
         mController.displayPreference(mScreen);
-        assertThat(mSwitchBar.isShowing()).isTrue();
-        assertThat(mSwitchBar.isChecked()).isFalse();
+        assertThat(mSwitch.isVisible()).isTrue();
+        assertThat(mSwitch.isChecked()).isFalse();
     }
 
     @Test
     public void switchChangeListener_fromEnabledToDisabled_setSubscriptionEnabledCalledCorrectly() {
         when(mSubscriptionManager.isSubscriptionEnabled(mSubId)).thenReturn(true);
         mController.displayPreference(mScreen);
-        assertThat(mSwitchBar.isShowing()).isTrue();
-        assertThat(mSwitchBar.isChecked()).isTrue();
-        mSwitchBar.setChecked(false);
+        assertThat(mSwitch.isVisible()).isTrue();
+        assertThat(mSwitch.isChecked()).isTrue();
+        assertThat(mSwitch.callChangeListener(false)).isTrue();
         verify(mSubscriptionManager).setSubscriptionEnabled(eq(mSubId), eq(false));
     }
 
@@ -147,20 +143,20 @@ public class MobileNetworkSwitchControllerTest {
                 .thenReturn(false);
         when(mSubscriptionManager.isSubscriptionEnabled(mSubId)).thenReturn(true);
         mController.displayPreference(mScreen);
-        assertThat(mSwitchBar.isShowing()).isTrue();
-        assertThat(mSwitchBar.isChecked()).isTrue();
-        mSwitchBar.setChecked(false);
+        assertThat(mSwitch.isVisible()).isTrue();
+        assertThat(mSwitch.isChecked()).isTrue();
+        assertThat(mSwitch.callChangeListener(false)).isFalse();
         verify(mSubscriptionManager).setSubscriptionEnabled(eq(mSubId), eq(false));
-        assertThat(mSwitchBar.isChecked()).isTrue();
+        assertThat(mSwitch.isChecked()).isTrue();
     }
 
     @Test
     public void switchChangeListener_fromDisabledToEnabled_setSubscriptionEnabledCalledCorrectly() {
         when(mSubscriptionManager.isSubscriptionEnabled(mSubId)).thenReturn(false);
         mController.displayPreference(mScreen);
-        assertThat(mSwitchBar.isShowing()).isTrue();
-        assertThat(mSwitchBar.isChecked()).isFalse();
-        mSwitchBar.setChecked(true);
+        assertThat(mSwitch.isVisible()).isTrue();
+        assertThat(mSwitch.isChecked()).isFalse();
+        assertThat(mSwitch.callChangeListener(true)).isTrue();
         verify(mSubscriptionManager).setSubscriptionEnabled(eq(mSubId), eq(true));
     }
 }

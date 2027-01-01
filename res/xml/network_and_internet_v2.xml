@@ -49,7 +49,7 @@
 
     <com.android.settings.widget.AddPreference
         android:key="mobile_network_list"
-        android:title="@string/network_settings_title"
+        android:title="@string/cellular_title"
         android:summary="@string/summary_placeholder"
         android:icon="@drawable/ic_network_cell"
         android:order="-15"

@@ -53,7 +53,6 @@ public class Enhanced4gLtePreferenceController extends TelephonyTogglePreference
     private PhoneCallStateListener mPhoneStateListener;
     private final List<On4gLteUpdateListener> m4gLteListeners;
     private final CharSequence[] mVariantTitles;
-    private final CharSequence[] mVariantSumaries;
 
     private final int VARIANT_TITLE_VOLTE = 0;
     private final int VARIANT_TITLE_ADVANCED_CALL = 1;
@@ -66,8 +65,6 @@ public class Enhanced4gLtePreferenceController extends TelephonyTogglePreference
         mPhoneStateListener = new PhoneCallStateListener(Looper.getMainLooper());
         mVariantTitles = context.getResources()
                 .getTextArray(R.array.enhanced_4g_lte_mode_title_variant);
-        mVariantSumaries = context.getResources()
-                .getTextArray(R.array.enhanced_4g_lte_mode_sumary_variant);
     }
 
     @Override
@@ -114,7 +111,6 @@ public class Enhanced4gLtePreferenceController extends TelephonyTogglePreference
         }
 
         switchPreference.setTitle(mVariantTitles[variant4glteTitleIndex]);
-        switchPreference.setSummary(mVariantSumaries[variant4glteTitleIndex]);
         switchPreference.setEnabled(is4gLtePrefEnabled());
         switchPreference.setChecked(mImsManager.isEnhanced4gLteModeSettingEnabledByUser()
                 && mImsManager.isNonTtyOrTtyOnVolteEnabled());

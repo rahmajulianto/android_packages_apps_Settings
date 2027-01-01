@@ -50,6 +50,7 @@ import android.view.MotionEvent;
 import android.widget.Toast;
 
 import androidx.preference.Preference;
+import androidx.preference.PreferenceCategory;
 import androidx.preference.PreferenceGroup;
 
 import com.android.internal.telephony.PhoneConstants;
@@ -300,6 +301,7 @@ public class ApnSettings extends RestrictedSettingsFragment
 
             ArrayList<ApnPreference> apnList = new ArrayList<ApnPreference>();
             ArrayList<ApnPreference> mmsApnList = new ArrayList<ApnPreference>();
+            ArrayList<ApnPreference> otherApnList = new ArrayList<ApnPreference>();
 
             mSelectedKey = getSelectedApnKey();
             cursor.moveToFirst();
@@ -331,7 +333,7 @@ public class ApnSettings extends RestrictedSettingsFragment
                     if ((mSelectedKey != null) && mSelectedKey.equals(key)) {
                         pref.setChecked();
                     }
-                    apnList.add(pref);
+                    (isCellularDataType(type) ? apnList : otherApnList).add(pref);
                 } else {
                     mmsApnList.add(pref);
                 }
@@ -339,12 +341,36 @@ public class ApnSettings extends RestrictedSettingsFragment
             }
             cursor.close();
 
-            for (Preference preference : apnList) {
-                apnPrefList.addPreference(preference);
+            addGroup(apnPrefList, R.string.apn_group_cellular, apnList);
+            addGroup(apnPrefList, R.string.apn_group_mms, mmsApnList);
+            addGroup(apnPrefList, R.string.apn_group_other, otherApnList);
+        }
+    }
+
+    /** An empty type, as well as "*", stands for all types. */
+    private static boolean isCellularDataType(String types) {
+        if (TextUtils.isEmpty(types)) {
+            return true;
+        }
+        for (String type : types.split(",")) {
+            type = type.trim();
+            if (PhoneConstants.APN_TYPE_ALL.equals(type)
+                    || PhoneConstants.APN_TYPE_DEFAULT.equals(type)) {
+                return true;
             }
-            for (Preference preference : mmsApnList) {
-                apnPrefList.addPreference(preference);
-            }
+        }
+        return false;
+    }
+
+    private void addGroup(PreferenceGroup list, int titleRes, ArrayList<ApnPreference> apns) {
+        if (apns.isEmpty()) {
+            return;
+        }
+        final PreferenceCategory group = new PreferenceCategory(getPrefContext());
+        group.setTitle(titleRes);
+        list.addPreference(group);
+        for (ApnPreference apn : apns) {
+            group.addPreference(apn);
         }
     }
 

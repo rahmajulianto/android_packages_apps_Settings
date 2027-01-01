@@ -49,7 +49,7 @@ public abstract class DefaultSubscriptionController extends BasePreferenceContro
     private static final String TAG = "DefaultSubController";
 
     protected SubscriptionsChangeListener mChangeListener;
-    protected ListPreference mPreference;
+    protected Preference mPreference;
     protected SubscriptionManager mManager;
 
     public DefaultSubscriptionController(Context context, String preferenceKey) {
@@ -126,6 +126,12 @@ public abstract class DefaultSubscriptionController extends BasePreferenceContro
         // getAvailabilityStatus returned CONDITIONALLY_UNAVAILABLE at the time.
         mPreference.setOnPreferenceChangeListener(this);
 
+        if (!(mPreference instanceof ListPreference)) {
+            // The row opens a page with the choices.
+            return;
+        }
+        final ListPreference listPreference = (ListPreference) mPreference;
+
         final List<SubscriptionInfo> subs = SubscriptionUtil.getActiveSubscriptions(mManager);
 
         // We'll have one entry for each available subscription, plus one for a "ask me every
@@ -151,13 +157,13 @@ public abstract class DefaultSubscriptionController extends BasePreferenceContro
         displayNames.add(mContext.getString(R.string.calls_and_sms_ask_every_time));
         subscriptionIds.add(Integer.toString(SubscriptionManager.INVALID_SUBSCRIPTION_ID));
 
-        mPreference.setEntries(displayNames.toArray(new CharSequence[0]));
-        mPreference.setEntryValues(subscriptionIds.toArray(new CharSequence[0]));
+        listPreference.setEntries(displayNames.toArray(new CharSequence[0]));
+        listPreference.setEntryValues(subscriptionIds.toArray(new CharSequence[0]));
 
         if (subIsAvailable) {
-            mPreference.setValue(Integer.toString(serviceDefaultSubId));
+            listPreference.setValue(Integer.toString(serviceDefaultSubId));
         } else {
-            mPreference.setValue(Integer.toString(SubscriptionManager.INVALID_SUBSCRIPTION_ID));
+            listPreference.setValue(Integer.toString(SubscriptionManager.INVALID_SUBSCRIPTION_ID));
         }
     }
 

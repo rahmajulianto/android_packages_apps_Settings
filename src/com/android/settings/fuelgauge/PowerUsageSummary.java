@@ -27,7 +27,6 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.ContentResolver;
 import android.database.ContentObserver;
-import android.icu.text.NumberFormat;
 import android.net.Uri;
 import android.app.AlertDialog;
 import android.content.DialogInterface;
@@ -274,6 +273,12 @@ public class PowerUsageSummary extends PowerUsageBase implements OnLongClickList
         initFeatureProvider();
         mBatteryLayoutPref = (LayoutPreference) findPreference(KEY_BATTERY_HEADER);
         mBatteryView = mBatteryLayoutPref.findViewById(R.id.battery_header_icon);
+        mBatteryLayoutPref.findViewById(R.id.usage_details).setOnClickListener(
+                v -> onPreferenceTreeClick(mBatteryLayoutPref));
+        mBatteryLayoutPref.findViewById(R.id.battery_daily_card).setClipToOutline(true);
+        mBatteryLayoutPref.findViewById(R.id.battery_daily_info).setOnClickListener(
+                v -> showUsageInfo());
+        BatteryPageHeader.bindDailyUsage(mBatteryLayoutPref);
         mBatteryView.setDrawableStyle();
 
         mBatteryLevel = getContext().getResources().getInteger(
@@ -289,6 +294,11 @@ public class PowerUsageSummary extends PowerUsageBase implements OnLongClickList
                 KEY_BATTERY_CHARGE_CYCLES);
         mLastFullChargePref = (PowerGaugePreference) findPreference(
                 KEY_TIME_SINCE_LAST_FULL_CHARGE);
+        for (PowerGaugePreference row : new PowerGaugePreference[] {mLastFullChargePref,
+                mScreenUsagePref, mDesignedBatteryCapacity, mCurrentBatteryCapacity,
+                mBatteryChargeCycles, mBatteryTempPref}) {
+            row.useValueRow();
+        }
         mFooterPreferenceMixin.createFooterPreference().setTitle(R.string.battery_footer_summary);
         mBatteryUtils = BatteryUtils.getInstance(getContext());
 
@@ -382,6 +392,14 @@ public class PowerUsageSummary extends PowerUsageBase implements OnLongClickList
         super.onCreateOptionsMenu(menu, inflater);
     }
 
+    private void showUsageInfo() {
+        new AlertDialog.Builder(getActivity())
+                .setMessage(getString(R.string.battery_daily_info) + "\n\n"
+                        + getString(R.string.battery_footer_summary))
+                .setPositiveButton(android.R.string.ok, null)
+                .show();
+    }
+
     private void resetStats() {
         AlertDialog dialog = new AlertDialog.Builder(getActivity())
             .setTitle(R.string.battery_stats_reset)
@@ -390,6 +408,7 @@ public class PowerUsageSummary extends PowerUsageBase implements OnLongClickList
                 @Override
                 public void onClick(DialogInterface dialog, int which) {
                     mStatsHelper.resetStatistics();
+                    BatteryDailyStore.noteUserReset(getActivity());
                     refreshUi(BatteryUpdateType.MANUAL);
                 }
             })
@@ -452,16 +471,17 @@ public class PowerUsageSummary extends PowerUsageBase implements OnLongClickList
         updateLastFullChargePreference();
         mScreenUsagePref.setSummary(StringUtil.formatElapsedTime(getContext(),
                 mBatteryUtils.calculateScreenUsageTime(mStatsHelper), false));
-        mBatteryTempPref.setSubtitle(BatteryInfo.batteryTemp+" "+Character.toString ((char) 176) + "C");
-        mCurrentBatteryCapacity.setSubtitle(parseBatterymAhText(mBatCurCap));
-        mDesignedBatteryCapacity.setSubtitle(parseBatterymAhText(mBatDesCap));
-        mBatteryChargeCycles.setSubtitle(parseBatteryCycle(mBatChgCyc));
+        mBatteryTempPref.setSummary(BatteryInfo.batteryTemp+" "+Character.toString ((char) 176) + "C");
+        showIfAvailable(mCurrentBatteryCapacity, parseBatterymAhText(mBatCurCap));
+        showIfAvailable(mDesignedBatteryCapacity, parseBatterymAhText(mBatDesCap));
+        showIfAvailable(mBatteryChargeCycles, parseBatteryCycle(mBatChgCyc));
         final long elapsedRealtimeUs = SystemClock.elapsedRealtime() * 1000;
         Intent batteryBroadcast = context.registerReceiver(null,
                 new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
         BatteryInfo batteryInfo = BatteryInfo.getBatteryInfoOld(context, batteryBroadcast,
                 mStatsHelper.getStats(), elapsedRealtimeUs, false);
         updateHeaderPreference(batteryInfo);
+        BatteryPageHeader.bindDailyUsage(mBatteryLayoutPref);
     }
 
     @VisibleForTesting
@@ -518,6 +538,8 @@ public class PowerUsageSummary extends PowerUsageBase implements OnLongClickList
         } else {
             summary1.setText(info.remainingLabel);
         }
+        BatteryPageHeader.bindLastCharge(mBatteryLayoutPref, !info.discharging,
+                info.batteryLevel);
         batteryView.setCharging(!info.discharging);
         batteryView.setPowerSave(mPowerManager.isPowerSaveMode());
         startBatteryHeaderAnimationIfNecessary(batteryView, timeText, mBatteryLevel,
@@ -542,24 +564,12 @@ public class PowerUsageSummary extends PowerUsageBase implements OnLongClickList
                 int prevLevel, int currentLevel) {
         if (getContext() != null) {
         mBatteryLevel = currentLevel;
-        final int diff = Math.abs(prevLevel - currentLevel);
-        if (diff != 0) {
-            final ValueAnimator animator = ValueAnimator.ofInt(prevLevel, currentLevel);
-            animator.setDuration(BATTERY_ANIMATION_DURATION_MS_PER_LEVEL * diff);
-            animator.setInterpolator(AnimationUtils.loadInterpolator(getContext(),
-            android.R.interpolator.fast_out_slow_in));
-            animator.addUpdateListener(new ValueAnimator.AnimatorUpdateListener() {
-                @Override
-                public void onAnimationUpdate(ValueAnimator animation) {
-                    final Integer level = (Integer) animation.getAnimatedValue();
-                    batteryView.setBatteryLevel(level);
-                    batteryView.setPowerSave(mPowerManager.isPowerSaveMode());
-                    timeTextView.setText(formatBatteryPercentageText(level));
-                }
-            });
-            animator.start();
+        batteryView.setBatteryLevel(currentLevel);
+        batteryView.setPowerSave(mPowerManager.isPowerSaveMode());
+        timeTextView.setText(formatBatteryPercentageText(currentLevel));
+        final BatteryLevelBar levelBar = mBatteryLayoutPref.findViewById(R.id.battery_level_bar);
+        levelBar.setLevel(currentLevel, mPowerManager.isPowerSaveMode());
         }
-      }
     }
 
     @VisibleForTesting
@@ -611,6 +621,11 @@ public class PowerUsageSummary extends PowerUsageBase implements OnLongClickList
         restartBatteryTipLoader();
     }
 
+    private void showIfAvailable(Preference row, String value) {
+        row.setSummary(value);
+        row.setVisible(!TextUtils.equals(value, getString(R.string.status_unavailable)));
+    }
+
     private String parseBatterymAhText(String file) {
         try {
             return Integer.parseInt(readLine(file)) / 1000 + " mAh";
@@ -655,13 +670,7 @@ public class PowerUsageSummary extends PowerUsageBase implements OnLongClickList
     }
 
     private CharSequence formatBatteryPercentageText(int batteryLevel) {
-        try {
-            return TextUtils.expandTemplate(getContext().getText(R.string.battery_header_title_alternate),
-                  NumberFormat.getIntegerInstance().format(batteryLevel));
-        }
-        catch (Exception e) {
-            return null;
-        }
+        return BatteryPageHeader.percentText(batteryLevel, 0.48f);
     }
 
     public static final SearchIndexProvider SEARCH_INDEX_DATA_PROVIDER =

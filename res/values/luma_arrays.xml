@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="luma_island_position_entries" translatable="false">
+        <item>@string/luma_island_position_auto</item>
+        <item>@string/luma_island_position_camera</item>
+        <item>@string/luma_island_position_below</item>
+    </string-array>
+    <string-array name="luma_island_position_values" translatable="false">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+    </string-array>
+    <string-array name="luma_island_duration_entries" translatable="false">
+        <item>@string/luma_island_seconds_2</item>
+        <item>@string/luma_island_seconds_3</item>
+        <item>@string/luma_island_seconds_4</item>
+        <item>@string/luma_island_seconds_5</item>
+        <item>@string/luma_island_seconds_10</item>
+        <item>@string/luma_island_seconds_30</item>
+    </string-array>
+    <string-array name="luma_island_duration_values" translatable="false">
+        <item>2000</item>
+        <item>3000</item>
+        <item>4000</item>
+        <item>5000</item>
+        <item>10000</item>
+        <item>30000</item>
+    </string-array>
+    <!-- The values are the city names of LumaPrayerTimes in SystemUI. -->
+    <string-array name="luma_island_prayer_city_entries" translatable="false">
+        <item>Jakarta</item>
+        <item>Bandung</item>
+        <item>Semarang</item>
+        <item>Yogyakarta</item>
+        <item>Surabaya</item>
+        <item>Malang</item>
+        <item>Medan</item>
+        <item>Palembang</item>
+        <item>Pekanbaru</item>
+        <item>Pontianak</item>
+        <item>Banjarmasin</item>
+        <item>Balikpapan</item>
+        <item>Denpasar</item>
+        <item>Makassar</item>
+        <item>Mataram</item>
+        <item>Manado</item>
+        <item>Kupang</item>
+        <item>Ambon</item>
+        <item>Jayapura</item>
+        <item>@string/luma_island_city_custom</item>
+    </string-array>
+    <string-array name="luma_island_prayer_city_values" translatable="false">
+        <item>Jakarta</item>
+        <item>Bandung</item>
+        <item>Semarang</item>
+        <item>Yogyakarta</item>
+        <item>Surabaya</item>
+        <item>Malang</item>
+        <item>Medan</item>
+        <item>Palembang</item>
+        <item>Pekanbaru</item>
+        <item>Pontianak</item>
+        <item>Banjarmasin</item>
+        <item>Balikpapan</item>
+        <item>Denpasar</item>
+        <item>Makassar</item>
+        <item>Mataram</item>
+        <item>Manado</item>
+        <item>Kupang</item>
+        <item>Ambon</item>
+        <item>Jayapura</item>
+        <item>custom</item>
+    </string-array>
+    <string-array name="luma_island_prayer_zone_entries" translatable="false">
+        <item>WIB</item>
+        <item>WITA</item>
+        <item>WIT</item>
+    </string-array>
+    <string-array name="luma_island_prayer_zone_values" translatable="false">
+        <item>Asia/Jakarta</item>
+        <item>Asia/Makassar</item>
+        <item>Asia/Jayapura</item>
+    </string-array>
+</resources>

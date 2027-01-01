@@ -42,11 +42,6 @@ public class ConnectedAccessPointPreference extends LongPressAccessPointPreferen
     }
 
     @Override
-    protected int getWidgetLayoutResourceId() {
-        return R.layout.preference_widget_gear_optional_background;
-    }
-
-    @Override
     public void refresh() {
         super.refresh();
 
@@ -67,10 +62,7 @@ public class ConnectedAccessPointPreference extends LongPressAccessPointPreferen
 
         final View gear = holder.findViewById(R.id.settings_button);
         gear.setOnClickListener(this);
-
-        final View gearNoBg = holder.findViewById(R.id.settings_button_no_background);
-        gearNoBg.setVisibility(mIsCaptivePortal ? View.INVISIBLE : View.VISIBLE);
-        gear.setVisibility(mIsCaptivePortal ? View.VISIBLE : View.INVISIBLE);
+        gear.setVisibility(View.VISIBLE);
     }
 
     @Override

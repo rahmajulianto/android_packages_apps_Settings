@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Network in the list: check mark, name, lock, signal and the button of the network page. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="?android:attr/selectableItemBackground"
+    android:gravity="center_vertical"
+    android:minHeight="54dp"
+    android:orientation="horizontal"
+    android:paddingTop="2dp"
+    android:paddingBottom="2dp"
+    android:paddingStart="16dp"
+    android:paddingEnd="14dp">
+
+    <FrameLayout
+        android:layout_width="28dp"
+        android:layout_height="wrap_content">
+
+        <ImageView
+            android:id="@+id/wifi_check"
+            android:layout_width="15dp"
+            android:layout_height="15dp"
+            android:layout_gravity="center_vertical"
+            android:layout_marginStart="2dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/wifi_row_check"
+            android:visibility="gone" />
+
+        <ProgressBar
+            android:id="@+id/wifi_connecting"
+            style="?android:attr/progressBarStyleSmall"
+            android:layout_width="16dp"
+            android:layout_height="16dp"
+            android:layout_gravity="center_vertical"
+            android:layout_marginStart="1dp"
+            android:importantForAccessibility="no"
+            android:indeterminateTint="@color/md3_text_secondary"
+            android:visibility="gone" />
+    </FrameLayout>
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="10dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@android:id/title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:singleLine="true"
+            android:textAppearance="@style/TextAppearance.WifiRow" />
+
+        <TextView
+            android:id="@android:id/summary"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:maxLines="10"
+            android:textAppearance="@style/TextAppearance.WifiRow.Secondary" />
+    </LinearLayout>
+
+    <!-- AccessPointPreference looks this view up and needs it. -->
+    <View
+        android:id="@+id/two_target_divider"
+        android:layout_width="0dp"
+        android:layout_height="0dp" />
+
+    <!-- Only metered open networks have a friction icon; secured ones show the lock. -->
+    <ImageView
+        android:id="@+id/friction_icon"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="10dp"
+        android:importantForAccessibility="no" />
+
+    <ImageView
+        android:id="@+id/wifi_lock"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="10dp"
+        android:importantForAccessibility="no"
+        android:src="@drawable/wifi_row_lock" />
+
+    <ImageView
+        android:id="@+id/wifi_signal"
+        android:layout_width="18dp"
+        android:layout_height="18dp"
+        android:importantForAccessibility="no"
+        android:tint="@color/md3_text_primary" />
+
+    <ImageButton
+        android:id="@+id/settings_button"
+        android:layout_width="44dp"
+        android:layout_height="48dp"
+        android:layout_marginEnd="-7dp"
+        android:background="?android:attr/selectableItemBackgroundBorderless"
+        android:scaleType="center"
+        android:src="@drawable/wifi_row_info"
+        android:visibility="gone" />
+
+</LinearLayout>

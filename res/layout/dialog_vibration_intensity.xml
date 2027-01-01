@@ -40,7 +40,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="center"
-        style="@android:style/Widget.Material.SeekBar.Discrete"
+        style="@style/Widget.Glass.SeekBar.Discrete"
         android:theme="@*android:style/ThemeOverlay.DeviceDefault.Accent.DayNight" />
 
 </LinearLayout>

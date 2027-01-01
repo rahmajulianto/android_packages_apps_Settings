@@ -41,6 +41,7 @@ import com.android.settings.R;
 import com.android.settings.core.FeatureFlags;
 import com.android.settings.core.SettingsBaseActivity;
 import com.android.settings.development.featureflags.FeatureFlagPersistent;
+import com.android.settings.network.MobileNetworkListFragment;
 import com.android.settings.network.SubscriptionUtil;
 
 import com.google.android.material.bottomnavigation.BottomNavigationView;
@@ -56,6 +57,7 @@ public class MobileNetworkActivity extends SettingsBaseActivity {
     static final String MOBILE_SETTINGS_TAG = "mobile_settings:";
     @VisibleForTesting
     static final int SUB_ID_NULL = Integer.MIN_VALUE;
+    private static final String KEY_PAGE = "page";
 
     @VisibleForTesting
     SubscriptionManager mSubscriptionManager;
@@ -64,6 +66,7 @@ public class MobileNetworkActivity extends SettingsBaseActivity {
     @VisibleForTesting
     List<SubscriptionInfo> mSubscriptionInfos = new ArrayList<>();
     private PhoneChangeReceiver mPhoneChangeReceiver;
+    private String mPage;
 
     private final SubscriptionManager.OnSubscriptionsChangedListener
             mOnSubscriptionsChangeListener
@@ -93,13 +96,17 @@ public class MobileNetworkActivity extends SettingsBaseActivity {
         } else {
             setContentView(R.layout.mobile_network_settings_container);
         }
-        setActionBar(findViewById(R.id.mobile_action_bar));
+        // The page header of SettingsBaseActivity serves as the action bar.
+        findViewById(R.id.mobile_action_bar).setVisibility(android.view.View.GONE);
         mPhoneChangeReceiver = new PhoneChangeReceiver(this, new PhoneChangeReceiver.Client() {
             @Override
             public void onPhoneChange() {
                 // When the radio or carrier config changes (ex: CDMA->GSM), refresh the fragment.
-                switchFragment(new MobileNetworkSettings(), mCurSubscriptionId,
-                        true /* forceUpdate */);
+                // The v2 pages do that themselves.
+                if (!isV2()) {
+                    switchFragment(new MobileNetworkSettings(), mCurSubscriptionId,
+                            true /* forceUpdate */);
+                }
             }
 
             @Override
@@ -112,6 +119,7 @@ public class MobileNetworkActivity extends SettingsBaseActivity {
         mCurSubscriptionId = savedInstanceState != null
                 ? savedInstanceState.getInt(Settings.EXTRA_SUB_ID, SUB_ID_NULL)
                 : SUB_ID_NULL;
+        mPage = savedInstanceState != null ? savedInstanceState.getString(KEY_PAGE) : null;
 
         final ActionBar actionBar = getActionBar();
         if (actionBar != null) {
@@ -144,6 +152,7 @@ public class MobileNetworkActivity extends SettingsBaseActivity {
     @VisibleForTesting
     void saveInstanceState(@NonNull Bundle outState) {
         outState.putInt(Settings.EXTRA_SUB_ID, mCurSubscriptionId);
+        outState.putString(KEY_PAGE, mPage);
     }
 
     @VisibleForTesting
@@ -151,20 +160,94 @@ public class MobileNetworkActivity extends SettingsBaseActivity {
         // Set the title to the name of the subscription. If we don't have subscription info, the
         // title will just default to the label for this activity that's already specified in
         // AndroidManifest.xml.
+        mSubscriptionInfos = mSubscriptionManager.getActiveSubscriptionInfoList(true);
         final SubscriptionInfo subscription = getSubscription();
-        if (subscription != null) {
+        final Fragment page = createPage();
+        if (subscription != null && !isV2()) {
             setTitle(subscription.getDisplayName());
         }
-
-        mSubscriptionInfos = mSubscriptionManager.getActiveSubscriptionInfoList(true);
 
         if (!FeatureFlagPersistent.isEnabled(this, FeatureFlags.NETWORK_INTERNET_V2)) {
             updateBottomNavigationView();
         }
 
-        if (savedInstanceState == null) {
-            switchFragment(new MobileNetworkSettings(), getSubscriptionId());
+        if (savedInstanceState == null || isRestoredPageGone()) {
+            final String name = page.getClass().getName();
+            final boolean isHub = page instanceof MobileNetworkListFragment;
+            if (isV2() && isHub && name.equals(mPage)) {
+                // The Cellular page follows the SIMs itself.
+                mCurSubscriptionId = getSubscriptionId();
+            } else {
+                final boolean isOtherPage = mPage != null && !name.equals(mPage);
+                mPage = name;
+                switchFragment(page, getSubscriptionId(), isOtherPage);
+            }
         }
+        if (isV2()) {
+            updatePageTitle();
+        }
+    }
+
+    /** Called by a page whose SIM is gone. */
+    void onPageInvalid() {
+        updateSubscriptions(null);
+    }
+
+    /** The SIM of a restored page can be removed while the activity was not running. */
+    private boolean isRestoredPageGone() {
+        if (!isV2()) {
+            return false;
+        }
+        if (isShowing(CellularOptionsFragment.class)) {
+            return !CellularLines.isActive(this, mCurSubscriptionId);
+        }
+        return isShowing(MobileNetworkSettings.class) && getShownLine() == null;
+    }
+
+    /** After a restore the intent can be older than the page, so this asks the page. */
+    private void updatePageTitle() {
+        final SubscriptionInfo line = isShowing(MobileNetworkSettings.class)
+                ? getShownLine() : null;
+        if (line != null) {
+            setTitle(line.getDisplayName());
+        } else {
+            setTitle(isShowing(CellularOptionsFragment.class)
+                    ? R.string.cellular_options : R.string.cellular_title);
+        }
+    }
+
+    private boolean isShowing(Class<? extends Fragment> page) {
+        return page.getName().equals(mPage);
+    }
+
+    private SubscriptionInfo getShownLine() {
+        return CellularLines.find(CellularLines.available(this), mCurSubscriptionId);
+    }
+
+    private boolean isV2() {
+        return FeatureFlagPersistent.isEnabled(this, FeatureFlags.NETWORK_INTERNET_V2);
+    }
+
+    /** The Cellular page, or the page of one SIM or setting when the intent asks for it. */
+    private Fragment createPage() {
+        if (!isV2()) {
+            return new MobileNetworkSettings();
+        }
+        final Intent intent = getIntent();
+        if (isOptionsIntent(intent) && CellularLines.isActive(this, getSubscriptionId())) {
+            return new CellularOptionsFragment();
+        }
+        final int subId = intent != null
+                ? intent.getIntExtra(Settings.EXTRA_SUB_ID, SUB_ID_NULL) : SUB_ID_NULL;
+        final List<SubscriptionInfo> lines = CellularLines.available(this);
+        return lines.size() > 1 && CellularLines.find(lines, subId) != null
+                ? new MobileNetworkSettings() : new MobileNetworkListFragment();
+    }
+
+    private static boolean isOptionsIntent(Intent intent) {
+        final String action = intent != null ? intent.getAction() : null;
+        return Settings.ACTION_DATA_ROAMING_SETTINGS.equals(action)
+                || Settings.ACTION_MMS_MESSAGE_SETTING.equals(action);
     }
 
     /**
@@ -189,6 +272,13 @@ public class MobileNetworkActivity extends SettingsBaseActivity {
 
         if (CollectionUtils.isEmpty(mSubscriptionInfos)) {
             return null;
+        }
+        if (isOptionsIntent(intent)) {
+            final SubscriptionInfo dataLine = CellularLines.find(mSubscriptionInfos,
+                    SubscriptionManager.getDefaultDataSubscriptionId());
+            if (dataLine != null) {
+                return dataLine;
+            }
         }
         return mSubscriptionInfos.get(0);
     }

@@ -47,13 +47,14 @@ import android.util.Log;
 import android.view.ContextMenu;
 import android.view.ContextMenu.ContextMenuInfo;
 import android.view.Menu;
+import android.view.MenuInflater;
 import android.view.MenuItem;
 import android.view.View;
 import android.widget.Toast;
 
 import androidx.annotation.VisibleForTesting;
 import androidx.preference.Preference;
-import androidx.preference.PreferenceCategory;
+import androidx.preference.PreferenceScreen;
 
 import com.android.settings.LinkifyUtils;
 import com.android.settings.R;
@@ -69,11 +70,12 @@ import com.android.settings.search.BaseSearchIndexProvider;
 import com.android.settings.search.Indexable;
 import com.android.settings.search.SearchIndexableRaw;
 import com.android.settings.widget.SummaryUpdater.OnSummaryChangeListener;
-import com.android.settings.widget.SwitchBarController;
 import com.android.settings.wifi.details.WifiNetworkDetailsFragment;
 import com.android.settings.wifi.dpp.WifiDppUtils;
+import com.android.settings.wifi.savedaccesspoints.SavedAccessPointsWifiSettings;
 import com.android.settingslib.RestrictedLockUtils;
 import com.android.settingslib.RestrictedLockUtilsInternal;
+import com.android.settingslib.RestrictedSwitchPreference;
 import com.android.settingslib.search.SearchIndexable;
 import com.android.settingslib.wifi.AccessPoint;
 import com.android.settingslib.wifi.AccessPoint.AccessPointListener;
@@ -106,6 +108,7 @@ public class WifiSettings extends RestrictedSettingsFragment
     @VisibleForTesting
     static final int MENU_ID_FORGET = Menu.FIRST + 7;
     private static final int MENU_ID_MODIFY = Menu.FIRST + 8;
+    private static final int MENU_ID_EDIT_SAVED = Menu.FIRST + 9;
 
     public static final int WIFI_DIALOG_ID = 1;
 
@@ -120,7 +123,10 @@ public class WifiSettings extends RestrictedSettingsFragment
     private static final String SAVE_DIALOG_ACCESS_POINT_STATE = "wifi_ap_state";
 
     private static final String PREF_KEY_EMPTY_WIFI_LIST = "wifi_empty_list";
-    private static final String PREF_KEY_CONNECTED_ACCESS_POINTS = "connected_access_point";
+    private static final String PREF_KEY_HERO = "wifi_hero";
+    private static final String PREF_KEY_CONNECTED_ACCESS_POINT = "connected_access_point";
+    // Follows the switch, which has order 1.
+    private static final int CONNECTED_ACCESS_POINT_ORDER = 2;
     private static final String PREF_KEY_ACCESS_POINTS = "access_points";
     private static final String PREF_KEY_CONFIGURE_WIFI_SETTINGS = "configure_settings";
     private static final String PREF_KEY_SAVED_NETWORKS = "saved_networks";
@@ -161,8 +167,6 @@ public class WifiSettings extends RestrictedSettingsFragment
 
     private WifiDialog mDialog;
 
-    private View mProgressHeader;
-
     // this boolean extra specifies whether to disable the Next button when not connected. Used by
     // account creation outside of setup wizard.
     private static final String EXTRA_ENABLE_NEXT_ON_CONNECT = "wifi_enable_next_on_connect";
@@ -185,8 +189,9 @@ public class WifiSettings extends RestrictedSettingsFragment
 
     private AccessPointPreference.UserBadgeCache mUserBadgeCache;
 
-    private PreferenceCategory mConnectedAccessPointPreferenceCategory;
-    private PreferenceCategory mAccessPointsPreferenceCategory;
+    private RestrictedSwitchPreference mWifiSwitchPreference;
+    private ConnectedAccessPointPreference mConnectedAccessPointPreference;
+    private WifiNetworksCategory mAccessPointsPreferenceCategory;
     @VisibleForTesting
     AddWifiNetworkPreference mAddWifiNetworkPreference;
     @VisibleForTesting
@@ -196,6 +201,7 @@ public class WifiSettings extends RestrictedSettingsFragment
     @VisibleForTesting
     DataUsagePreference mDataUsagePreference;
     private LinkablePreference mStatusMessagePreference;
+    private boolean mHasSavedNetworks;
 
     // For Search
     public static final String DATA_KEY_REFERENCE = "main_toggle_wifi";
@@ -215,15 +221,7 @@ public class WifiSettings extends RestrictedSettingsFragment
     @Override
     public void onViewCreated(View view, Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        final Activity activity = getActivity();
-        if (activity != null) {
-            mProgressHeader = setPinnedHeaderView(R.layout.progress_header)
-                    .findViewById(R.id.progress_bar_animation);
-            setProgressBarVisible(false);
-        }
-        ((SettingsActivity) activity).getSwitchBar().setSwitchBarText(
-                R.string.wifi_settings_master_switch_title,
-                R.string.wifi_settings_master_switch_title);
+        setProgressBarVisible(false);
     }
 
     @Override
@@ -242,10 +240,8 @@ public class WifiSettings extends RestrictedSettingsFragment
     private void addPreferences() {
         addPreferencesFromResource(R.xml.wifi_settings);
 
-        mConnectedAccessPointPreferenceCategory =
-                (PreferenceCategory) findPreference(PREF_KEY_CONNECTED_ACCESS_POINTS);
-        mAccessPointsPreferenceCategory =
-                (PreferenceCategory) findPreference(PREF_KEY_ACCESS_POINTS);
+        mWifiSwitchPreference = findPreference(DATA_KEY_REFERENCE);
+        mAccessPointsPreferenceCategory = findPreference(PREF_KEY_ACCESS_POINTS);
         mConfigureWifiSettingsPreference = findPreference(PREF_KEY_CONFIGURE_WIFI_SETTINGS);
         mSavedNetworksPreference = findPreference(PREF_KEY_SAVED_NETWORKS);
         mAddWifiNetworkPreference = new AddWifiNetworkPreference(getPrefContext());
@@ -363,10 +359,27 @@ public class WifiSettings extends RestrictedSettingsFragment
     }
 
     private void restrictUi() {
-        if (!isUiRestrictedByOnlyAdmin()) {
-            getEmptyTextView().setText(R.string.wifi_empty_list_user_restricted);
+        // The switch stays: it has its own restriction handling in WifiEnabler.
+        final PreferenceScreen screen = getPreferenceScreen();
+        for (int i = 0; i < screen.getPreferenceCount(); i++) {
+            final Preference preference = screen.getPreference(i);
+            preference.setVisible(preference == mWifiSwitchPreference
+                    || PREF_KEY_HERO.equals(preference.getKey()));
         }
-        getPreferenceScreen().removeAll();
+        if (!isUiRestrictedByOnlyAdmin()) {
+            addMessagePreference(R.string.wifi_empty_list_user_restricted);
+        }
+        getActivity().invalidateOptionsMenu();
+    }
+
+    private void unrestrictUi() {
+        final PreferenceScreen screen = getPreferenceScreen();
+        for (int i = 0; i < screen.getPreferenceCount(); i++) {
+            screen.getPreference(i).setVisible(true);
+        }
+        mStatusMessagePreference.setVisible(false);
+        mDataUsagePreference.setVisible(DataUsageUtils.hasWifiRadio(getContext()));
+        onWifiStateChanged(mWifiManager.getWifiState());
     }
 
     /**
@@ -374,7 +387,7 @@ public class WifiSettings extends RestrictedSettingsFragment
      */
     private WifiEnabler createWifiEnabler() {
         final SettingsActivity activity = (SettingsActivity) getActivity();
-        return new WifiEnabler(activity, new SwitchBarController(activity.getSwitchBar()),
+        return new WifiEnabler(activity, new WifiSwitchController(mWifiSwitchPreference),
                 mMetricsFeatureProvider);
     }
 
@@ -431,10 +444,8 @@ public class WifiSettings extends RestrictedSettingsFragment
 
         final boolean formerlyRestricted = mIsRestricted;
         mIsRestricted = isUiRestricted();
-        if (formerlyRestricted && !mIsRestricted
-                && getPreferenceScreen().getPreferenceCount() == 0) {
-            // De-restrict the ui
-            addPreferences();
+        if (formerlyRestricted && !mIsRestricted) {
+            unrestrictUi();
         }
     }
 
@@ -458,6 +469,38 @@ public class WifiSettings extends RestrictedSettingsFragment
     }
 
     @Override
+    public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
+        super.onCreateOptionsMenu(menu, inflater);
+        final MenuItem edit = menu.add(Menu.NONE, MENU_ID_EDIT_SAVED, 0 /* order */,
+                R.string.wifi_edit_saved);
+        edit.setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS);
+        edit.setActionView(R.layout.wifi_edit_action);
+        edit.getActionView().setOnClickListener(v -> onOptionsItemSelected(edit));
+        updateEditButton(edit);
+    }
+
+    @Override
+    public void onPrepareOptionsMenu(Menu menu) {
+        super.onPrepareOptionsMenu(menu);
+        final MenuItem edit = menu.findItem(MENU_ID_EDIT_SAVED);
+        if (edit != null) {
+            updateEditButton(edit);
+        }
+    }
+
+    private void updateEditButton(MenuItem edit) {
+        edit.setVisible(!mIsRestricted && mHasSavedNetworks);
+    }
+
+    private void openSavedNetworks() {
+        new SubSettingLauncher(getContext())
+                .setTitleRes(R.string.wifi_saved_access_points_label)
+                .setDestination(SavedAccessPointsWifiSettings.class.getName())
+                .setSourceMetricsCategory(getMetricsCategory())
+                .launch();
+    }
+
+    @Override
     public boolean onOptionsItemSelected(MenuItem item) {
         // If the user is not allowed to configure wifi, do not handle menu selections.
         if (mIsRestricted) {
@@ -470,6 +513,9 @@ public class WifiSettings extends RestrictedSettingsFragment
                 return true;
             case MENU_ID_WPS_PIN:
                 showDialog(WPS_PIN_DIALOG_ID);
+                return true;
+            case MENU_ID_EDIT_SAVED:
+                openSavedNetworks();
                 return true;
         }
         return super.onOptionsItemSelected(item);
@@ -743,7 +789,7 @@ public class WifiSettings extends RestrictedSettingsFragment
 
     private void updateAccessPointPreferences() {
         // in case state has changed
-        if (!mWifiManager.isWifiEnabled()) {
+        if (mIsRestricted || !mWifiManager.isWifiEnabled()) {
             return;
         }
         // AccessPoints are sorted by the WifiTracker
@@ -754,13 +800,13 @@ public class WifiSettings extends RestrictedSettingsFragment
 
         boolean hasAvailableAccessPoints = false;
         mStatusMessagePreference.setVisible(false);
-        mConnectedAccessPointPreferenceCategory.setVisible(true);
         mAccessPointsPreferenceCategory.setVisible(true);
 
         cacheRemoveAllPrefs(mAccessPointsPreferenceCategory);
 
-        int index =
-                configureConnectedAccessPointPreferenceCategory(accessPoints) ? 1 : 0;
+        int index = configureConnectedAccessPointPreference(accessPoints) ? 1 : 0;
+        mAccessPointsPreferenceCategory.setTitle(index > 0
+                ? R.string.wifi_other_networks_title : R.string.wifi_networks_title);
         int numAccessPoints = accessPoints.size();
         for (; index < numAccessPoints; index++) {
             AccessPoint accessPoint = accessPoints.get(index);
@@ -792,7 +838,8 @@ public class WifiSettings extends RestrictedSettingsFragment
             }
         }
         removeCachedPrefs(mAccessPointsPreferenceCategory);
-        mAddWifiNetworkPreference.setOrder(index);
+        // Last, behind the message of an empty list.
+        mAddWifiNetworkPreference.setOrder(index + 1);
         mAccessPointsPreferenceCategory.addPreference(mAddWifiNetworkPreference);
         setAdditionalSettingsSummaries();
 
@@ -800,8 +847,9 @@ public class WifiSettings extends RestrictedSettingsFragment
             setProgressBarVisible(true);
             Preference pref = new Preference(getPrefContext());
             pref.setSelectable(false);
+            pref.setLayoutResource(R.layout.wifi_indented_row);
             pref.setSummary(R.string.wifi_empty_list_wifi_on);
-            pref.setOrder(index++);
+            pref.setOrder(index);
             pref.setKey(PREF_KEY_EMPTY_WIFI_LIST);
             mAccessPointsPreferenceCategory.addPreference(pref);
         } else {
@@ -813,8 +861,13 @@ public class WifiSettings extends RestrictedSettingsFragment
     @NonNull
     private LongPressAccessPointPreference createLongPressAccessPointPreference(
             AccessPoint accessPoint) {
-        return new LongPressAccessPointPreference(accessPoint, getPrefContext(), mUserBadgeCache,
-                false /* forSavedNetworks */, R.drawable.ic_wifi_signal_0, this);
+        final LongPressAccessPointPreference preference =
+                new LongPressAccessPointPreference(accessPoint, getPrefContext(), mUserBadgeCache,
+                        false /* forSavedNetworks */, R.drawable.ic_wifi_signal_0, this);
+        if (!accessPoint.isOsuProvider()) {
+            preference.setOnInfoClickListener(v -> openNetworkPage(preference));
+        }
+        return preference;
     }
 
     @NonNull
@@ -826,10 +879,9 @@ public class WifiSettings extends RestrictedSettingsFragment
     }
 
     /**
-     * Configure the ConnectedAccessPointPreferenceCategory and return true if the Category was
-     * shown.
+     * Configure the row of the connected network below the switch and return true if it is shown.
      */
-    private boolean configureConnectedAccessPointPreferenceCategory(
+    private boolean configureConnectedAccessPointPreference(
             List<AccessPoint> accessPoints) {
         if (accessPoints.size() == 0) {
             removeConnectedAccessPointPreference();
@@ -842,16 +894,13 @@ public class WifiSettings extends RestrictedSettingsFragment
             return false;
         }
 
-        // Is the preference category empty?
-        if (mConnectedAccessPointPreferenceCategory.getPreferenceCount() == 0) {
+        if (mConnectedAccessPointPreference == null) {
             addConnectedAccessPointPreference(connectedAp);
             return true;
         }
 
         // Is the previous currently connected SSID different from the new one?
-        ConnectedAccessPointPreference preference =
-                (ConnectedAccessPointPreference)
-                        (mConnectedAccessPointPreferenceCategory.getPreference(0));
+        final ConnectedAccessPointPreference preference = mConnectedAccessPointPreference;
         // The AccessPoints need to be the same reference to ensure that updates are reflected
         // in the UI.
         if (preference.getAccessPoint() != connectedAp) {
@@ -860,8 +909,7 @@ public class WifiSettings extends RestrictedSettingsFragment
             return true;
         }
 
-        // Else same AP is connected, simply refresh the connected access point preference
-        // (first and only access point in this category).
+        // Else same AP is connected, simply refresh the connected access point preference.
         preference.refresh();
         // Update any potential changes to the connected network and ensure that the callback is
         // registered after an onStop lifecycle event.
@@ -870,8 +918,7 @@ public class WifiSettings extends RestrictedSettingsFragment
     }
 
     /**
-     * Creates a Preference for the given {@link AccessPoint} and adds it to the
-     * {@link #mConnectedAccessPointPreferenceCategory}.
+     * Creates a Preference for the given {@link AccessPoint} and adds it below the switch.
      */
     private void addConnectedAccessPointPreference(AccessPoint connectedAp) {
         final ConnectedAccessPointPreference pref =
@@ -892,20 +939,23 @@ public class WifiSettings extends RestrictedSettingsFragment
                     return true;
                 });
 
-        pref.setOnGearClickListener(
-                preference -> {
-                    pref.getAccessPoint().saveWifiState(pref.getExtras());
-                    launchNetworkDetailsFragment(pref);
-                });
+        pref.setOnGearClickListener(this::openNetworkPage);
 
+        pref.setKey(PREF_KEY_CONNECTED_ACCESS_POINT);
+        pref.setOrder(CONNECTED_ACCESS_POINT_ORDER);
         pref.refresh();
 
-        mConnectedAccessPointPreferenceCategory.addPreference(pref);
-        mConnectedAccessPointPreferenceCategory.setVisible(true);
+        mConnectedAccessPointPreference = pref;
+        getPreferenceScreen().addPreference(pref);
         if (mClickedConnect) {
             mClickedConnect = false;
-            scrollToPreference(mConnectedAccessPointPreferenceCategory);
+            scrollToPreference(pref);
         }
+    }
+
+    private void openNetworkPage(LongPressAccessPointPreference pref) {
+        pref.getAccessPoint().saveWifiState(pref.getExtras());
+        launchNetworkDetailsFragment(pref);
     }
 
     private void registerCaptivePortalNetworkCallback(
@@ -952,7 +1002,7 @@ public class WifiSettings extends RestrictedSettingsFragment
                 .launch();
     }
 
-    private void launchNetworkDetailsFragment(ConnectedAccessPointPreference pref) {
+    private void launchNetworkDetailsFragment(LongPressAccessPointPreference pref) {
         final AccessPoint accessPoint = pref.getAccessPoint();
         final Context context = getContext();
         final CharSequence title =
@@ -972,10 +1022,11 @@ public class WifiSettings extends RestrictedSettingsFragment
         return mWifiManager != null ? mWifiManager.getCurrentNetwork() : null;
     }
 
-    /** Removes all preferences and hide the {@link #mConnectedAccessPointPreferenceCategory}. */
     private void removeConnectedAccessPointPreference() {
-        mConnectedAccessPointPreferenceCategory.removeAll();
-        mConnectedAccessPointPreferenceCategory.setVisible(false);
+        if (mConnectedAccessPointPreference != null) {
+            getPreferenceScreen().removePreference(mConnectedAccessPointPreference);
+            mConnectedAccessPointPreference = null;
+        }
         unregisterCaptivePortalNetworkCallback();
     }
 
@@ -995,6 +1046,13 @@ public class WifiSettings extends RestrictedSettingsFragment
                 WifiSavedConfigUtils.getAllConfigs(getContext(), mWifiManager);
         final int numSavedNetworks = (savedNetworks != null) ? savedNetworks.size() : 0;
         mSavedNetworksPreference.setVisible(numSavedNetworks > 0);
+        if (mHasSavedNetworks != numSavedNetworks > 0) {
+            mHasSavedNetworks = numSavedNetworks > 0;
+            final Activity activity = getActivity();
+            if (activity != null) {
+                activity.invalidateOptionsMenu();
+            }
+        }
         if (numSavedNetworks > 0) {
             mSavedNetworksPreference.setSummary(
                     getSavedNetworkSettingsSummaryText(savedNetworks, numSavedNetworks));
@@ -1065,8 +1123,8 @@ public class WifiSettings extends RestrictedSettingsFragment
     }
 
     protected void setProgressBarVisible(boolean visible) {
-        if (mProgressHeader != null) {
-            mProgressHeader.setVisibility(visible ? View.VISIBLE : View.GONE);
+        if (mAccessPointsPreferenceCategory != null) {
+            mAccessPointsPreferenceCategory.setScanning(visible);
         }
     }
 

@@ -24,7 +24,7 @@
     <com.android.settingslib.widget.LayoutPreference
         android:key="battery_header"
         android:title="@string/summary_placeholder"
-        android:selectable="true"
+        android:selectable="false"
         android:layout="@layout/battery_header"
         settings:controller="com.android.settings.fuelgauge.BatteryHeaderPreferenceController" />
 
@@ -32,6 +32,9 @@
         android:key="battery_tip"
         android:title="@string/summary_placeholder"
         settings:controller="com.android.settings.fuelgauge.batterytip.BatteryTipPreferenceController" />
+
+    <!-- Only separates the cards. -->
+    <PreferenceCategory android:key="battery_modes_section" />
 
     <Preference
         android:fragment="com.android.settings.fuelgauge.batterysaver.BatterySaverSettings"
@@ -64,6 +67,9 @@
         android:defaultValue="false"
         android:title="@string/smart_charging_title"
         android:summary="@string/smart_charging_summary" />
+
+    <!-- Only separates the cards. -->
+    <PreferenceCategory android:key="battery_facts_section" />
 
     <com.android.settings.fuelgauge.PowerGaugePreference
         android:key="last_full_charge"

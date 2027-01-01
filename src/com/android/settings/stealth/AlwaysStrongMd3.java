@@ -131,15 +131,15 @@ final class AlwaysStrongMd3 {
         Palette(boolean darkMode) {
             this.dark = darkMode;
             if (darkMode) {
-                bg = 0xFF101113;
-                card = 0xFF1E2024;
-                field = 0xFF292C32;
+                bg = 0xFF000000;
+                card = 0xFF1C1C1E;
+                field = 0xFF2C2C2E;
                 press = 0x20FFFFFF;
-                ink = 0xFFF2F4F7;
-                sub = 0xFFA2A8B3;
-                faint = 0xFF747B87;
-                line = 0xFF2C3038;
-                goldLine = 0xFF2C3038;
+                ink = 0xFFFFFFFF;
+                sub = 0xFF98989F;
+                faint = 0xFF76767B;
+                line = 0xFF38383A;
+                goldLine = 0xFF38383A;
                 accent = 0xFF8AB4F8;
                 accentSolid = 0xFF8AB4F8;
                 onAccent = 0xFF0A192F;
@@ -153,23 +153,23 @@ final class AlwaysStrongMd3 {
                 dangerSolid = 0xFFD93025;
                 amber = 0xFFFDD663;
                 amberSoft = 0xFF332914;
-                goldRim = 0xFF2C3038;
+                goldRim = 0xFF38383A;
                 hollyDot = 0xFF8AB4F8;
-                track = 0xFF383C45;
+                track = 0xFF39393D;
                 thumb = 0xFFF2F4F7;
-                nav = 0xFF101113;
-                toastBg = 0xFF292C32;
+                nav = 0xFF000000;
+                toastBg = 0xFF2C2C2E;
                 toastFg = 0xFFF2F4F7;
             } else {
-                bg = 0xFFEFF1F4;
+                bg = 0xFFF2F2F7;
                 card = 0xFFFFFFFF;
-                field = 0xFFEBEEF2;
+                field = 0xFFEEEEF1;
                 press = 0x14000000;
-                ink = 0xFF16181D;
-                sub = 0xFF5B616C;
+                ink = 0xFF000000;
+                sub = 0xFF7C7C81;
                 faint = 0xFF7A818D;
-                line = 0xFFE4E7EC;
-                goldLine = 0xFFE4E7EC;
+                line = 0xFFE5E5E7;
+                goldLine = 0xFFE5E5E7;
                 accent = 0xFF1A73E8;
                 accentSolid = 0xFF1A73E8;
                 onAccent = 0xFFFFFFFF;
@@ -183,11 +183,11 @@ final class AlwaysStrongMd3 {
                 dangerSolid = 0xFFC5221F;
                 amber = 0xFFB06000;
                 amberSoft = 0xFFFEF3E2;
-                goldRim = 0xFFD4D8DF;
+                goldRim = 0xFFE5E5E7;
                 hollyDot = 0xFF1A73E8;
                 track = 0xFFD4D8DF;
                 thumb = 0xFFFFFFFF;
-                nav = 0xFFEFF1F4;
+                nav = 0xFFF2F2F7;
                 toastBg = 0xFF1E2024;
                 toastFg = 0xFFF2F4F7;
             }

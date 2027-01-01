@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:settings="http://schemas.android.com/apk/res-auto"
+    android:key="cellular_line_choice">
+
+    <PreferenceCategory
+        android:key="lines"
+        android:layout="@layout/preference_category_no_label" />
+
+</PreferenceScreen>

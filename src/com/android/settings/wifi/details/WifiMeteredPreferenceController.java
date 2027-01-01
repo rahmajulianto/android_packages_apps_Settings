@@ -22,16 +22,17 @@ import android.net.wifi.WifiConfiguration;
 import android.net.wifi.WifiManager;
 
 import androidx.annotation.VisibleForTesting;
-import androidx.preference.DropDownPreference;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceScreen;
+import androidx.preference.TwoStatePreference;
 
 import com.android.settings.core.BasePreferenceController;
 import com.android.settings.wifi.WifiDialog;
 import com.android.settingslib.core.AbstractPreferenceController;
 
 /**
- * {@link AbstractPreferenceController} that controls whether the wifi network is metered or not
+ * {@link AbstractPreferenceController} for Low Data Mode, which is the metered override of the
+ * network. The third choice, unmetered, stays in the dialog that modifies the network.
  */
 public class WifiMeteredPreferenceController extends BasePreferenceController implements
         Preference.OnPreferenceChangeListener, WifiDialog.WifiDialogListener {
@@ -49,10 +50,8 @@ public class WifiMeteredPreferenceController extends BasePreferenceController im
 
     @Override
     public void updateState(Preference preference) {
-        final DropDownPreference dropDownPreference = (DropDownPreference) preference;
-        final int meteredOverride = getMeteredOverride();
-        dropDownPreference.setValue(Integer.toString(meteredOverride));
-        updateSummary(dropDownPreference, meteredOverride);
+        ((TwoStatePreference) preference).setChecked(
+                getMeteredOverride() == WifiConfiguration.METERED_OVERRIDE_METERED);
     }
 
     @Override
@@ -62,14 +61,19 @@ public class WifiMeteredPreferenceController extends BasePreferenceController im
 
     @Override
     public boolean onPreferenceChange(Preference preference, Object newValue) {
+        saveMeteredOverride((Boolean) newValue
+                ? WifiConfiguration.METERED_OVERRIDE_METERED
+                : WifiConfiguration.METERED_OVERRIDE_NONE);
+        return true;
+    }
+
+    private void saveMeteredOverride(int meteredOverride) {
         if (mWifiConfiguration != null) {
-            mWifiConfiguration.meteredOverride = Integer.parseInt((String) newValue);
+            mWifiConfiguration.meteredOverride = meteredOverride;
         }
         mWifiManager.updateNetwork(mWifiConfiguration);
         // Stage the backup of the SettingsProvider package which backs this up
         BackupManager.dataChanged("com.android.providers.settings");
-        updateSummary((DropDownPreference) preference, getMeteredOverride());
-        return true;
     }
 
     @VisibleForTesting
@@ -79,10 +83,6 @@ public class WifiMeteredPreferenceController extends BasePreferenceController im
             return mWifiConfiguration.meteredOverride;
         }
         return WifiConfiguration.METERED_OVERRIDE_NONE;
-    }
-
-    private void updateSummary(DropDownPreference preference, int meteredOverride) {
-        preference.setSummary(preference.getEntries()[meteredOverride]);
     }
 
     @Override
@@ -101,7 +101,8 @@ public class WifiMeteredPreferenceController extends BasePreferenceController im
 
             if (newConfig.meteredOverride != mWifiConfiguration.meteredOverride) {
                 mWifiConfiguration = newConfig;
-                onPreferenceChange(mPreference, String.valueOf(newConfig.meteredOverride));
+                saveMeteredOverride(newConfig.meteredOverride);
+                updateState(mPreference);
             }
         }
     }

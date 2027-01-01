@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    android:key="maintainer_screen"
+    android:title="@string/maintainer">
+
+    <com.android.settingslib.widget.LayoutPreference
+        android:key="maintainer_banner"
+        android:layout="@layout/maintainer_banner"
+        android:selectable="false" />
+
+    <PreferenceCategory
+        android:key="maintainer_build_header"
+        android:title="@string/maintainer_build_header" />
+
+    <Preference
+        android:key="maintainer_row"
+        android:layout="@layout/ios_row_value"
+        android:selectable="false"
+        android:summary="@string/maintainer_full_name"
+        android:title="@string/maintainer" />
+
+    <Preference
+        android:key="maintainer_edition"
+        android:layout="@layout/ios_row_value"
+        android:selectable="false"
+        android:summary="@string/maintainer_edition_value"
+        android:title="@string/maintainer_edition" />
+
+    <Preference
+        android:key="maintainer_build_status"
+        android:layout="@layout/ios_row_value"
+        android:selectable="false"
+        android:title="@string/maintainer_build_status" />
+
+    <Preference
+        android:key="maintainer_device"
+        android:layout="@layout/ios_row_value"
+        android:selectable="false"
+        android:summary="@string/maintainer_device_value"
+        android:title="@string/maintainer_device" />
+
+    <Preference
+        android:key="maintainer_release"
+        android:layout="@layout/ios_row_value"
+        android:selectable="false"
+        android:summary="@string/maintainer_release_value"
+        android:title="@string/maintainer_release" />
+
+    <Preference
+        android:key="maintainer_security_patch"
+        android:layout="@layout/ios_row_value"
+        android:selectable="false"
+        android:title="@string/maintainer_security_patch" />
+
+    <Preference
+        android:key="maintainer_kernel"
+        android:layout="@layout/ios_row_value"
+        android:selectable="false"
+        android:title="@string/maintainer_kernel" />
+
+    <Preference
+        android:key="maintainer_signature"
+        android:layout="@layout/ios_row_value"
+        android:selectable="false"
+        android:title="@string/maintainer_signature" />
+
+    <PreferenceCategory
+        android:key="maintainer_links_header"
+        android:title="@string/maintainer_links_header" />
+
+    <Preference
+        android:key="maintainer_telegram"
+        android:layout="@layout/ios_row_value"
+        android:summary="@string/maintainer_handle"
+        android:title="@string/maintainer_telegram" />
+
+    <Preference
+        android:key="maintainer_changelog"
+        android:layout="@layout/ios_row_value"
+        android:summary="@string/maintainer_changelog_summary"
+        android:title="@string/maintainer_changelog" />
+
+    <com.android.settings.stealth.IosFooterPreference
+        android:key="maintainer_footer"
+        android:title="@string/maintainer_footer" />
+</PreferenceScreen>

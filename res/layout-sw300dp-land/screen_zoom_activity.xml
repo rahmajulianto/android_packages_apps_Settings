@@ -65,7 +65,7 @@
                 android:id="@+id/seek_bar"
                 android:layout_width="match_parent"
                 android:layout_height="48dp"
-                style="@android:style/Widget.Material.SeekBar.Discrete"/>
+                style="@style/Widget.Glass.SeekBar.Discrete"/>
 
             <RelativeLayout
                 android:layout_width="match_parent"

@@ -1,0 +1,203 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:settings="http://schemas.android.com/apk/res-auto"
+    android:key="cellular_hub_one"
+    android:title="@string/cellular_title">
+
+    <com.android.settings.stealth.IosHeroPreference
+        android:key="cellular_hero"
+        android:title="@string/cellular_title"
+        android:icon="@drawable/cellular_hero_icon"
+        android:summary="@string/cellular_hero_text"
+        settings:searchable="false" />
+
+    <PreferenceCategory
+        android:key="cellular_data_group"
+        android:layout="@layout/preference_category_no_label">
+        <SwitchPreference
+            android:key="mobile_data_enable"
+            android:title="@string/cellular_data"
+            android:persistent="false"
+            settings:controller="com.android.settings.network.telephony.MobileDataPreferenceController"
+            settings:searchable="false" />
+
+        <Preference
+            android:key="cellular_options"
+            android:title="@string/cellular_options"
+            android:layout="@layout/ios_row_value"
+            android:summary="@string/summary_placeholder"
+            android:persistent="false"
+            settings:searchable="false" />
+
+        <com.android.settingslib.RestrictedPreference
+            android:key="tether_settings"
+            android:title="@string/cellular_hotspot"
+            android:summary="@string/summary_placeholder"
+            settings:userRestriction="no_config_tethering"
+            settings:useAdminDisabledSummary="true"
+            settings:searchable="false" />
+    </PreferenceCategory>
+
+    <com.android.settings.stealth.IosFooterPreference
+        android:key="cellular_data_footer"
+        android:title="@string/cellular_data_footer"
+        settings:searchable="false" />
+
+    <PreferenceCategory
+        android:key="line_section"
+        android:title="@string/summary_placeholder">
+        <Preference
+            android:key="line_number"
+            android:title="@string/cellular_my_number"
+            android:layout="@layout/ios_row_value"
+            android:persistent="false"
+            settings:searchable="false" />
+
+        <Preference
+            android:key="line_label"
+            android:title="@string/cellular_label"
+            android:layout="@layout/ios_row_value"
+            android:persistent="false"
+            settings:searchable="false" />
+
+        <Preference
+            android:key="wifi_calling_key"
+            android:title="@string/wifi_calling_settings_title"
+            android:layout="@layout/ios_row_value"
+            settings:controller="com.android.settings.network.telephony.WifiCallingPreferenceController"
+            settings:searchable="false">
+            <intent
+                android:action="android.intent.action.MAIN"
+                android:targetPackage="com.android.settings"
+                android:targetClass="com.android.settings.Settings$WifiCallingSettingsActivity">
+                <extra
+                    android:name="show_drawer_menu"
+                    android:value="true" />
+            </intent>
+        </Preference>
+
+        <SwitchPreference
+            android:key="enhanced_4g_lte"
+            android:title="@string/enhanced_4g_lte_mode_title"
+            android:persistent="false"
+            settings:controller="com.android.settings.network.telephony.Enhanced4gLtePreferenceController"
+            settings:searchable="false" />
+
+        <SwitchPreference
+            android:key="video_calling_key"
+            android:title="@string/video_calling_settings_title"
+            android:persistent="true"
+            settings:controller="com.android.settings.network.telephony.VideoCallingPreferenceController"
+            settings:searchable="false" />
+
+        <Preference
+            android:key="network_selection"
+            android:title="@string/cellular_network_selection"
+            android:layout="@layout/ios_row_value"
+            android:persistent="false"
+            settings:searchable="false" />
+
+        <com.android.settingslib.RestrictedPreference
+            android:key="telephony_apn_key"
+            android:title="@string/mobile_network_apn_title"
+            android:persistent="false"
+            settings:controller="com.android.settings.network.telephony.ApnPreferenceController"
+            settings:searchable="false" />
+
+        <Preference
+            android:key="sim_lock_settings"
+            android:title="@string/cellular_sim_pin"
+            android:layout="@layout/ios_row_value"
+            settings:searchable="false">
+            <intent
+                android:action="android.intent.action.MAIN"
+                android:targetPackage="com.android.settings"
+                android:targetClass="com.android.settings.Settings$IccLockSettingsActivity" />
+        </Preference>
+
+        <Preference
+            android:key="carrier_settings_key"
+            android:title="@string/carrier_settings_title"
+            android:layout="@layout/ios_row_value"
+            settings:controller="com.android.settings.network.telephony.CarrierPreferenceController"
+            settings:searchable="false" />
+
+        <Preference
+            android:key="carrier_settings_version_key"
+            android:title="@string/carrier_settings_version"
+            settings:enableCopying="true"
+            settings:controller="com.android.settings.network.telephony.CarrierSettingsVersionPreferenceController"
+            settings:searchable="false" />
+
+        <Preference
+            android:key="erase_sim"
+            android:title="@string/mobile_network_erase_sim"
+            android:persistent="false"
+            settings:controller="com.android.settings.network.telephony.DeleteSimProfilePreferenceController"
+            settings:searchable="false" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="usage_section"
+        android:title="@string/cellular_data"
+        android:persistent="false">
+        <Preference
+            android:key="usage_period"
+            android:title="@string/cellular_current_period"
+            android:layout="@layout/ios_row_value"
+            android:selectable="false"
+            android:summary="@string/summary_placeholder"
+            android:order="1"
+            settings:searchable="false" />
+
+        <Preference
+            android:key="usage_roaming"
+            android:title="@string/cellular_current_roaming"
+            android:layout="@layout/ios_row_value"
+            android:selectable="false"
+            android:summary="@string/summary_placeholder"
+            android:order="2"
+            settings:searchable="false" />
+
+        <Preference
+            android:key="usage_system_services"
+            android:title="@string/cellular_system_services"
+            android:icon="@drawable/ios_settings_general"
+            android:layout="@layout/ios_row_value"
+            android:summary="@string/summary_placeholder"
+            android:order="3"
+            settings:searchable="false" />
+
+        <Preference
+            android:key="usage_all"
+            android:title="@string/cellular_show_all"
+            android:layout="@layout/ios_row_value"
+            android:order="100"
+            settings:searchable="false" />
+    </PreferenceCategory>
+
+    <com.android.settings.stealth.IosFooterPreference
+        android:key="usage_footer"
+        settings:isPreferenceVisible="false"
+        settings:searchable="false" />
+
+    <PreferenceCategory
+        android:key="add_more_group"
+        android:layout="@layout/preference_category_no_label">
+        <com.android.settingslib.RestrictedPreference
+            android:key="add_more"
+            android:title="@string/mobile_network_list_add_more"
+            settings:isPreferenceVisible="false"
+            settings:userRestriction="no_config_mobile_networks"
+            settings:useAdminDisabledSummary="true"
+            settings:searchable="false">
+            <intent android:action="android.telephony.euicc.action.PROVISION_EMBEDDED_SUBSCRIPTION">
+                <extra
+                    android:name="android.telephony.euicc.extra.FORCE_PROVISION"
+                    android:value="true" />
+            </intent>
+        </com.android.settingslib.RestrictedPreference>
+    </PreferenceCategory>
+
+</PreferenceScreen>

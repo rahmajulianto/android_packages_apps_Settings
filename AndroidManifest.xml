@@ -136,8 +136,7 @@
         </activity>
 
         <activity android:name=".network.telephony.MobileNetworkActivity"
-                  android:label="@string/network_settings_title"
-                  android:theme="@style/Theme.Settings.Home"
+                  android:label="@string/cellular_title"
                   android:launchMode="singleTask">
             <intent-filter android:priority="1">
                 <action android:name="android.settings.NETWORK_OPERATOR_SETTINGS" />
@@ -206,7 +205,7 @@
         </activity>
 
         <activity android:name=".Settings$MobileNetworkListActivity"
-                  android:label="@string/network_settings_title"
+                  android:label="@string/cellular_title"
                   android:parentActivityName="Settings$NetworkDashboardActivity">
             <intent-filter android:priority="1">
                 <action android:name="android.settings.MOBILE_NETWORK_LIST" />

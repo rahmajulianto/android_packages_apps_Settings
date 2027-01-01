@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- iOS 26 look of the stock controls. The moving parts are in stealth/GlassControls.java. -->
+<resources>
+    <color name="glass_ink">#FF16181D</color>
+    <color name="glass_action">#FF0B57D0</color>
+    <color name="glass_primary">#FF0066D6</color>
+    <color name="glass_destructive">#FFC5221F</color>
+    <color name="glass_switch_on">#FF34C759</color>
+    <color name="glass_track">#FFCFCFD6</color>
+    <color name="glass_mark">#FF8A8A92</color>
+    <color name="glass_fill">#1F767680</color>
+    <color name="glass_sheen">#66FFFFFF</color>
+    <color name="glass_edge">#14000000</color>
+    <color name="glass_ripple">#1F000000</color>
+    <color name="glass_dialog">#D6F7F7FA</color>
+    <color name="glass_dialog_solid">#FFF7F7FA</color>
+    <color name="glass_popup">#FAF7F7FA</color>
+    <color name="glass_rim_lit">#F2FFFFFF</color>
+    <color name="glass_rim_weak">#1A000000</color>
+
+    <style name="Widget.Glass.Switch" parent="@android:style/Widget.Material.CompoundButton.Switch">
+        <item name="android:thumb">@drawable/glass_switch_thumb</item>
+        <item name="android:track">@drawable/glass_switch_track</item>
+        <item name="android:switchMinWidth">0dp</item>
+        <item name="android:splitTrack">false</item>
+        <item name="android:showText">false</item>
+        <item name="android:background">@null</item>
+    </style>
+
+    <!-- The height comes from maxHeight because AppCompat drops the gravity of the layers. -->
+    <style name="Widget.Glass.SeekBar" parent="@android:style/Widget.Material.SeekBar">
+        <item name="android:progressDrawable">@drawable/glass_slider_track</item>
+        <item name="android:thumb">@drawable/glass_slider_thumb</item>
+        <item name="android:maxHeight">6dp</item>
+        <item name="android:splitTrack">false</item>
+        <item name="android:background">@null</item>
+    </style>
+
+    <style name="Widget.Glass.SeekBar.Discrete">
+        <item name="android:tickMark">@drawable/glass_slider_tick</item>
+    </style>
+
+    <style name="TextAppearance.Glass.Button" parent="@android:style/TextAppearance.DeviceDefault.Widget.Button">
+        <item name="android:textColor">@color/glass_button_text</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textAllCaps">false</item>
+    </style>
+
+    <style name="TextAppearance.Glass.Button.Primary">
+        <item name="android:textColor">@color/glass_button_text_primary</item>
+    </style>
+
+    <style name="Widget.Glass.Button" parent="@android:style/Widget.Material.Button">
+        <item name="android:background">@drawable/glass_button</item>
+        <item name="android:textAppearance">@style/TextAppearance.Glass.Button</item>
+        <item name="android:paddingStart">18dp</item>
+        <item name="android:paddingEnd">18dp</item>
+        <item name="android:stateListAnimator">@animator/glass_press</item>
+    </style>
+
+    <style name="Widget.Glass.Button.Primary">
+        <item name="android:background">@drawable/glass_button_primary</item>
+        <item name="android:textAppearance">@style/TextAppearance.Glass.Button.Primary</item>
+    </style>
+
+    <style name="Widget.Glass.Button.Dialog">
+        <item name="android:minWidth">96dp</item>
+    </style>
+
+    <style name="Widget.Glass.Button.Primary.Dialog">
+        <item name="android:minWidth">96dp</item>
+    </style>
+
+    <style name="Widget.Glass.PopupMenu" parent="@android:style/Widget.Material.PopupMenu">
+        <item name="android:popupBackground">@drawable/glass_popup</item>
+    </style>
+
+    <style name="Widget.Glass.PopupMenu.Overflow" parent="@android:style/Widget.Material.PopupMenu.Overflow">
+        <item name="android:popupBackground">@drawable/glass_popup</item>
+    </style>
+
+    <style name="Widget.Glass.ListPopupWindow" parent="@android:style/Widget.Material.ListPopupWindow">
+        <item name="android:popupBackground">@drawable/glass_popup</item>
+    </style>
+
+    <style name="Widget.Glass.Spinner" parent="@android:style/Widget.Material.Spinner">
+        <item name="android:popupBackground">@drawable/glass_popup</item>
+    </style>
+
+    <style name="Widget.Glass.Spinner.AppCompat" parent="@style/Widget.AppCompat.Spinner">
+        <item name="android:popupBackground">@drawable/glass_popup</item>
+    </style>
+
+    <!-- Replaces the style of the same name in SettingsLib. -->
+    <style name="SettingsActionButton" parent="@android:style/Widget.DeviceDefault.Button.Borderless.Colored">
+        <item name="android:textColor">@color/glass_action_text</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:drawablePadding">4dp</item>
+        <item name="android:drawableTint">@color/glass_action_text</item>
+        <item name="android:layout_marginEnd">8dp</item>
+        <item name="android:paddingTop">20dp</item>
+        <item name="android:paddingBottom">20dp</item>
+        <item name="android:stateListAnimator">@animator/glass_press</item>
+    </style>
+
+    <style name="Theme.Glass.FrameworkAlertDialog" parent="@*android:style/Theme.DeviceDefault.Dialog.Alert.DayNight">
+        <item name="android:windowBackground">@drawable/glass_dialog_card</item>
+        <item name="android:backgroundDimAmount">0.32</item>
+        <item name="android:buttonBarPositiveButtonStyle">@style/Widget.Glass.Button.Primary.Dialog</item>
+        <item name="android:buttonBarNegativeButtonStyle">@style/Widget.Glass.Button.Dialog</item>
+        <item name="android:buttonBarNeutralButtonStyle">@style/Widget.Glass.Button.Dialog</item>
+        <item name="android:switchStyle">@style/Widget.Glass.Switch</item>
+        <item name="android:seekBarStyle">@style/Widget.Glass.SeekBar</item>
+        <item name="android:buttonStyle">@style/Widget.Glass.Button</item>
+        <item name="android:spinnerStyle">@style/Widget.Glass.Spinner</item>
+        <item name="android:popupMenuStyle">@style/Widget.Glass.PopupMenu</item>
+        <item name="android:listChoiceIndicatorSingle">@drawable/glass_radio</item>
+        <item name="android:listChoiceIndicatorMultiple">@drawable/glass_check</item>
+    </style>
+</resources>

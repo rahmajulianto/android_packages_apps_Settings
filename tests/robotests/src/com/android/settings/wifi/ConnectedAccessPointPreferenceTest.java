@@ -88,7 +88,8 @@ public class ConnectedAccessPointPreferenceTest {
 
     @Test
     public void testWidgetLayoutPreference() {
-        assertThat(mConnectedAccessPointPreference.getWidgetLayoutResource())
-            .isEqualTo(R.layout.preference_widget_gear_optional_background);
+        assertThat(mConnectedAccessPointPreference.getWidgetLayoutResource()).isEqualTo(0);
+        assertThat(mConnectedAccessPointPreference.getLayoutResource())
+            .isEqualTo(R.layout.wifi_network_row);
     }
 }

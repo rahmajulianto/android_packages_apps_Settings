@@ -1,15 +1,9 @@
 package com.android.settings.stealth;
 
 import android.app.Activity;
-import android.app.ActivityManager;
-import android.os.Environment;
-import android.os.StatFs;
 import java.util.Locale;
-import android.content.ComponentName;
 import android.content.Context;
-import android.content.Intent;
 import android.content.res.Configuration;
-import android.content.res.Resources;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.ColorFilter;
@@ -17,17 +11,13 @@ import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.PixelFormat;
 import android.graphics.Rect;
-import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.LayerDrawable;
 import android.graphics.drawable.RippleDrawable;
 import android.content.res.ColorStateList;
-import android.os.SystemProperties;
 import android.provider.Settings;
-import android.system.Os;
-import android.text.TextUtils;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
@@ -35,56 +25,40 @@ import android.view.ViewGroup;
 import android.view.Window;
 import android.view.WindowManager;
 import android.widget.ImageView;
-import android.widget.LinearLayout;
-import android.widget.RelativeLayout;
 import android.widget.TextView;
 import android.widget.Toolbar;
 
 import androidx.fragment.app.Fragment;
-import androidx.preference.PreferenceViewHolder;
+import androidx.preference.Preference;
+import androidx.preference.PreferenceCategory;
+import androidx.preference.PreferenceFragmentCompat;
+import androidx.preference.PreferenceGroup;
 import androidx.recyclerview.widget.RecyclerView;
+
+import com.android.settingslib.widget.LayoutPreference;
 
 /**
  * Full iOS 26 Settings Visual Engine:
- * - Pure #000000 OLED dark / #F2F2F7 light canvas
+ * - Day/night surfaces from SettingsLib
  * - Circular frosted glass '<' back button + centered bold title
- * - Seamless 24dp grouped inset cards with razor-thin inset dividers
+ * - Grouped cards of the sub pages, see IosListStyle
  * - Authentic iOS 26 colorful squircle icons on Homepage
- * - Horizontal key-value About Phone layout + dynamic Nusantara EOL hero
+ * - Title and value rows on About phone
  */
 public final class SettingsUiPolish {
-    private static final int DARK_BG = 0xFF101113;
-    private static final int DARK_CARD = 0xFF1E2024;
-    private static final int DARK_DIV = 0xFF2C3038;
-    private static final int DARK_INK = 0xFFF2F4F7;
-    private static final int DARK_SUB = 0xFFA2A8B3;
+    private static final int DARK_INK = 0xFFFFFFFF;
     private static final int DARK_RIPPLE = 0x20FFFFFF;
 
-    private static final int LIGHT_BG = 0xFFEFF1F4;
-    private static final int LIGHT_CARD = 0xFFFFFFFF;
-    private static final int LIGHT_DIV = 0xFFE4E7EC;
-    private static final int LIGHT_INK = 0xFF16181D;
-    private static final int LIGHT_SUB = 0xFF5B616C;
+    private static final int LIGHT_INK = 0xFF000000;
     private static final int LIGHT_RIPPLE = 0x14000000;
 
     private static final int TAG_LIST_STYLED = 0x52534953;
     private static final int TAG_HOME_STYLED = 0x5253484D;
+    private static final int TAG_HEADER_SCROLLED = 0x52534853;
 
-    // Authentic iOS 26 squircle palette for top-level categories
-    private static final int[] HOME_SQUIRCLE_COLORS = new int[]{
-            0xFF007AFF, // Network & internet (iOS Blue)
-            0xFF007AFF, // Connected devices (iOS Blue)
-            0xFFFF3B30, // Apps & notifications (iOS Red)
-            0xFF34C759, // Battery (iOS Green)
-            0xFF007AFF, // Display (iOS Blue)
-            0xFFFF2D55, // Sound (iOS Pink/Red)
-            0xFF8E8E93, // Storage (iOS Gray)
-            0xFF007AFF, // Privacy (iOS Blue)
-            0xFF007AFF, // Location (iOS Blue)
-            0xFF34C759, // Security (iOS Green)
-            0xFF5856D6, // Accounts (iOS Indigo)
-            0xFF007AFF, // Accessibility (iOS Blue)
-            0xFF636366, // System / Support (iOS Slate)
+    private static final int[] HOME_SQUIRCLE_COLORS = {
+        0xff007aff, 0xff007aff, 0xff5856d6, 0xff8e8e93, 0xffff3b30, 0xffff2d55,
+        0xff007aff, 0xff007aff, 0xff34c759, 0xff5856d6, 0xff007aff, 0xff007aff, 0xff636366
     };
 
     private SettingsUiPolish() {}
@@ -96,7 +70,7 @@ public final class SettingsUiPolish {
     }
 
     private static int surfaceBg(Context ctx) {
-        return isDark(ctx) ? DARK_BG : LIGHT_BG;
+        return ctx.getColor(com.android.settings.R.color.md3_surface_bg);
     }
 
     private static int dp(Context ctx, int d) {
@@ -118,7 +92,7 @@ public final class SettingsUiPolish {
     private static void applyWindowSurface(Activity act) {
         if (act == null) return;
         final boolean dark = isDark(act);
-        final int bg = dark ? DARK_BG : LIGHT_BG;
+        final int bg = surfaceBg(act);
         try {
             Window w = act.getWindow();
             if (w != null) {
@@ -142,12 +116,12 @@ public final class SettingsUiPolish {
     }
 
     /**
-     * Exact iOS 26 Circular Frosted Glass '<' Back Button (40dp diameter) matching Images A, B, C.
+     * Exact iOS 26 Circular Frosted Glass '<' back button: a chevron in a 44dp circle.
      */
     public static Drawable makeCircularGlassBackDrawable(Context ctx) {
         final boolean dark = isDark(ctx);
         final float d = ctx.getResources().getDisplayMetrics().density;
-        final int size = Math.round(40f * d);
+        final int size = Math.round(44f * d);
         return new Drawable() {
             private final Paint fillP = new Paint(Paint.ANTI_ALIAS_FLAG);
             private final Paint rimP = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -167,19 +141,27 @@ public final class SettingsUiPolish {
                 float cy = b.exactCenterY();
                 float r = Math.min(b.width(), b.height()) * 0.47f;
 
+                fillP.setColor(dark ? 0x1FFFFFFF : 0xB3FFFFFF);
+                canvas.drawCircle(cx, cy, r, fillP);
+                rimP.setStyle(Paint.Style.STROKE);
+                rimP.setStrokeWidth(Math.max(1f, 0.8f * d));
+                int weak = dark ? 0x1FFFFFFF : 0x14000000, lit = dark ? 0x99FFFFFF : 0xFFFFFFFF;
+                rimP.setShader(new android.graphics.SweepGradient(cx, cy,
+                        new int[] {weak, lit, weak, weak, lit, weak, weak},
+                        new float[] {0f, 0.083f, 0.21f, 0.46f, 0.583f, 0.71f, 1f}));
+                canvas.drawCircle(cx, cy, r, rimP);
+
                 chevP.setStyle(Paint.Style.STROKE);
                 chevP.setStrokeWidth(2.0f * d);
                 chevP.setStrokeCap(Paint.Cap.ROUND);
                 chevP.setStrokeJoin(Paint.Join.ROUND);
                 chevP.setColor(dark ? DARK_INK : LIGHT_INK);
 
-                float arm = 6.0f * d;
+                float arm = 8.0f * d;
                 chev.reset();
-                chev.moveTo(cx + 1.5f * d, cy - arm);
-                chev.lineTo(cx - 4.5f * d, cy);
-                chev.lineTo(cx + 1.5f * d, cy + arm);
-                chev.moveTo(cx - 4.0f * d, cy);
-                chev.lineTo(cx + 7.0f * d, cy);
+                chev.moveTo(cx + 3.0f * d, cy - arm);
+                chev.lineTo(cx - 5.0f * d, cy);
+                chev.lineTo(cx + 3.0f * d, cy + arm);
                 canvas.drawPath(chev, chevP);
             }
 
@@ -187,6 +169,135 @@ public final class SettingsUiPolish {
             @Override public void setColorFilter(ColorFilter cf) {}
             @Override public int getOpacity() { return PixelFormat.TRANSLUCENT; }
         };
+    }
+
+    /**
+     * Glass over the content of the same window, which the compositor cannot blur. It follows
+     * the classic pipeline of Liquid-Glass-Android (Copyright (c) 2025-2026 pandadog, MIT): a
+     * small copy of the backdrop, blurred, bent at the rim and lit from the top left.
+     */
+    private static final class LensDrawable extends Drawable {
+        private static final int SHRINK = 6, COLS = 28, ROWS = 8;
+        private final View mSource, mHost;
+        private final boolean mDark;
+        private final float mDensity;
+        private final Paint mPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+        private final Paint mRim = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Path mShape = new Path();
+        private final float[] mMesh = new float[(COLS + 1) * (ROWS + 1) * 2];
+        private final int[] mAt = new int[2], mFrom = new int[2];
+        private android.graphics.Bitmap mCopy;
+        private int[] mPixels, mTemp;
+        private int mSeenScroll = Integer.MIN_VALUE;
+        private long mSeenAt;
+        private boolean mCapturing, mFailed;
+
+        LensDrawable(View source, View host, boolean dark) {
+            mSource = source;
+            mHost = host;
+            mDark = dark;
+            mDensity = host.getResources().getDisplayMetrics().density;
+            mRim.setStyle(Paint.Style.STROKE);
+            mRim.setStrokeWidth(Math.max(1f, 0.8f * mDensity));
+            source.getViewTreeObserver().addOnScrollChangedListener(mHost::invalidate);
+        }
+
+        @Override protected void onBoundsChange(Rect b) {
+            if (b.isEmpty()) return;
+            float r = b.height() / 2f;
+            mShape.reset();
+            mShape.addRoundRect(b.left, b.top, b.right, b.bottom, r, r, Path.Direction.CW);
+            mCopy = android.graphics.Bitmap.createBitmap(Math.max(8, b.width() / SHRINK),
+                    Math.max(8, b.height() / SHRINK), android.graphics.Bitmap.Config.ARGB_8888);
+            mPixels = new int[mCopy.getWidth() * mCopy.getHeight()];
+            mTemp = new int[mPixels.length];
+            mSeenScroll = Integer.MIN_VALUE;
+            float bevel = b.height() * 0.42f, refraction = b.height() * 0.26f;
+            for (int y = 0, i = 0; y <= ROWS; y++) {
+                for (int x = 0; x <= COLS; x++) {
+                    mMesh[i++] = b.left + bend(x / (float) COLS, b.width(), bevel, refraction);
+                    mMesh[i++] = b.top + bend(y / (float) ROWS, b.height(), bevel, refraction);
+                }
+            }
+            int strong = mDark ? 0x8CFFFFFF : 0xF2FFFFFF, weak = mDark ? 0x24FFFFFF : 0x1A000000;
+            mRim.setShader(new android.graphics.LinearGradient(b.left, b.top, b.right, b.bottom,
+                    new int[] {strong, weak, weak, strong}, new float[] {0f, 0.3f, 0.7f, 1f},
+                    android.graphics.Shader.TileMode.CLAMP));
+        }
+
+        /** Where a point of the copy appears: the rim shows what lies further inside. */
+        private static float bend(float at, float length, float bevel, float refraction) {
+            float p = at * length, edge = Math.min(p, length - p);
+            if (edge >= bevel) return p;
+            float out = Math.max(0f, (edge - refraction) / (bevel - refraction)) * bevel;
+            return p < length / 2f ? out : length - out;
+        }
+
+        private void capture(Rect b) {
+            int scroll = mSource.getScrollY();
+            long now = android.os.SystemClock.uptimeMillis();
+            // Rows change without scrolling too, for example while they load.
+            if (scroll == mSeenScroll && now - mSeenAt < 1000) return;
+            mSeenScroll = scroll;
+            mSeenAt = now;
+            mHost.getLocationInWindow(mAt);
+            mSource.getLocationInWindow(mFrom);
+            Canvas c = new Canvas(mCopy);
+            c.drawColor(surfaceBg(mHost.getContext()));
+            c.scale(mCopy.getWidth() / (float) b.width(), mCopy.getHeight() / (float) b.height());
+            c.translate(mFrom[0] - mAt[0] - mSource.getScrollX(), mFrom[1] - mAt[1] - scroll);
+            mCapturing = true;
+            try {
+                mSource.draw(c);
+            } catch (RuntimeException hardwareBitmap) {
+                mFailed = true;
+            } finally {
+                mCapturing = false;
+            }
+            int w = mCopy.getWidth(), h = mCopy.getHeight();
+            mCopy.getPixels(mPixels, 0, w, 0, 0, w, h);
+            for (int pass = 0; pass < 2; pass++) {
+                box(mPixels, mTemp, w, h);
+                box(mTemp, mPixels, h, w);
+            }
+            mCopy.setPixels(mPixels, 0, w, 0, 0, w, h);
+        }
+
+        /** Box blur along the rows that also transposes, so two calls cover both directions. */
+        private static void box(int[] in, int[] out, int w, int h) {
+            for (int y = 0; y < h; y++) {
+                for (int x = 0; x < w; x++) {
+                    int r = 0, g = 0, bl = 0;
+                    for (int k = -1; k <= 1; k++) {
+                        int c = in[y * w + Math.max(0, Math.min(w - 1, x + k))];
+                        r += (c >> 16) & 255;
+                        g += (c >> 8) & 255;
+                        bl += c & 255;
+                    }
+                    out[x * h + y] = 0xff000000 | r / 3 << 16 | g / 3 << 8 | bl / 3;
+                }
+            }
+        }
+
+        @Override public void draw(Canvas canvas) {
+            Rect b = getBounds();
+            if (mCopy == null || mCapturing) return;
+            if (!mFailed) capture(b);
+            int save = canvas.save();
+            canvas.clipPath(mShape);
+            if (!mFailed) {
+                canvas.drawBitmap(mCopy, null, b, mPaint);
+                canvas.drawBitmapMesh(mCopy, COLS, ROWS, mMesh, 0, null, 0, mPaint);
+            }
+            canvas.drawColor(mFailed ? (mDark ? 0xee202022 : 0xeef8f8fa)
+                    : (mDark ? 0x80202024 : 0x8CFFFFFF));
+            canvas.restoreToCount(save);
+            canvas.drawPath(mShape, mRim);
+        }
+
+        @Override public void setAlpha(int alpha) {}
+        @Override public void setColorFilter(ColorFilter cf) {}
+        @Override public int getOpacity() { return PixelFormat.TRANSLUCENT; }
     }
 
     private static GradientDrawable makeSquircle(Context ctx, int color, float radiusDp) {
@@ -210,9 +321,36 @@ public final class SettingsUiPolish {
             final int accentWell = dark ? 0xFF1D2C44 : 0xFFE8F0FE;
             final int accentFg = dark ? 0xFF8AB4F8 : 0xFF1A73E8;
             View eolBadge = findByName(act, "nad_eol_badge");
-            if (eolBadge != null) eolBadge.setBackground(makeSquircle(act, accentWell, 27f));
+            GradientDrawable badge = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                    new int[]{0xff9ab3db, 0xff7689ba});
+            badge.setShape(GradientDrawable.OVAL);
+            eolBadge.setBackground(badge);
+            groupRows((ViewGroup) findByName(act, "nad121_top_bento"));
+            findByName(act, "nad_card_system").setBackground(
+                    makeGroupedRowBackground(act, dark, true, true, false));
+            GradientDrawable shade = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                    new int[]{bg, bg, (bg & 0xffffff) | 0xeb000000, bg & 0xffffff});
+            findByName(act, "compact_settings_title").setBackground(shade);
+            View botScrim = findByName(act, "ios_search_bottom_scrim");
+            if (botScrim != null) {
+                botScrim.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                        new int[]{bg & 0xffffff, (bg & 0xffffff) | 0xCC000000, bg}));
+            }
+            com.google.android.material.card.MaterialCardView search = act.findViewById(
+                    com.android.settings.R.id.search_bar);
+            View rows = findByName(act, "homepage_container");
+            if (rows != null && rows.getParent() instanceof View && search.getChildCount() > 0) {
+                search.setCardBackgroundColor(Color.TRANSPARENT);
+                search.setStrokeWidth(0);
+                search.setCardElevation(0f);
+                search.getChildAt(0).setBackground(
+                        new LensDrawable((View) rows.getParent(), search.getChildAt(0), dark));
+            } else {
+                search.setCardBackgroundColor(dark ? 0xee202022 : 0xeef8f8fa);
+                search.setStrokeColor(dark ? 0x42ffffff : 0x24000000);
+            }
             View wingsBadge = findByName(act, "nad_wings_badge");
-            if (wingsBadge != null) wingsBadge.setBackground(makeSquircle(act, wellBg, 18f));
+            if (wingsBadge != null) wingsBadge.setBackground(makeSquircle(act, 0xff007aff, 18f));
             View sysBadge = findByName(act, "nad_system_badge");
             if (sysBadge != null) sysBadge.setBackground(makeSquircle(act, wellBg, 18f));
             View stealthWrap = findByName(act, "nad_stealth_icon_wrap");
@@ -220,12 +358,6 @@ public final class SettingsUiPolish {
             View stealthImg = findByName(act, "nad_stealth_icon_img");
             if (stealthImg instanceof ImageView) {
                 ((ImageView) stealthImg).setColorFilter(accentFg, android.graphics.PorterDuff.Mode.SRC_IN);
-            }
-            View stealthBadge = findByName(act, "nad_stealth_badge");
-            if (stealthBadge instanceof TextView) {
-                ((TextView) stealthBadge).setBackground(null);
-                ((TextView) stealthBadge).setTextColor(dark ? DARK_SUB : LIGHT_SUB);
-                ((TextView) stealthBadge).setText("v40.3");
             }
         } catch (Throwable ignored) {}
     }
@@ -284,8 +416,24 @@ public final class SettingsUiPolish {
             applyHomepageList(rv);
             return;
         }
-        boolean isAbout = "MyDeviceInfoFragment".equals(cls) || "FirmwareVersionSettings".equals(cls);
-        applySubpageList(rv, isAbout);
+        boolean isAbout = "MyDeviceInfoFragment".equals(cls)
+                || "FirmwareVersionSettings".equals(cls) || "HardwareInfoFragment".equals(cls);
+        if (isAbout && fragment instanceof PreferenceFragmentCompat) {
+            useValueRows(((PreferenceFragmentCompat) fragment).getPreferenceScreen());
+        }
+        applySubpageList(rv, isAbout, fragment.getActivity());
+    }
+
+    private static void useValueRows(PreferenceGroup group) {
+        if (group == null) return;
+        for (int i = 0; i < group.getPreferenceCount(); i++) {
+            final Preference pref = group.getPreference(i);
+            if (pref instanceof PreferenceCategory) {
+                useValueRows((PreferenceGroup) pref);
+            } else if (!(pref instanceof LayoutPreference)) {
+                pref.setLayoutResource(com.android.settings.R.layout.ios_row_value);
+            }
+        }
     }
 
     public static void applyHomepageList(final RecyclerView rv) {
@@ -344,7 +492,7 @@ public final class SettingsUiPolish {
                     || tLow.startsWith("system") || tLow.startsWith("sistem");
             if (frame != null) {
                 ViewGroup.LayoutParams flp = frame.getLayoutParams();
-                int sz = dp(ctx, 34);
+                int sz = dp(ctx, 32);
                 if (flp != null && (flp.width != sz || flp.height != sz)) {
                     flp.width = sz;
                     flp.height = sz;
@@ -360,11 +508,10 @@ public final class SettingsUiPolish {
                 if (isFullIosGlassIcon) {
                     frame.setBackground(null);
                 } else {
-                    // Exact iOS 26 metallic Liquid Glass squircle matching ios_settings_*.xml (Image 2)
+                    int color = HOME_SQUIRCLE_COLORS[Math.min(Math.max(0, pos), HOME_SQUIRCLE_COLORS.length - 1)];
                     GradientDrawable glassSq = new GradientDrawable(
                             GradientDrawable.Orientation.TOP_BOTTOM,
-                            dark ? new int[]{0xFF64666E, 0xFF4E5058, 0xFF3E4047}
-                                 : new int[]{0xFFA4A4A4, 0xFF8E8E8E, 0xFF747474});
+                            new int[]{androidx.core.graphics.ColorUtils.blendARGB(color, Color.WHITE, 0.16f), color});
                     glassSq.setCornerRadius(dpf(ctx, 8.5f));
                     glassSq.setStroke(Math.max(1, dp(ctx, 1)), dark ? 0x38FFFFFF : 0x55FFFFFF);
                     frame.setBackground(glassSq);
@@ -403,42 +550,19 @@ public final class SettingsUiPolish {
         } catch (Throwable ignored) {}
     }
 
-    private static boolean isSpecialCustomView(View v) {
-        if (v == null) return true;
-        Context ctx = v.getContext();
-        String pkg = ctx.getPackageName();
-        Resources res = ctx.getResources();
-        int heroId = res.getIdentifier("about_hero_card", "id", pkg);
-        if (heroId != 0 && v.findViewById(heroId) != null) return true;
-        int switchBarId = res.getIdentifier("switch_bar", "id", pkg);
-        if (switchBarId != 0 && v.findViewById(switchBarId) != null) return true;
-        int chartId = res.getIdentifier("usage_graph", "id", pkg);
-        if (chartId != 0 && v.findViewById(chartId) != null) return true;
-        int entityId = res.getIdentifier("entity_header", "id", pkg);
-        if (entityId != 0 && v.findViewById(entityId) != null) return true;
-        int footerId = res.getIdentifier("settingslib_learn_more", "id", pkg);
-        if (footerId != 0 && v.findViewById(footerId) != null) return true;
-        return false;
-    }
-
-    private static boolean isCategoryHeaderView(View v) {
-        if (v == null) return false;
-        if (v.isClickable()) return false;
-        View title = v.findViewById(android.R.id.title);
-        View summary = v.findViewById(android.R.id.summary);
-        View widget = v.findViewById(android.R.id.widget_frame);
-        View icon = v.findViewById(android.R.id.icon);
-        boolean hasSummary = summary instanceof TextView && summary.getVisibility() == View.VISIBLE
-                && !TextUtils.isEmpty(((TextView) summary).getText());
-        boolean hasWidget = widget instanceof ViewGroup && ((ViewGroup) widget).getChildCount() > 0;
-        boolean hasIcon = icon instanceof ImageView && icon.getVisibility() == View.VISIBLE
-                && ((ImageView) icon).getDrawable() != null;
-        return title instanceof TextView && !hasSummary && !hasWidget && !hasIcon;
+    public static void groupRows(ViewGroup container) {
+        Context ctx = container.getContext();
+        boolean dark = isDark(ctx);
+        int last = container.getChildCount() - 1;
+        for (int i = 0; i <= last; ++i) {
+            container.getChildAt(i).setBackground(
+                    makeGroupedRowBackground(ctx, dark, i == 0, i == last, i < last));
+        }
     }
 
     private static Drawable makeGroupedRowBackground(Context ctx, boolean dark,
             boolean roundTop, boolean roundBottom, boolean drawDivider) {
-        float r = dpf(ctx, 18f);
+        float r = dpf(ctx, 28f);
         float[] radii = new float[]{
                 roundTop ? r : 0f, roundTop ? r : 0f,
                 roundTop ? r : 0f, roundTop ? r : 0f,
@@ -448,19 +572,19 @@ public final class SettingsUiPolish {
 
         GradientDrawable fill = new GradientDrawable();
         fill.setShape(GradientDrawable.RECTANGLE);
-        fill.setColor(dark ? DARK_CARD : LIGHT_CARD);
+        fill.setColor(ctx.getColor(com.android.settings.R.color.md3_card_bg));
         fill.setCornerRadii(radii);
 
         Drawable content = fill;
         if (drawDivider) {
             GradientDrawable div = new GradientDrawable();
             div.setShape(GradientDrawable.RECTANGLE);
-            div.setColor(dark ? DARK_DIV : LIGHT_DIV);
+            div.setColor(ctx.getColor(com.android.settings.R.color.md3_card_stroke));
             LayerDrawable ld = new LayerDrawable(new Drawable[]{fill, div});
-            int insetH = dp(ctx, 18);
+            int insetH = dp(ctx, 16);
             ld.setLayerGravity(1, Gravity.BOTTOM | Gravity.FILL_HORIZONTAL);
             ld.setLayerHeight(1, Math.max(1, Math.round(dpf(ctx, 0.7f))));
-            ld.setLayerInset(1, insetH, 0, insetH, 0);
+            ld.setLayerInsetRelative(1, dp(ctx, 58), 0, insetH, 0);
             content = ld;
         }
 
@@ -471,330 +595,51 @@ public final class SettingsUiPolish {
         return new RippleDrawable(ColorStateList.valueOf(dark ? DARK_RIPPLE : LIGHT_RIPPLE), content, mask);
     }
 
-    public static void applySubpageList(final RecyclerView rv, final boolean isAboutPage) {
-        if (rv == null) return;
+    public static void applySubpageList(RecyclerView rv, boolean isAboutPage) {
+        applySubpageList(rv, isAboutPage, null);
+    }
+
+    private static void applySubpageList(RecyclerView rv, boolean isAboutPage, Activity act) {
+        if (rv == null || Boolean.TRUE.equals(rv.getTag(TAG_LIST_STYLED))) return;
         final Context ctx = rv.getContext();
-        if (ctx == null) return;
-        final boolean dark = isDark(ctx);
-        try {
-            rv.setBackgroundColor(dark ? DARK_BG : LIGHT_BG);
-            rv.setClipToPadding(false);
-            rv.setPadding(0, dp(ctx, 4), 0, dp(ctx, 32));
-            while (rv.getItemDecorationCount() > 0) {
-                rv.removeItemDecorationAt(0);
+        rv.setTag(TAG_LIST_STYLED, Boolean.TRUE);
+        rv.setBackgroundColor(surfaceBg(ctx));
+        rv.setClipToPadding(false);
+        rv.setPadding(0, 0, 0, dp(ctx, 32));
+        while (rv.getItemDecorationCount() > 0) {
+            rv.removeItemDecorationAt(0);
+        }
+        rv.addItemDecoration(new IosListStyle(ctx, isAboutPage));
+        if (act == null) return;
+        setHeaderScrolled(act, false);
+        rv.addOnScrollListener(new RecyclerView.OnScrollListener() {
+            @Override
+            public void onScrolled(RecyclerView list, int dx, int dy) {
+                setHeaderScrolled(act, list.canScrollVertically(-1));
             }
-
-            final Runnable restyleVisible = () -> styleVisibleGroupCards(rv, isAboutPage);
-            rv.post(restyleVisible);
-
-            if (!Boolean.TRUE.equals(rv.getTag(TAG_LIST_STYLED))) {
-                rv.setTag(TAG_LIST_STYLED, Boolean.TRUE);
-                rv.addOnChildAttachStateChangeListener(new RecyclerView.OnChildAttachStateChangeListener() {
-                    @Override
-                    public void onChildViewAttachedToWindow(View view) {
-                        polishIfAboutHero(view);
-                        rv.post(restyleVisible);
-                    }
-                    @Override
-                    public void onChildViewDetachedFromWindow(View view) {
-                        rv.post(restyleVisible);
-                    }
-                });
-                rv.addOnScrollListener(new RecyclerView.OnScrollListener() {
-                    @Override
-                    public void onScrolled(RecyclerView recyclerView, int dx, int dy) {
-                        styleVisibleGroupCards(recyclerView, isAboutPage);
-                    }
-                });
-            }
-        } catch (Throwable ignored) {}
+        });
     }
 
-    private static void styleVisibleGroupCards(RecyclerView rv, boolean isAboutPage) {
-        if (rv == null) return;
-        Context ctx = rv.getContext();
-        if (ctx == null) return;
-        boolean dark = isDark(ctx);
-        int count = rv.getChildCount();
-        if (count == 0) return;
-
-        // Classify each attached child view
-        int[] kinds = new int[count]; // 0 = normal card item, 1 = category header, 2 = custom/hero
-        for (int i = 0; i < count; i++) {
-            View c = rv.getChildAt(i);
-            if (isSpecialCustomView(c)) {
-                kinds[i] = 2;
-                polishIfAboutHero(c);
-            } else if (isCategoryHeaderView(c)) {
-                kinds[i] = 1;
-            } else if (c.getHeight() == 0 && c.getVisibility() != View.VISIBLE) {
-                kinds[i] = 2;
-            } else {
-                kinds[i] = 0;
-            }
+    /** The header gets its own shade and a thin line while content is below it. */
+    private static void setHeaderScrolled(Activity act, boolean scrolled) {
+        final View header = act.findViewById(com.android.settings.R.id.nad58_header_wrap);
+        if (header == null || header.getVisibility() != View.VISIBLE
+                || Boolean.valueOf(scrolled).equals(header.getTag(TAG_HEADER_SCROLLED))) {
+            return;
         }
-
-        for (int i = 0; i < count; i++) {
-            View child = rv.getChildAt(i);
-            if (kinds[i] == 2) continue;
-
-            if (kinds[i] == 1) {
-                // iOS 26 muted section header (Matches "Physical SIM", "Available SIM", "SIM")
-                child.setBackgroundColor(Color.TRANSPARENT);
-                ViewGroup.LayoutParams lp = child.getLayoutParams();
-                if (lp instanceof ViewGroup.MarginLayoutParams) {
-                    ViewGroup.MarginLayoutParams mlp = (ViewGroup.MarginLayoutParams) lp;
-                    int t = dp(ctx, i == 0 ? 8 : 18);
-                    int b = dp(ctx, 6);
-                    if (mlp.leftMargin != 0 || mlp.rightMargin != 0 || mlp.topMargin != t || mlp.bottomMargin != b) {
-                        mlp.setMargins(0, t, 0, b);
-                        child.setLayoutParams(mlp);
-                    }
-                }
-                child.setPadding(dp(ctx, 32), dp(ctx, 4), dp(ctx, 24), dp(ctx, 4));
-                TextView title = child.findViewById(android.R.id.title);
-                if (title != null) {
-                    title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f);
-                    title.setAllCaps(false);
-                    title.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
-                    title.setTextColor(dark ? DARK_SUB : LIGHT_SUB);
-                }
-                continue;
-            }
-
-            boolean prevIsCard = (i > 0 && kinds[i - 1] == 0);
-            boolean nextIsCard = (i + 1 < count && kinds[i + 1] == 0);
-            boolean roundTop = !prevIsCard;
-            boolean roundBottom = !nextIsCard;
-            boolean drawDivider = nextIsCard;
-
-            ViewGroup.LayoutParams lp = child.getLayoutParams();
-            if (lp instanceof ViewGroup.MarginLayoutParams) {
-                ViewGroup.MarginLayoutParams mlp = (ViewGroup.MarginLayoutParams) lp;
-                int h = dp(ctx, 16);
-                int topM = roundTop ? dp(ctx, 4) : 0;
-                int botM = roundBottom ? dp(ctx, 8) : 0;
-                if (mlp.leftMargin != h || mlp.rightMargin != h || mlp.topMargin != topM || mlp.bottomMargin != botM) {
-                    mlp.setMargins(h, topM, h, botM);
-                    child.setLayoutParams(mlp);
-                }
-            }
-
-            child.setMinimumHeight(dp(ctx, isAboutPage ? 56 : 48));
-            child.setPadding(dp(ctx, 16), dp(ctx, isAboutPage ? 6 : 7), dp(ctx, 14), dp(ctx, isAboutPage ? 6 : 7));
-            child.setBackground(makeGroupedRowBackground(ctx, dark, roundTop, roundBottom, drawDivider));
-
-            // Collapse empty icon_frame so rows without icons align cleanly at 18dp left
-            View rowIcon = child.findViewById(android.R.id.icon);
-            boolean hasRowIcon = rowIcon instanceof ImageView
-                    && rowIcon.getVisibility() == View.VISIBLE
-                    && ((ImageView) rowIcon).getDrawable() != null;
-            View rowIconFrame = child.findViewById(android.R.id.icon_frame);
-            if (rowIconFrame == null) {
-                int ifId = ctx.getResources().getIdentifier("icon_frame", "id", ctx.getPackageName());
-                if (ifId != 0) rowIconFrame = child.findViewById(ifId);
-            }
-            if (rowIconFrame != null && !hasRowIcon) {
-                rowIconFrame.setVisibility(View.GONE);
-            }
-
-            // Normalize inner TwoTargetPreference / RestrictedPreference container padding (fixes Display indent)
-            if (child instanceof ViewGroup) {
-                ViewGroup vg = (ViewGroup) child;
-                for (int ci = 0; ci < vg.getChildCount(); ci++) {
-                    View inner = vg.getChildAt(ci);
-                    if (inner instanceof LinearLayout && inner != rowIconFrame
-                            && inner.getId() != android.R.id.widget_frame) {
-                        if (inner.getPaddingStart() > 0 || inner.getPaddingEnd() > 0) {
-                            inner.setPaddingRelative(0, inner.getPaddingTop(), 0, inner.getPaddingBottom());
-                        }
-                        if (!hasRowIcon && rowIconFrame != null && rowIconFrame.getParent() == inner) {
-                            rowIconFrame.setMinimumWidth(0);
-                        }
-                    }
-                }
-            }
-
-            TextView title = child.findViewById(android.R.id.title);
-            TextView summary = child.findViewById(android.R.id.summary);
-            if (title != null) {
-                title.setTextSize(TypedValue.COMPLEX_UNIT_SP, isAboutPage ? 17f : 15.5f);
-                title.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
-                title.setTextColor(dark ? DARK_INK : LIGHT_INK);
-            }
-            if (summary != null) {
-                summary.setTextSize(TypedValue.COMPLEX_UNIT_SP, isAboutPage ? 16f : 13.5f);
-                summary.setTextColor(dark ? DARK_SUB : LIGHT_SUB);
-            }
-
-            // On About Phone (Image A), format short single-line key-value pairs cleanly side-by-side
-            if (isAboutPage && title != null && summary != null
-                    && summary.getVisibility() == View.VISIBLE
-                    && title.getParent() instanceof RelativeLayout) {
-                CharSequence tTxt = title.getText();
-                CharSequence sTxt = summary.getText();
-                boolean shortRow = !TextUtils.isEmpty(tTxt) && !TextUtils.isEmpty(sTxt)
-                        && tTxt.length() <= 28 && sTxt.length() <= 28
-                        && !sTxt.toString().contains("\n");
-                RelativeLayout.LayoutParams slp = (RelativeLayout.LayoutParams) summary.getLayoutParams();
-                if (shortRow) {
-                    slp.removeRule(RelativeLayout.BELOW);
-                    slp.removeRule(RelativeLayout.ALIGN_START);
-                    slp.removeRule(RelativeLayout.ALIGN_LEFT);
-                    slp.addRule(RelativeLayout.ALIGN_PARENT_END);
-                    slp.addRule(RelativeLayout.CENTER_VERTICAL);
-                    slp.addRule(RelativeLayout.END_OF, android.R.id.title);
-                    slp.setMarginStart(dp(ctx, 12));
-                    summary.setGravity(Gravity.END);
-                    summary.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_END);
-                    summary.setSingleLine(true);
-                    summary.setEllipsize(TextUtils.TruncateAt.END);
-                    summary.setLayoutParams(slp);
-                } else {
-                    slp.removeRule(RelativeLayout.ALIGN_PARENT_END);
-                    slp.removeRule(RelativeLayout.CENTER_VERTICAL);
-                    slp.removeRule(RelativeLayout.END_OF);
-                    slp.addRule(RelativeLayout.BELOW, android.R.id.title);
-                    slp.addRule(RelativeLayout.ALIGN_START, android.R.id.title);
-                    slp.setMarginStart(0);
-                    summary.setGravity(Gravity.START);
-                    summary.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
-                    summary.setSingleLine(false);
-                    summary.setLayoutParams(slp);
-                }
-            }
+        header.setTag(TAG_HEADER_SCROLLED, scrolled);
+        final int color = act.getColor(scrolled ? com.android.settings.R.color.ios_header_scrolled
+                : com.android.settings.R.color.md3_surface_bg);
+        if (scrolled) {
+            final LayerDrawable shade = new LayerDrawable(new Drawable[] {
+                    new ColorDrawable(act.getColor(com.android.settings.R.color.ios_header_line)),
+                    new ColorDrawable(color)});
+            shade.setLayerInset(1, 0, 0, 0, act.getResources().getDimensionPixelSize(
+                    com.android.settings.R.dimen.ios_separator));
+            header.setBackground(shade);
+        } else {
+            header.setBackgroundColor(color);
         }
-    }
-
-    private static void polishIfAboutHero(View root) {
-        if (root == null) return;
-        final Context ctx = root.getContext();
-        if (ctx == null) return;
-        Resources res = ctx.getResources();
-        String pkg = ctx.getPackageName();
-        int heroId = res.getIdentifier("about_hero_card", "id", pkg);
-        if (heroId == 0 || root.findViewById(heroId) == null) return;
-
-        try {
-            // Dynamic live kernel version via Os.uname()
-            int kvId = res.getIdentifier("about_kernel_value", "id", pkg);
-            View kv = kvId != 0 ? root.findViewById(kvId) : null;
-            if (kv instanceof TextView) {
-                String rel = Os.uname().release;
-                ((TextView) kv).setText(rel != null && !rel.isEmpty() ? rel : "4.4.302-perf");
-            }
-
-            final boolean dark = isDark(ctx);
-            final int accent = dark ? 0xFF8AB4F8 : 0xFF1A73E8;
-            final int accentWell = dark ? 0xFF1D2C44 : 0xFFE8F0FE;
-            final int trackBg = dark ? 0xFF2C3038 : 0xFFE4E7EC;
-
-            int ramId = res.getIdentifier("about_hw_ram", "id", pkg);
-            View ramV = ramId != 0 ? root.findViewById(ramId) : null;
-            if (ramV instanceof TextView) {
-                try {
-                    ActivityManager am = (ActivityManager) ctx.getSystemService(Context.ACTIVITY_SERVICE);
-                    if (am != null) {
-                        ActivityManager.MemoryInfo mi = new ActivityManager.MemoryInfo();
-                        am.getMemoryInfo(mi);
-                        long totalGb = Math.max(1L, Math.round(mi.totalMem / (1024.0 * 1024.0 * 1024.0)));
-                        ((TextView) ramV).setText(totalGb + " GB RAM");
-                    }
-                } catch (Throwable ignored) {}
-            }
-
-            int svId = res.getIdentifier("about_storage_value", "id", pkg);
-            int trId = res.getIdentifier("about_storage_track", "id", pkg);
-            int flId = res.getIdentifier("about_storage_fill", "id", pkg);
-            View svV = svId != 0 ? root.findViewById(svId) : null;
-            View trV = trId != 0 ? root.findViewById(trId) : null;
-            View flV = flId != 0 ? root.findViewById(flId) : null;
-            try {
-                StatFs stat = new StatFs(Environment.getDataDirectory().getPath());
-                long total = stat.getTotalBytes();
-                long used = Math.max(0L, total - stat.getAvailableBytes());
-                float ratio = total > 0 ? Math.max(0.04f, Math.min(1f, (float) used / (float) total)) : 0f;
-                if (svV instanceof TextView && total > 0) {
-                    double usedGb = used / 1_000_000_000.0;
-                    double totGb = total / 1_000_000_000.0;
-                    ((TextView) svV).setText(String.format(Locale.US, "%.1f / %.0f GB", usedGb, totGb));
-                }
-                if (trV != null) {
-                    trV.setBackground(makeSquircle(ctx, trackBg, 3f));
-                    if (flV != null) {
-                        flV.setBackground(makeSquircle(ctx, accent, 3f));
-                        final float rFinal = ratio;
-                        trV.post(() -> {
-                            int w = trV.getWidth();
-                            if (w > 0) {
-                                ViewGroup.LayoutParams lp = flV.getLayoutParams();
-                                lp.width = Math.max(dp(ctx, 6), Math.round(w * rFinal));
-                                flV.setLayoutParams(lp);
-                            }
-                        });
-                    }
-                }
-            } catch (Throwable ignored) {}
-
-            int stId = res.getIdentifier("about_stealth_status", "id", pkg);
-            View st = stId != 0 ? root.findViewById(stId) : null;
-            if (st instanceof TextView) {
-                String svc = SystemProperties.get("init.svc.sys_cfg_sync", "stopped");
-                ((TextView) st).setText("running".equals(svc) ? "Active · v40.3" : "Ready · v40.3");
-            }
-
-            View.OnClickListener openChangelog = v -> {
-                try {
-                    new com.android.settings.core.SubSettingLauncher(ctx)
-                            .setDestination("com.android.settings.du.Changelog")
-                            .setTitleText("Changelog")
-                            .setSourceMetricsCategory(0)
-                            .launch();
-                } catch (Throwable ignored) {}
-            };
-            View.OnClickListener openMaintainer = v -> {
-                try {
-                    new com.android.settings.core.SubSettingLauncher(ctx)
-                            .setDestination("com.android.settings.stealth.MaintainerProfileFragment")
-                            .setTitleText("Maintainer")
-                            .setSourceMetricsCategory(0)
-                            .launch();
-                } catch (Throwable ignored) {}
-            };
-            int mId = res.getIdentifier("about_tile_maintainer", "id", pkg);
-            View mLink = mId != 0 ? root.findViewById(mId) : null;
-            if (mLink != null) mLink.setOnClickListener(openMaintainer);
-            int mrId = res.getIdentifier("about_tile_maintainer_row", "id", pkg);
-            View mrLink = mrId != 0 ? root.findViewById(mrId) : null;
-            if (mrLink != null) mrLink.setOnClickListener(openMaintainer);
-            int clId = res.getIdentifier("about_tile_changelog", "id", pkg);
-            View clLink = clId != 0 ? root.findViewById(clId) : null;
-            if (clLink != null) clLink.setOnClickListener(openChangelog);
-
-            int stRowId = res.getIdentifier("about_tile_stealth", "id", pkg);
-            View stRow = stRowId != 0 ? root.findViewById(stRowId) : null;
-            if (stRow != null) {
-                stRow.setOnClickListener(v -> {
-                    try {
-                        Intent i = new Intent(Intent.ACTION_MAIN);
-                        i.setComponent(new ComponentName("com.android.settings",
-                                "com.android.settings.Settings$RomStealthActivity"));
-                        ctx.startActivity(i);
-                    } catch (Throwable ignored) {}
-                });
-            }
-
-            int badgeId = res.getIdentifier("about_hero_icon_badge", "id", pkg);
-            View badge = badgeId != 0 ? root.findViewById(badgeId) : null;
-            if (badge != null) {
-                badge.setBackground(makeSquircle(ctx, accentWell, 24f));
-            }
-        } catch (Throwable ignored) {}
-    }
-
-    public static void polishAboutHeader(PreferenceViewHolder holder) {
-        if (holder != null && holder.itemView != null) {
-            polishIfAboutHero(holder.itemView);
-        }
+        act.getWindow().setStatusBarColor(color);
     }
 }

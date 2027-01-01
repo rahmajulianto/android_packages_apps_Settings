@@ -29,17 +29,13 @@ import static org.mockito.Mockito.when;
 
 import android.app.Activity;
 import android.content.Context;
-import android.content.Intent;
 import android.net.ConnectivityManager;
 import android.os.UserManager;
 import android.provider.Settings;
 import android.telephony.SubscriptionInfo;
-import android.telephony.SubscriptionManager;
 import android.telephony.TelephonyManager;
 import android.telephony.euicc.EuiccManager;
-import android.text.TextUtils;
 
-import com.android.settings.network.telephony.MobileNetworkActivity;
 import com.android.settings.widget.AddPreference;
 import com.android.settingslib.RestrictedLockUtils;
 
@@ -124,20 +120,16 @@ public class MobileNetworkSummaryControllerTest {
         mController.displayPreference(mPreferenceScreen);
         mController.onResume();
         assertThat(mController.getSummary()).isEqualTo("Add a network");
-
-        mPreference.getOnPreferenceClickListener().onPreferenceClick(mPreference);
-        final ArgumentCaptor<Intent> intentCaptor = ArgumentCaptor.forClass(Intent.class);
-        verify(mContext).startActivity(intentCaptor.capture());
-        assertThat(intentCaptor.getValue().getAction()).isEqualTo(
-                EuiccManager.ACTION_PROVISION_EMBEDDED_SUBSCRIPTION);
+        assertThat(mPreference.getFragment()).isEqualTo(MobileNetworkListFragment.class.getName());
     }
 
     @Test
     public void getSummary_noSubscriptionsNoEuiccMgr_correctSummaryAndClickHandler() {
         when(mEuiccManager.isEnabled()).thenReturn(false);
-        assertThat(TextUtils.isEmpty(mController.getSummary())).isTrue();
-        assertThat(mPreference.getOnPreferenceClickListener()).isNull();
-        assertThat(mPreference.getFragment()).isNull();
+        mController.displayPreference(mPreferenceScreen);
+        mController.onResume();
+        assertThat(mController.getSummary()).isEqualTo("No SIM");
+        assertThat(mPreference.getFragment()).isEqualTo(MobileNetworkListFragment.class.getName());
     }
 
     @Test
@@ -149,15 +141,7 @@ public class MobileNetworkSummaryControllerTest {
         mController.displayPreference(mPreferenceScreen);
         mController.onResume();
         assertThat(mController.getSummary()).isEqualTo("sub1");
-        assertThat(mPreference.getFragment()).isNull();
-        mPreference.getOnPreferenceClickListener().onPreferenceClick(mPreference);
-        final ArgumentCaptor<Intent> intentCaptor = ArgumentCaptor.forClass(Intent.class);
-        verify(mContext).startActivity(intentCaptor.capture());
-        Intent intent = intentCaptor.getValue();
-        assertThat(intent.getComponent().getClassName()).isEqualTo(
-                MobileNetworkActivity.class.getName());
-        assertThat(intent.getIntExtra(Settings.EXTRA_SUB_ID,
-                SubscriptionManager.INVALID_SUBSCRIPTION_ID)).isEqualTo(sub1.getSubscriptionId());
+        assertThat(mPreference.getFragment()).isEqualTo(MobileNetworkListFragment.class.getName());
     }
 
     @Test
@@ -194,12 +178,7 @@ public class MobileNetworkSummaryControllerTest {
         SubscriptionUtil.setAvailableSubscriptionsForTesting(Arrays.asList(sub1));
         mController.onSubscriptionsChanged();
         assertThat(mController.getSummary()).isEqualTo("sub1");
-        assertThat(mPreference.getFragment()).isNull();
-        mPreference.getOnPreferenceClickListener().onPreferenceClick(mPreference);
-        final ArgumentCaptor<Intent> intentCaptor = ArgumentCaptor.forClass(Intent.class);
-        verify(mContext).startActivity(intentCaptor.capture());
-        assertThat(intentCaptor.getValue().getComponent().getClassName()).isEqualTo(
-                MobileNetworkActivity.class.getName());
+        assertThat(mPreference.getFragment()).isEqualTo(MobileNetworkListFragment.class.getName());
     }
 
     @Test
@@ -215,12 +194,7 @@ public class MobileNetworkSummaryControllerTest {
         mController.displayPreference(mPreferenceScreen);
         mController.onResume();
         assertThat(mController.getSummary()).isEqualTo("sub1");
-        assertThat(mPreference.getFragment()).isNull();
-        mPreference.getOnPreferenceClickListener().onPreferenceClick(mPreference);
-        final ArgumentCaptor<Intent> intentCaptor = ArgumentCaptor.forClass(Intent.class);
-        verify(mContext).startActivity(intentCaptor.capture());
-        assertThat(intentCaptor.getValue().getComponent().getClassName()).isEqualTo(
-                MobileNetworkActivity.class.getName());
+        assertThat(mPreference.getFragment()).isEqualTo(MobileNetworkListFragment.class.getName());
 
         // Simulate sub2 appearing in the list of subscriptions and check the results.
         SubscriptionUtil.setAvailableSubscriptionsForTesting(Arrays.asList(sub1, sub2));
@@ -305,7 +279,7 @@ public class MobileNetworkSummaryControllerTest {
     }
 
     @Test
-    public void onResume_noSubscriptionEsimDisabled_isDisabled() {
+    public void onResume_noSubscriptionEsimDisabled_isEnabled() {
         Settings.Global.putInt(mContext.getContentResolver(), Settings.Global.AIRPLANE_MODE_ON, 0);
         SubscriptionUtil.setAvailableSubscriptionsForTesting(null);
         when(mEuiccManager.isEnabled()).thenReturn(false);
@@ -313,7 +287,7 @@ public class MobileNetworkSummaryControllerTest {
 
         mController.onResume();
 
-        assertThat(mPreference.isEnabled()).isFalse();
+        assertThat(mPreference.isEnabled()).isTrue();
     }
 
     @Test

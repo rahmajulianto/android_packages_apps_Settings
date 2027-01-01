@@ -66,6 +66,12 @@ public class PowerGaugePreference extends AppPreference {
         mShowAnomalyIcon = false;
     }
 
+    /** Shows the summary as the value at the end of the row. */
+    void useValueRow() {
+        setLayoutResource(R.layout.ios_row_value);
+        setWidgetLayoutResource(0);
+    }
+
     public void setContentDescription(String name) {
         mContentDescription = name;
         notifyChanged();
@@ -107,16 +113,22 @@ public class PowerGaugePreference extends AppPreference {
         super.onBindViewHolder(view);
 
         final TextView subtitle = (TextView) view.findViewById(R.id.widget_summary);
-        subtitle.setText(mProgress);
-        if (mShowAnomalyIcon) {
-            subtitle.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_warning_24dp, 0,
-                    0, 0);
-        } else {
-            subtitle.setCompoundDrawablesRelativeWithIntrinsicBounds(0, 0, 0, 0);
+        if (subtitle != null) {
+            subtitle.setText(mProgress);
+            subtitle.setCompoundDrawablesRelativeWithIntrinsicBounds(
+                    mShowAnomalyIcon ? R.drawable.ic_warning_24dp : 0, 0, 0, 0);
+        } else if (mProgress != null) {
+            final TextView summaryView = (TextView) view.findViewById(android.R.id.summary);
+            if (summaryView != null && (summaryView.getText() == null || summaryView.getText().length() == 0)) {
+                summaryView.setText(mProgress);
+                summaryView.setVisibility(android.view.View.VISIBLE);
+            }
         }
         if (mContentDescription != null) {
             final TextView titleView = (TextView) view.findViewById(android.R.id.title);
-            titleView.setContentDescription(mContentDescription);
+            if (titleView != null) {
+                titleView.setContentDescription(mContentDescription);
+            }
         }
     }
 }

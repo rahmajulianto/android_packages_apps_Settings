@@ -230,7 +230,7 @@ public class WifiSettingsTest {
     public void checkAddWifiNetworkPrefernce_preferenceVisible() {
         assertThat(mWifiSettings.mAddWifiNetworkPreference.isVisible()).isTrue();
         assertThat(mWifiSettings.mAddWifiNetworkPreference.getTitle()).isEqualTo(
-                mContext.getString(R.string.wifi_add_network));
+                mContext.getString(R.string.wifi_other_network));
     }
 
     private void setUpForOnCreate() {

@@ -179,7 +179,6 @@ public class MobileDataPreferenceControllerTest {
         mController.updateState(mPreference);
 
         assertThat(mPreference.isEnabled()).isTrue();
-        assertThat(mPreference.getSummary())
-                .isEqualTo(mContext.getString(R.string.mobile_data_settings_summary));
+        assertThat(mPreference.getSummary()).isNull();
     }
 }

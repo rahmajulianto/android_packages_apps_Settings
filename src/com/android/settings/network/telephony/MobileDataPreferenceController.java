@@ -126,7 +126,7 @@ public class MobileDataPreferenceController extends TelephonyTogglePreferenceCon
             preference.setSummary(R.string.mobile_data_settings_summary_auto_switch);
         } else {
             preference.setEnabled(true);
-            preference.setSummary(R.string.mobile_data_settings_summary);
+            preference.setSummary(null);
         }
     }
 

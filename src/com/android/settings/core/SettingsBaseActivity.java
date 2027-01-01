@@ -63,6 +63,17 @@ public class SettingsBaseActivity extends FragmentActivity {
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
+        // Before super: on a relaunch it can already create the window content.
+        final boolean windowNoTitle;
+        final TypedArray theme = getTheme().obtainStyledAttributes(android.R.styleable.Theme);
+        try {
+            windowNoTitle = theme.getBoolean(android.R.styleable.Theme_windowNoTitle, false);
+        } finally {
+            theme.recycle();
+        }
+        if (!windowNoTitle) {
+            requestWindowFeature(Window.FEATURE_NO_TITLE);
+        }
         super.onCreate(savedInstanceState);
         if (isLockTaskModePinned() && !isSettingsRunOnTop() && !isLaunchableInTaskModePinned()) {
             Log.w(TAG, "Devices lock task mode pinned.");
@@ -71,16 +82,6 @@ public class SettingsBaseActivity extends FragmentActivity {
         final long startTime = System.currentTimeMillis();
         getLifecycle().addObserver(new HideNonSystemOverlayMixin(this));
 
-        final boolean windowNoTitle;
-        final TypedArray theme = getTheme().obtainStyledAttributes(android.R.styleable.Theme);
-        try {
-            windowNoTitle = theme.getBoolean(android.R.styleable.Theme_windowNoTitle, false);
-        } finally {
-            theme.recycle();
-        }
-        if (!windowNoTitle && !getWindow().hasFeature(Window.FEATURE_ACTION_BAR)) {
-            requestWindowFeature(Window.FEATURE_NO_TITLE);
-        }
         // Apply SetupWizard light theme during setup flow. This is for SubSettings pages.
         if (WizardManagerHelper.isAnySetupWizard(getIntent()) && this instanceof SubSettings) {
             setTheme(R.style.LightTheme_SubSettings_SetupWizard);

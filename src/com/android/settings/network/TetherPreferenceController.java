@@ -224,7 +224,7 @@ public class TetherPreferenceController extends AbstractPreferenceController imp
         }
     }
 
-    private void updateSummaryToOff() {
+    void updateSummaryToOff() {
         if (mPreference == null) {
             // Preference is not ready yet.
             return;
