@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="multi_apps_title">MultiApps</string>
+    <string name="multi_apps_summary">Gandakan aplikasi user secara terisolasi tanpa clone GMS</string>
+    <string name="multi_apps_footer">Hanya aplikasi user yang dipilih yang dipasang ke profil MultiApp terisolasi. Google Play Services (GMS) dan bloatware tidak ikut digandakan, dan ROM Stealth mengisolasi identitas tiap klon.</string>
+    <string name="multi_apps_not_cloned">Belum digandakan</string>
+    <string name="multi_apps_one_clone">1 klon terisolasi</string>
+    <string name="multi_apps_n_clones">%d klon terisolasi</string>
+    <string name="multi_apps_add_clone">Tambah klon terisolasi</string>
+    <string name="multi_apps_remove_clone">Hapus klon terakhir</string>
+    <string name="multi_apps_launch_clone">Buka klon #%d</string>
+    <string name="multi_apps_working">Memperbarui profil MultiApp...</string>
+    <string name="multi_apps_added">Klon terisolasi #%d ditambahkan</string>
+    <string name="multi_apps_removed">Klon dihapus</string>
+    <string name="multi_apps_limit_reached">Batas maksimal profil MultiApp untuk aplikasi ini tercapai</string>
+    <string name="multi_apps_failed">Gagal memperbarui MultiApp: %s</string>
+    <string name="multi_apps_empty">Belum ada aplikasi user yang bisa digandakan</string>
+</resources>
