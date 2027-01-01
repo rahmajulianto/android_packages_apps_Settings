@@ -1,18 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="multi_apps_title">MultiApps</string>
-    <string name="multi_apps_summary">Run isolated clones of user apps without cloning GMS</string>
-    <string name="multi_apps_footer">Only selected user apps are installed into each isolated MultiApp profile. Google Play Services (GMS) and bloatware are excluded, and ROM Stealth isolates app identity per clone.</string>
+    <string name="multi_apps_summary">Isolated user app clones with per-clone device spoof, SSAID, cleanup, and backup</string>
+    <string name="multi_apps_footer">Each clone runs in an isolated profile without GMS. ROM Stealth assigns an independent device identity, SSAID, notes, and backups in /sdcard/StealthBackups/clones.</string>
     <string name="multi_apps_not_cloned">Not cloned</string>
     <string name="multi_apps_one_clone">1 isolated clone</string>
     <string name="multi_apps_n_clones">%d isolated clones</string>
-    <string name="multi_apps_add_clone">Add isolated clone</string>
-    <string name="multi_apps_remove_clone">Remove last clone</string>
-    <string name="multi_apps_launch_clone">Launch clone #%d</string>
+    <string name="multi_apps_add_clone">Create Isolated Clone</string>
+    <string name="multi_apps_remove_clone">Remove</string>
+    <string name="multi_apps_launch_clone">Open</string>
     <string name="multi_apps_working">Updating MultiApp profile...</string>
     <string name="multi_apps_added">Added isolated clone #%d</string>
     <string name="multi_apps_removed">Removed clone</string>
     <string name="multi_apps_limit_reached">Maximum MultiApp profile limit reached for this app</string>
-    <string name="multi_apps_failed">Failed to update MultiApp: %s</string>
+    <string name="multi_apps_failed">Failed: %s</string>
     <string name="multi_apps_empty">No user-installed apps available to clone</string>
+    <string name="multi_apps_bulk_title">Bulk Tools &amp; Cleanup</string>
+    <string name="multi_apps_bulk_backup">Backup All Clones</string>
+    <string name="multi_apps_bulk_backup_sum">Archive all active clones to /sdcard/StealthBackups/bulk</string>
+    <string name="multi_apps_bulk_restore">Restore Bulk Archive</string>
+    <string name="multi_apps_bulk_restore_sum">Restore all clones from a saved bulk .tar.gz</string>
+    <string name="multi_apps_bulk_clean">Clean All Cache &amp; Residue</string>
+    <string name="multi_apps_bulk_clean_sum">Wipe cache and tracking residue folders across all clones</string>
 </resources>

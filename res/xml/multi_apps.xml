@@ -5,6 +5,23 @@
     android:title="@string/multi_apps_title">
 
     <PreferenceCategory
+        android:key="multi_apps_bulk_cat"
+        android:title="@string/multi_apps_bulk_title">
+        <Preference
+            android:key="multi_apps_bulk_backup"
+            android:title="@string/multi_apps_bulk_backup"
+            android:summary="@string/multi_apps_bulk_backup_sum" />
+        <Preference
+            android:key="multi_apps_bulk_restore"
+            android:title="@string/multi_apps_bulk_restore"
+            android:summary="@string/multi_apps_bulk_restore_sum" />
+        <Preference
+            android:key="multi_apps_bulk_clean"
+            android:title="@string/multi_apps_bulk_clean"
+            android:summary="@string/multi_apps_bulk_clean_sum" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
         android:key="multi_apps_list"
         android:title="@string/multi_apps_title" />
 
