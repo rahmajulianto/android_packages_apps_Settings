@@ -341,16 +341,6 @@ public final class RomStealthUiController {
                                 "App Profiles module unavailable", pal);
                     }
                 }));
-        coreCard.addView(AlwaysStrongMd3.makeDivider(ctx, pal, 68, 0));
-        coreCard.addView(makeNavRow(ctx, pal, AlwaysStrongMd3.IC_APPS, AlwaysStrongMd3.TILE_PINE,
-                "MultiApps (Isolated Clone)",
-                "Parallel clones without Work container, per-clone device & SSAID", null,
-                () -> new com.android.settings.core.SubSettingLauncher(ctx)
-                        .setDestination(MultiAppsFragment.class.getName())
-                        .setTitleRes(com.android.settings.R.string.multi_apps_title)
-                        .setSourceMetricsCategory(
-                                0)
-                        .launch()));
         content.addView(coreCard);
 
         // 2B2. Section: Automatic App Protection (Zero Manual Input)

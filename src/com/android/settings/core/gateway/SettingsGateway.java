@@ -171,7 +171,6 @@ public class SettingsGateway {
             com.android.settings.display.LumaIslandSettings.class.getName(),
             com.android.settings.du.Changelog.class.getName(),
             com.android.settings.network.telephony.CellularDataModeFragment.class.getName(),
-            com.android.settings.stealth.MultiAppsFragment.class.getName(),
             com.android.settings.network.telephony.CellularOptionsFragment.class.getName(),
             com.android.settings.network.telephony.LineChoiceFragment.class.getName(),
             com.android.settings.network.telephony.NetworkSelectionFragment.class.getName(),
