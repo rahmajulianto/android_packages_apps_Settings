@@ -25,6 +25,7 @@ import android.graphics.drawable.Drawable;
 import android.net.TrafficStats;
 import android.os.Bundle;
 import android.os.UserHandle;
+import android.os.storage.StorageManager;
 import android.os.storage.VolumeInfo;
 import android.util.Log;
 import android.util.SparseArray;
@@ -75,6 +76,7 @@ public class StorageItemPreferenceController extends AbstractPreferenceControlle
     static final String SYSTEM_KEY = "pref_system";
     @VisibleForTesting
     static final String FILES_KEY = "pref_files";
+    static final String FREE_UP_SPACE_KEY = "pref_free_up_space";
 
     private final Fragment mFragment;
     private final MetricsFeatureProvider mMetricsFeatureProvider;
@@ -92,6 +94,7 @@ public class StorageItemPreferenceController extends AbstractPreferenceControlle
     private StorageItemPreference mAppPreference;
     private StorageItemPreference mFilePreference;
     private StorageItemPreference mSystemPreference;
+    private Preference mFreeUpSpacePreference;
     private boolean mIsWorkProfile;
 
     private static final String AUTHORITY_MEDIA = "com.android.providers.media.documents";
@@ -152,6 +155,11 @@ public class StorageItemPreferenceController extends AbstractPreferenceControlle
                 }
                 intent = getAppsIntent();
                 break;
+            case FREE_UP_SPACE_KEY:
+                FeatureFactory.getFactory(mContext).getMetricsFeatureProvider().action(
+                        mContext, SettingsEnums.STORAGE_FREE_UP_SPACE_NOW);
+                launchIntent(new Intent(StorageManager.ACTION_MANAGE_STORAGE));
+                return true;
             case FILES_KEY:
                 intent = getFilesIntent();
                 FeatureFactory.getFactory(mContext).getMetricsFeatureProvider().action(
@@ -207,29 +215,27 @@ public class StorageItemPreferenceController extends AbstractPreferenceControlle
      */
     public void setUserId(UserHandle userHandle) {
         mUserId = userHandle.getIdentifier();
-
-        tintPreference(mPhotoPreference);
-        tintPreference(mMoviesPreference);
-        tintPreference(mAudioPreference);
-        tintPreference(mGamePreference);
-        tintPreference(mAppPreference);
-        tintPreference(mSystemPreference);
-        tintPreference(mFilePreference);
+        tintCategoryIcons();
     }
 
-    private void tintPreference(Preference preference) {
-        if (preference != null) {
-            preference.setIcon(applyTint(mContext, preference.getIcon()));
+    private void tintCategoryIcons() {
+        final int[] colors = StorageSummaryDonutPreference.categoryColors(mContext);
+        tintPreferenceColor(mAppPreference, colors[0]);    // Red
+        tintPreferenceColor(mPhotoPreference, colors[1]);  // Orange
+        tintPreferenceColor(mGamePreference, 0xFFE6AC00);  // High-contrast Amber/Yellow
+        tintPreferenceColor(mAudioPreference, colors[3]);  // Green
+        tintPreferenceColor(mMoviesPreference, colors[3]); // Green
+        tintPreferenceColor(mFilePreference, colors[4]);   // Blue
+        tintPreferenceColor(mSystemPreference, colors[5]); // Gray
+        tintPreferenceColor(mFreeUpSpacePreference, colors[4]);
+    }
+
+    private static void tintPreferenceColor(Preference preference, int color) {
+        if (preference != null && preference.getIcon() != null) {
+            final Drawable icon = preference.getIcon().mutate();
+            icon.setTint(color);
+            preference.setIcon(icon);
         }
-    }
-
-    private static Drawable applyTint(Context context, Drawable icon) {
-        TypedArray array =
-                context.obtainStyledAttributes(new int[]{android.R.attr.colorControlNormal});
-        icon = icon.mutate();
-        icon.setTint(array.getColor(0, 0));
-        array.recycle();
-        return icon;
     }
 
     @Override
@@ -242,7 +248,9 @@ public class StorageItemPreferenceController extends AbstractPreferenceControlle
         mAppPreference = screen.findPreference(OTHER_APPS_KEY);
         mSystemPreference = screen.findPreference(SYSTEM_KEY);
         mFilePreference = screen.findPreference(FILES_KEY);
+        mFreeUpSpacePreference = screen.findPreference(FREE_UP_SPACE_KEY);
 
+        tintCategoryIcons();
         setFilesPreferenceVisibility();
     }
 

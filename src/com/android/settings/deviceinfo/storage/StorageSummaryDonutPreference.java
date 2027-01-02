@@ -16,30 +16,34 @@
 
 package com.android.settings.deviceinfo.storage;
 
-import android.app.settings.SettingsEnums;
 import android.content.Context;
-import android.content.Intent;
-import android.graphics.Typeface;
-import android.os.storage.StorageManager;
-import android.text.TextPaint;
-import android.text.style.StyleSpan;
+import android.content.res.Configuration;
+import android.graphics.drawable.GradientDrawable;
+import android.os.Build;
+import android.text.TextUtils;
+import android.text.format.Formatter;
 import android.util.AttributeSet;
+import android.util.TypedValue;
+import android.view.Gravity;
 import android.view.View;
-import android.widget.Button;
+import android.view.ViewGroup;
+import android.widget.LinearLayout;
+import android.widget.TextView;
 
 import androidx.preference.Preference;
 import androidx.preference.PreferenceViewHolder;
 
 import com.android.settings.R;
-import com.android.settings.overlay.FeatureFactory;
-import com.android.settings.widget.DonutView;
 
 /**
- * StorageSummaryDonutPreference is a preference which summarizes the used and remaining storage left
- * on a given storage volume. It is visualized with a donut graphing the % used.
+ * StorageSummaryDonutPreference renders the top iOS-style horizontal multi-segment storage card
+ * displaying real device capacity, used space, free space, and proportional category segments.
  */
-public class StorageSummaryDonutPreference extends Preference implements View.OnClickListener {
-    private double mPercent = -1;
+public class StorageSummaryDonutPreference extends Preference {
+    private long mUsedBytes;
+    private long mTotalBytes;
+    private long[] mCategoryBytes = new long[6];
+    private boolean mHasCategories;
 
     public StorageSummaryDonutPreference(Context context) {
         this(context, null);
@@ -47,17 +51,39 @@ public class StorageSummaryDonutPreference extends Preference implements View.On
 
     public StorageSummaryDonutPreference(Context context, AttributeSet attrs) {
         super(context, attrs);
-
         setLayoutResource(R.layout.storage_summary_donut);
         setEnabled(false);
     }
 
     public void setPercent(long usedBytes, long totalBytes) {
-        if (totalBytes == 0) {
-            return;
-        }
+        mUsedBytes = Math.max(0L, usedBytes);
+        mTotalBytes = Math.max(0L, totalBytes);
+        notifyChanged();
+    }
 
-        mPercent = usedBytes / (double) totalBytes;
+    public void setCategories(long appsBytes, long photosBytes, long gamesBytes,
+            long mediaBytes, long filesBytes, long systemBytes) {
+        mCategoryBytes[0] = Math.max(0L, appsBytes);
+        mCategoryBytes[1] = Math.max(0L, photosBytes);
+        mCategoryBytes[2] = Math.max(0L, gamesBytes);
+        mCategoryBytes[3] = Math.max(0L, mediaBytes);
+        mCategoryBytes[4] = Math.max(0L, filesBytes);
+        mCategoryBytes[5] = Math.max(0L, systemBytes);
+        mHasCategories = true;
+        notifyChanged();
+    }
+
+    static int[] categoryColors(Context ctx) {
+        final boolean dark = (ctx.getResources().getConfiguration().uiMode
+                & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+        return new int[] {
+                dark ? 0xFFFF453A : 0xFFFF3B30, // Apps (Red)
+                dark ? 0xFFFF9F0A : 0xFFFF9500, // Photos (Orange)
+                dark ? 0xFFFFD60A : 0xFFFFCC00, // Games (Yellow)
+                dark ? 0xFF30D158 : 0xFF34C759, // Media (Green)
+                dark ? 0xFF0A84FF : 0xFF007AFF, // Files (Blue)
+                dark ? 0xFF636366 : 0xFFAEAEB2, // System (Gray)
+        };
     }
 
     @Override
@@ -65,37 +91,76 @@ public class StorageSummaryDonutPreference extends Preference implements View.On
         super.onBindViewHolder(view);
         view.itemView.setClickable(false);
 
-        final DonutView donut = (DonutView) view.findViewById(R.id.donut);
-        if (donut != null) {
-            donut.setPercentage(mPercent);
+        final Context ctx = getContext();
+        final TextView deviceLabel = (TextView) view.findViewById(R.id.storage_device_label);
+        if (deviceLabel != null) {
+            final String model = TextUtils.isEmpty(Build.MODEL) ? "Device" : Build.MODEL;
+            deviceLabel.setText(model);
         }
 
-        final Button deletionHelperButton = (Button) view.findViewById(R.id.deletion_helper_button);
-        if (deletionHelperButton != null) {
-            deletionHelperButton.setOnClickListener(this);
+        final int[] colors = categoryColors(ctx);
+        final IosStorageBarView bar = (IosStorageBarView) view.findViewById(R.id.ios_storage_bar);
+        if (bar != null) {
+            final long freeBytes = Math.max(0L, mTotalBytes - mUsedBytes);
+            final String freeLabel = mTotalBytes > 0L
+                    ? Formatter.formatShortFileSize(ctx, freeBytes) : "";
+            bar.setStorageData(mTotalBytes, mUsedBytes, freeLabel,
+                    mHasCategories ? mCategoryBytes : null,
+                    mHasCategories ? colors : null);
+        }
+
+        final LinearLayout row1 = (LinearLayout) view.findViewById(R.id.ios_storage_legend_row1);
+        final LinearLayout row2 = (LinearLayout) view.findViewById(R.id.ios_storage_legend_row2);
+        if (row1 != null && row2 != null) {
+            final int[] labels = new int[] {
+                    R.string.storage_legend_apps,
+                    R.string.storage_legend_photos,
+                    R.string.storage_legend_games,
+                    R.string.storage_legend_media,
+                    R.string.storage_legend_files,
+                    R.string.storage_legend_system,
+            };
+            populateLegendRow(ctx, row1, labels, colors, 0, 3);
+            populateLegendRow(ctx, row2, labels, colors, 3, 6);
         }
     }
 
-    @Override
-    public void onClick(View v) {
-        if (v != null && R.id.deletion_helper_button == v.getId()) {
-            Context context = getContext();
-            FeatureFactory.getFactory(context).getMetricsFeatureProvider().action(
-                    context, SettingsEnums.STORAGE_FREE_UP_SPACE_NOW);
-            Intent intent = new Intent(StorageManager.ACTION_MANAGE_STORAGE);
-            getContext().startActivity(intent);
-        }
-    }
+    private static void populateLegendRow(Context ctx, LinearLayout container, int[] labels,
+            int[] colors, int start, int end) {
+        container.removeAllViews();
+        final float d = ctx.getResources().getDisplayMetrics().density;
+        final int dotSize = Math.round(8f * d);
+        final int dotGap = Math.round(5f * d);
+        final int itemGap = Math.round(14f * d);
+        final int textColor = ctx.getColor(R.color.md3_text_primary);
 
-    private static class BoldLinkSpan extends StyleSpan {
-        public BoldLinkSpan() {
-            super(Typeface.BOLD);
-        }
+        for (int i = start; i < end; i++) {
+            LinearLayout item = new LinearLayout(ctx);
+            item.setOrientation(LinearLayout.HORIZONTAL);
+            item.setGravity(Gravity.CENTER_VERTICAL);
 
-        @Override
-        public void updateDrawState(TextPaint ds) {
-            super.updateDrawState(ds);
-            ds.setColor(ds.linkColor);
+            View dot = new View(ctx);
+            GradientDrawable gd = new GradientDrawable();
+            gd.setShape(GradientDrawable.OVAL);
+            gd.setColor(colors[i]);
+            dot.setBackground(gd);
+            LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(dotSize, dotSize);
+            dlp.setMarginEnd(dotGap);
+            item.addView(dot, dlp);
+
+            TextView tv = new TextView(ctx);
+            tv.setText(labels[i]);
+            tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f);
+            tv.setTextColor(textColor);
+            tv.setSingleLine(true);
+            item.addView(tv);
+
+            LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            if (i + 1 < end) {
+                ilp.setMarginEnd(itemGap);
+            }
+            container.addView(item, ilp);
         }
     }
 }

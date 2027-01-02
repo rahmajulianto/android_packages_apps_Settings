@@ -1,8 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="maintainer_banner_label">Banner pengelola admsoloraya</string>
-    <string name="maintainer_role">Pengelola EOL Tidak Resmi · Nusantara Project</string>
-    <string name="maintainer_build_header">Pengelola &amp; Status Build</string>
+    <string name="maintainer_banner_label">Banner pengelola \@admsoloraya</string>
+    <string name="maintainer_role">Pengelola EOL Tidak Resmi</string>
+    <string name="maintainer_info_header">Pengelola</string>
+    <string name="maintainer_role_label">Peran</string>
+    <string name="maintainer_role_short">Pengelola EOL Tidak Resmi</string>
+    <string name="maintainer_build_header">Informasi Build</string>
     <string name="maintainer_edition">Edisi ROM</string>
     <string name="maintainer_build_status">Status Build</string>
     <string name="maintainer_device">Perangkat</string>
@@ -10,10 +13,10 @@
     <string name="maintainer_security_patch">Patch Keamanan</string>
     <string name="maintainer_kernel">Kernel</string>
     <string name="maintainer_signature">Tanda Tangan Build</string>
-    <string name="maintainer_links_header">Saluran &amp; Catatan Rilis</string>
-    <string name="maintainer_telegram">Telegram Pengelola</string>
-    <string name="maintainer_changelog">Log Perubahan Lengkap</string>
-    <string name="maintainer_changelog_summary">Perubahan EOL tidak resmi v40.4</string>
+    <string name="maintainer_links_header">Catatan Rilis</string>
+    <string name="maintainer_telegram">Telegram</string>
+    <string name="maintainer_changelog">Log Perubahan</string>
+    <string name="maintainer_changelog_summary">Detail build &amp; perubahan</string>
     <string name="maintainer_changelog_title">Log Perubahan</string>
-    <string name="maintainer_footer">Build EOL tidak resmi yang dikelola secara mandiri oleh \@admsoloraya.</string>
+    <string name="maintainer_footer">Dikelola secara mandiri oleh \@admsoloraya.</string>
 </resources>

@@ -48,8 +48,9 @@ public class AllAppsInfoPreferenceController extends BasePreferenceController
     public void displayPreference(PreferenceScreen screen) {
         super.displayPreference(screen);
         mPreference = screen.findPreference(getPreferenceKey());
-        // In most cases, device has recently opened apps. So, we hide it by default.
-        mPreference.setVisible(false);
+        if (mPreference != null) {
+            mPreference.setVisible(true);
+        }
     }
 
     @Override

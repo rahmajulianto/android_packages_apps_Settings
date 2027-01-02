@@ -4,14 +4,19 @@ import android.content.Context;
 import android.content.res.Configuration;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
+import android.os.Build;
 import android.os.Bundle;
+import android.os.SystemProperties;
+import android.system.Os;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
+import android.text.TextUtils;
 import android.text.style.BackgroundColorSpan;
 import android.text.style.ForegroundColorSpan;
 import android.text.style.StyleSpan;
 import android.text.style.TypefaceSpan;
 import android.util.TypedValue;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -31,8 +36,8 @@ import java.util.List;
 
 /**
  * Card-based Release Changelog viewer for Nusantara Project EOL (Unofficial).
- * Supports both Markdown (# / ## / ### / inline `code` / **bold**) and legacy
- * bracketed ([Nusantara ...] / [Section]) release notes with Light/Dark surface parity.
+ * Displays a structured Build Information card at the top followed by release notes
+ * parsed from /system/etc/Changelog.txt with Light/Dark surface parity.
  */
 public class Changelog extends SettingsPreferenceFragment {
 
@@ -63,7 +68,15 @@ public class Changelog extends SettingsPreferenceFragment {
         LinearLayout root = new LinearLayout(ctx);
         root.setOrientation(LinearLayout.VERTICAL);
         int padH = dp(ctx, 16);
-        root.setPadding(padH, dp(ctx, 12), padH, dp(ctx, 32));
+        root.setPadding(padH, dp(ctx, 14), padH, dp(ctx, 32));
+
+        addBuildInfoSection(ctx, root, cardColor, inkColor, subColor, lineColor);
+
+        TextView notesHeader = makeSectionLabel(ctx, ctx.getString(R.string.maintainer_links_header), subColor);
+        LinearLayout.LayoutParams nhLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        nhLp.topMargin = dp(ctx, 8);
+        root.addView(notesHeader, nhLp);
 
         List<String> lines = readLines();
         if (lines.isEmpty()) {
@@ -118,15 +131,14 @@ public class Changelog extends SettingsPreferenceFragment {
                 } else {
                     secText = line.substring(1, line.length() - 1).trim();
                 }
+                View sep = new View(ctx);
+                sep.setBackgroundColor(lineColor);
+                LinearLayout.LayoutParams sepLp = new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, dp(ctx, 0.9f)));
+                sepLp.topMargin = dp(ctx, 10);
+                sepLp.bottomMargin = dp(ctx, 10);
                 if (currentCard.getChildCount() > 0) {
-                    View div = new View(ctx);
-                    div.setBackgroundColor(lineColor);
-                    LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(
-                            ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, dp(ctx, 0.8f)));
-                    dlp.topMargin = dp(ctx, 12);
-                    dlp.bottomMargin = dp(ctx, 10);
-                    div.setLayoutParams(dlp);
-                    currentCard.addView(div);
+                    currentCard.addView(sep, sepLp);
                 }
 
                 TextView sec = new TextView(ctx);
@@ -177,6 +189,99 @@ public class Changelog extends SettingsPreferenceFragment {
 
         scroll.addView(root);
         return scroll;
+    }
+
+    private static void addBuildInfoSection(Context ctx, LinearLayout root, int cardColor,
+            int inkColor, int subColor, int lineColor) {
+        root.addView(makeSectionLabel(ctx, ctx.getString(R.string.maintainer_build_header), subColor));
+
+        LinearLayout card = new LinearLayout(ctx);
+        card.setOrientation(LinearLayout.VERTICAL);
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(cardColor);
+        bg.setCornerRadius(dp(ctx, 24));
+        card.setBackground(bg);
+        LinearLayout.LayoutParams cardLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        cardLp.bottomMargin = dp(ctx, 14);
+        card.setLayoutParams(cardLp);
+
+        String buildType = SystemProperties.get("ro.nad.build.type", "UNOFFICIAL");
+        if (TextUtils.isEmpty(buildType)) {
+            buildType = "UNOFFICIAL";
+        }
+        String[][] specs = new String[][] {
+                {ctx.getString(R.string.maintainer_edition),
+                        ctx.getString(R.string.maintainer_edition_value)},
+                {ctx.getString(R.string.maintainer_build_status), buildType + " \u00B7 EOL"},
+                {ctx.getString(R.string.maintainer_device),
+                        ctx.getString(R.string.maintainer_device_value)},
+                {ctx.getString(R.string.maintainer_release),
+                        ctx.getString(R.string.maintainer_release_value)},
+                {ctx.getString(R.string.maintainer_security_patch), Build.VERSION.SECURITY_PATCH},
+                {ctx.getString(R.string.maintainer_kernel), Os.uname().release},
+                {ctx.getString(R.string.maintainer_signature), Build.TYPE + " / release-keys"},
+        };
+
+        final int sepH = Math.max(1, dp(ctx, 0.9f));
+        final int padH = dp(ctx, 16);
+        final int padV = dp(ctx, 13);
+        int added = 0;
+        for (String[] pair : specs) {
+            if (TextUtils.isEmpty(pair[1])) continue;
+            if (added > 0) {
+                View sep = new View(ctx);
+                sep.setBackgroundColor(lineColor);
+                LinearLayout.LayoutParams sepLp = new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, sepH);
+                sepLp.setMarginStart(padH);
+                sepLp.setMarginEnd(padH);
+                card.addView(sep, sepLp);
+            }
+            LinearLayout row = new LinearLayout(ctx);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            row.setMinimumHeight(dp(ctx, 48));
+            row.setPadding(padH, padV, padH, padV);
+
+            TextView label = new TextView(ctx);
+            label.setText(pair[0]);
+            label.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f);
+            label.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
+            label.setTextColor(inkColor);
+            label.setSingleLine(true);
+            row.addView(label, new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+            TextView value = new TextView(ctx);
+            value.setText(pair[1]);
+            value.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15.5f);
+            value.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
+            value.setTextColor(subColor);
+            value.setGravity(Gravity.END);
+            value.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_END);
+            value.setSingleLine(true);
+            value.setEllipsize(TextUtils.TruncateAt.END);
+            LinearLayout.LayoutParams valLp = new LinearLayout.LayoutParams(
+                    0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+            valLp.setMarginStart(dp(ctx, 12));
+            row.addView(value, valLp);
+
+            card.addView(row);
+            added++;
+        }
+        root.addView(card);
+    }
+
+    private static TextView makeSectionLabel(Context ctx, String text, int subColor) {
+        TextView tv = new TextView(ctx);
+        tv.setText(text);
+        tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f);
+        tv.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        tv.setTextColor(subColor);
+        tv.setPaddingRelative(dp(ctx, 16), dp(ctx, 2), dp(ctx, 16), dp(ctx, 8));
+        tv.setAccessibilityHeading(true);
+        return tv;
     }
 
     private static CharSequence formatInline(String text, int codeBg, int codeFg) {

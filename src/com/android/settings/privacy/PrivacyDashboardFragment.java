@@ -84,7 +84,6 @@ public class PrivacyDashboardFragment extends DashboardFragment {
     @Override
     public void onViewCreated(View view, Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        Utils.setActionBarShadowAnimation(getActivity(), getSettingsLifecycle(), getListView());
         initLoadingBar();
     }
 
@@ -98,8 +97,8 @@ public class PrivacyDashboardFragment extends DashboardFragment {
     @VisibleForTesting
     void setLoadingEnabled(boolean enabled) {
         if (mProgressHeader != null && mProgressAnimation != null) {
-            mProgressHeader.setVisibility(enabled ? View.VISIBLE : View.INVISIBLE);
-            mProgressAnimation.setVisibility(enabled ? View.VISIBLE : View.INVISIBLE);
+            mProgressHeader.setVisibility(enabled ? View.VISIBLE : View.GONE);
+            mProgressAnimation.setVisibility(enabled ? View.VISIBLE : View.GONE);
         }
     }
 

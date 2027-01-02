@@ -1,14 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="maintainer_handle" translatable="false">\@admsoloraya</string>
-    <string name="maintainer_full_name" translatable="false">admsoloraya (Solo Raya)</string>
+    <string name="maintainer_full_name" translatable="false">\@admsoloraya</string>
     <string name="maintainer_edition_value" translatable="false">Nusantara Project EOL</string>
     <string name="maintainer_device_value" translatable="false">Redmi Note 7 (lavender)</string>
     <string name="maintainer_release_value" translatable="false">v40.4 · Android 10</string>
 
-    <string name="maintainer_banner_label">admsoloraya maintainer banner</string>
-    <string name="maintainer_role">Unofficial EOL Maintainer · Nusantara Project</string>
-    <string name="maintainer_build_header">Maintainer &amp; Build Status</string>
+    <string name="maintainer_banner_label">\@admsoloraya maintainer banner</string>
+    <string name="maintainer_role">Unofficial EOL Maintainer</string>
+    <string name="maintainer_info_header">Maintainer</string>
+    <string name="maintainer_role_label">Role</string>
+    <string name="maintainer_role_short">Unofficial EOL Maintainer</string>
+    <string name="maintainer_build_header">Build Information</string>
     <string name="maintainer_edition">ROM Edition</string>
     <string name="maintainer_build_status">Build Status</string>
     <string name="maintainer_device">Device</string>
@@ -16,10 +19,10 @@
     <string name="maintainer_security_patch">Security Patch</string>
     <string name="maintainer_kernel">Kernel</string>
     <string name="maintainer_signature">Build Signature</string>
-    <string name="maintainer_links_header">Channels &amp; Release Notes</string>
-    <string name="maintainer_telegram">Telegram Maintainer</string>
-    <string name="maintainer_changelog">Full Release Changelog</string>
-    <string name="maintainer_changelog_summary">v40.4 Unofficial EOL changes</string>
+    <string name="maintainer_links_header">Release Notes</string>
+    <string name="maintainer_telegram">Telegram</string>
+    <string name="maintainer_changelog">Release Changelog</string>
+    <string name="maintainer_changelog_summary">Build details &amp; changes</string>
     <string name="maintainer_changelog_title">Changelog</string>
-    <string name="maintainer_footer">Unofficial EOL build maintained independently by \@admsoloraya.</string>
+    <string name="maintainer_footer">Maintained independently by \@admsoloraya.</string>
 </resources>

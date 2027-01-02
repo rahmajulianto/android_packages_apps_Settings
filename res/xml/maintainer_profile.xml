@@ -9,8 +9,8 @@
         android:selectable="false" />
 
     <PreferenceCategory
-        android:key="maintainer_build_header"
-        android:title="@string/maintainer_build_header" />
+        android:key="maintainer_info_header"
+        android:title="@string/maintainer_info_header" />
 
     <Preference
         android:key="maintainer_row"
@@ -20,59 +20,21 @@
         android:title="@string/maintainer" />
 
     <Preference
-        android:key="maintainer_edition"
+        android:key="maintainer_role_row"
         android:layout="@layout/ios_row_value"
         android:selectable="false"
-        android:summary="@string/maintainer_edition_value"
-        android:title="@string/maintainer_edition" />
-
-    <Preference
-        android:key="maintainer_build_status"
-        android:layout="@layout/ios_row_value"
-        android:selectable="false"
-        android:title="@string/maintainer_build_status" />
-
-    <Preference
-        android:key="maintainer_device"
-        android:layout="@layout/ios_row_value"
-        android:selectable="false"
-        android:summary="@string/maintainer_device_value"
-        android:title="@string/maintainer_device" />
-
-    <Preference
-        android:key="maintainer_release"
-        android:layout="@layout/ios_row_value"
-        android:selectable="false"
-        android:summary="@string/maintainer_release_value"
-        android:title="@string/maintainer_release" />
-
-    <Preference
-        android:key="maintainer_security_patch"
-        android:layout="@layout/ios_row_value"
-        android:selectable="false"
-        android:title="@string/maintainer_security_patch" />
-
-    <Preference
-        android:key="maintainer_kernel"
-        android:layout="@layout/ios_row_value"
-        android:selectable="false"
-        android:title="@string/maintainer_kernel" />
-
-    <Preference
-        android:key="maintainer_signature"
-        android:layout="@layout/ios_row_value"
-        android:selectable="false"
-        android:title="@string/maintainer_signature" />
-
-    <PreferenceCategory
-        android:key="maintainer_links_header"
-        android:title="@string/maintainer_links_header" />
+        android:summary="@string/maintainer_role_short"
+        android:title="@string/maintainer_role_label" />
 
     <Preference
         android:key="maintainer_telegram"
         android:layout="@layout/ios_row_value"
         android:summary="@string/maintainer_handle"
         android:title="@string/maintainer_telegram" />
+
+    <PreferenceCategory
+        android:key="maintainer_links_header"
+        android:title="@string/maintainer_links_header" />
 
     <Preference
         android:key="maintainer_changelog"

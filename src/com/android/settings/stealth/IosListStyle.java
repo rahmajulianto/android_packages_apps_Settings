@@ -2,12 +2,15 @@ package com.android.settings.stealth;
 
 import android.content.Context;
 import android.content.res.ColorStateList;
+import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.PorterDuff;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.Rect;
 import android.graphics.Typeface;
+import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.RippleDrawable;
@@ -51,15 +54,25 @@ final class IosListStyle extends RecyclerView.ItemDecoration {
     private static final int[] CUSTOM_IDS = {R.id.entity_header, R.id.switch_bar,
             R.id.maintainer_banner};
 
+    private static final int ICON_PROBE_SIZE = 12;
+    private static final java.util.WeakHashMap<Drawable.ConstantState, Boolean> sBlankIconCache =
+            new java.util.WeakHashMap<>();
+    private static Bitmap sProbeBitmap;
+    private static Canvas sProbeCanvas;
+    private static int[] sProbePixels;
+
     private static final class Row {
         boolean card, top, bottom, chevron, faint;
         int shape = -1;
+        int titleStart = -1;
+        int titleStartWidth = -1;
     }
 
     private final boolean mAboutPage;
     private final float mDensity, mRadius;
     private final int mLine, mRipple;
     private final ColorStateList mTitleColor, mValueColor;
+    private final Typeface mTitleTypeface, mHeaderTypeface;
     private final Paint mFill = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint mLinePaint = new Paint();
     private final Paint mChevron = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -84,6 +97,8 @@ final class IosListStyle extends RecyclerView.ItemDecoration {
         mRipple = ctx.getColor(R.color.md3_card_ripple);
         mTitleColor = ctx.getColorStateList(R.color.ios_row_title);
         mValueColor = ctx.getColorStateList(R.color.ios_row_value);
+        mTitleTypeface = Typeface.create("sans-serif", Typeface.NORMAL);
+        mHeaderTypeface = Typeface.create("sans-serif-medium", Typeface.NORMAL);
         mFill.setColor(ctx.getColor(R.color.md3_card_bg));
         mLinePaint.setColor(ctx.getColor(R.color.md3_card_stroke));
         mChevron.setColor(ctx.getColor(R.color.ios_chevron));
@@ -200,6 +215,7 @@ final class IosListStyle extends RecyclerView.ItemDecoration {
         row.top = !inCard(kind) || !inCard(kindOf(rows, position - 1));
         row.bottom = !inCard(kind) || !inCard(kindOf(rows, position + 1));
         row.chevron = false;
+        row.titleStart = -1;
         clearMargins(view);
 
         if (kind != CUSTOM && kind != GAP) {
@@ -332,7 +348,7 @@ final class IosListStyle extends RecyclerView.ItemDecoration {
         title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f);
         title.setAllCaps(false);
         title.setLetterSpacing(0f);
-        title.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        title.setTypeface(mHeaderTypeface);
         title.setTextColor(mValueColor.getDefaultColor());
         title.setAccessibilityHeading(true);
     }
@@ -360,7 +376,8 @@ final class IosListStyle extends RecyclerView.ItemDecoration {
         }
         final int layout = pref.getLayoutResource();
         final boolean check = layout == R.layout.ios_row_check;
-        final boolean own = check || layout == R.layout.ios_row_value;
+        final boolean own = check || layout == R.layout.ios_row_value
+                || layout == R.layout.storage_item;
         final TextView summary = view.findViewById(android.R.id.summary);
         final View widget = view.findViewById(android.R.id.widget_frame);
         final boolean hasWidget = hasContent(widget);
@@ -374,7 +391,7 @@ final class IosListStyle extends RecyclerView.ItemDecoration {
         if (!own) {
             flatten(title, view);
             title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f);
-            title.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
+            title.setTypeface(mTitleTypeface);
             title.setTextColor(mTitleColor);
             if (summary != null) {
                 summary.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f);
@@ -447,7 +464,8 @@ final class IosListStyle extends RecyclerView.ItemDecoration {
                         || key.equals("face_settings_profile")
                         || key.equals("app_lock_settings")
                         || key.equals("usb_details_fragment")
-                        || key.equals("usb_pref"));
+                        || key.equals("usb_pref")
+                        || key.equals("pref_free_up_space"));
     }
 
     /** Removes the paddings and card backgrounds between the row and its title. */
@@ -487,12 +505,55 @@ final class IosListStyle extends RecyclerView.ItemDecoration {
         return frame != null ? frame : view.findViewById(android.R.id.icon_frame);
     }
 
+    /** Detects blank or transparent placeholder icons injected by external Settings tiles. */
+    private static boolean isBlankDrawable(Drawable d) {
+        if (d == null) return true;
+        if (d instanceof ColorDrawable) {
+            return ((((ColorDrawable) d).getColor() >>> 24) < 8);
+        }
+        final Drawable.ConstantState cs = d.getConstantState();
+        if (cs != null) {
+            final Boolean cached = sBlankIconCache.get(cs);
+            if (cached != null) return cached.booleanValue();
+        }
+        boolean blank = false;
+        try {
+            if (sProbeBitmap == null) {
+                sProbeBitmap = Bitmap.createBitmap(
+                        ICON_PROBE_SIZE, ICON_PROBE_SIZE, Bitmap.Config.ARGB_8888);
+                sProbeCanvas = new Canvas(sProbeBitmap);
+                sProbePixels = new int[ICON_PROBE_SIZE * ICON_PROBE_SIZE];
+            }
+            sProbeCanvas.drawColor(Color.TRANSPARENT, PorterDuff.Mode.CLEAR);
+            final Rect savedBounds = d.copyBounds();
+            d.setBounds(0, 0, ICON_PROBE_SIZE, ICON_PROBE_SIZE);
+            d.draw(sProbeCanvas);
+            d.setBounds(savedBounds);
+            sProbeBitmap.getPixels(
+                    sProbePixels, 0, ICON_PROBE_SIZE, 0, 0, ICON_PROBE_SIZE, ICON_PROBE_SIZE);
+            blank = true;
+            for (int px : sProbePixels) {
+                if ((px >>> 24) >= 8) {
+                    blank = false;
+                    break;
+                }
+            }
+        } catch (Throwable ignored) {
+            blank = false;
+        }
+        if (cs != null) {
+            sBlankIconCache.put(cs, Boolean.valueOf(blank));
+        }
+        return blank;
+    }
+
     private static boolean hideEmptyIcon(View view) {
         final View icon = view.findViewById(android.R.id.icon);
         final boolean shown = icon instanceof ImageView && icon.getVisibility() == View.VISIBLE
-                && ((ImageView) icon).getDrawable() != null;
+                && !isBlankDrawable(((ImageView) icon).getDrawable());
         final View frame = iconFrame(view);
-        if (!shown && frame != null) frame.setVisibility(View.GONE);
+        if (frame != null) frame.setVisibility(shown ? View.VISIBLE : View.GONE);
+        if (!shown && icon instanceof ImageView) icon.setVisibility(View.GONE);
         return shown;
     }
 
@@ -549,7 +610,13 @@ final class IosListStyle extends RecyclerView.ItemDecoration {
 
             if (!row.bottom) {
                 mLinePaint.setAlpha(Math.round(255 * alpha));
-                final int start = titleStart(child, rtl);
+                final int w = child.getWidth();
+                int start = row.titleStart;
+                if (start < 0 || row.titleStartWidth != w) {
+                    start = titleStart(child, rtl);
+                    row.titleStart = start;
+                    row.titleStartWidth = w;
+                }
                 final int end = dp(16);
                 canvas.drawRect(left + (rtl ? end : start), bottom - mLine,
                         right - (rtl ? start : end), bottom, mLinePaint);

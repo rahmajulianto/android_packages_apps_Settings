@@ -1,67 +1,69 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:paddingStart="14dp"
-    android:paddingEnd="14dp"
-    android:paddingTop="6dp"
-    android:paddingBottom="8dp">
+    android:background="@android:color/transparent"
+    android:orientation="vertical"
+    android:paddingStart="18dp"
+    android:paddingEnd="18dp"
+    android:paddingTop="18dp"
+    android:paddingBottom="16dp">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@drawable/nad121_hero_card_bg"
         android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingStart="20dp"
-        android:paddingEnd="20dp"
-        android:paddingTop="20dp"
-        android:paddingBottom="20dp">
+        android:orientation="horizontal">
 
-        <LinearLayout
+        <TextView
+            android:id="@+id/storage_device_label"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="sans-serif-medium"
+            android:singleLine="true"
+            android:textColor="@color/md3_text_primary"
+            android:textSize="17sp" />
+
+        <TextView
+            android:id="@android:id/title"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:gravity="center_vertical"
-            android:orientation="vertical"
-            android:paddingEnd="12dp">
-
-            <TextView
-                android:id="@android:id/title"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:ellipsize="marquee"
-                android:fadingEdge="horizontal"
-                android:fontFamily="sans-serif-medium"
-                android:singleLine="true"
-                android:textAlignment="viewStart"
-                android:textColor="@color/md3_text_primary"
-                android:textSize="32sp" />
-
-            <TextView
-                android:id="@android:id/summary"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:maxLines="4"
-                android:paddingBottom="14dp"
-                android:textAlignment="viewStart"
-                android:textColor="@color/md3_text_secondary"
-                android:textSize="13.5sp" />
-
-            <Button
-                android:id="@+id/deletion_helper_button"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/storage_menu_free"
-                style="@style/ActionPrimaryButton" />
-        </LinearLayout>
-
-        <com.android.settings.widget.DonutView
-            android:id="@+id/donut"
-            android:layout_width="112dp"
-            android:layout_height="112dp"
-            android:gravity="end|center_vertical"
-            android:minWidth="58dp" />
+            android:ellipsize="end"
+            android:fontFamily="sans-serif"
+            android:gravity="end"
+            android:paddingStart="12dp"
+            android:singleLine="true"
+            android:textAlignment="viewEnd"
+            android:textColor="@color/md3_text_secondary"
+            android:textSize="15sp" />
     </LinearLayout>
-</FrameLayout>
+
+    <com.android.settings.deviceinfo.storage.IosStorageBarView
+        android:id="@+id/ios_storage_bar"
+        android:layout_width="match_parent"
+        android:layout_height="24dp"
+        android:layout_marginTop="14dp" />
+
+    <LinearLayout
+        android:id="@+id/ios_storage_legend_row1"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal" />
+
+    <LinearLayout
+        android:id="@+id/ios_storage_legend_row2"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal" />
+
+    <TextView
+        android:id="@android:id/summary"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:visibility="gone" />
+</LinearLayout>

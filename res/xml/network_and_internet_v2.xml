@@ -86,6 +86,11 @@
         settings:userRestriction="no_config_tethering"
         settings:useAdminDisabledSummary="true" />
 
+    <PreferenceCategory
+        android:key="network_secondary_divider"
+        android:layout="@layout/preference_category_no_label"
+        android:order="8" />
+
     <com.android.settings.datausage.DataSaverPreference
         android:key="restrict_background_parent_entry"
         android:title="@string/data_saver_title"

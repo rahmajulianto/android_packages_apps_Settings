@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="storage_recommendations_title">Rekomendasi</string>
+    <string name="storage_free_up_space_summary">Hapus file tidak terpakai dan data cache</string>
+    <string name="storage_used_of_total">%1$s dari %2$s terpakai</string>
+    <string name="storage_legend_apps">Aplikasi</string>
+    <string name="storage_legend_photos">Foto</string>
+    <string name="storage_legend_games">Game</string>
+    <string name="storage_legend_media">Media</string>
+    <string name="storage_legend_files">File</string>
+    <string name="storage_legend_system">Sistem</string>
+</resources>

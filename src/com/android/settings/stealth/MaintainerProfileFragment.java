@@ -3,11 +3,8 @@ package com.android.settings.stealth;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.net.Uri;
-import android.os.Build;
 import android.os.Bundle;
-import android.os.SystemProperties;
-import android.system.Os;
-import android.text.TextUtils;
+import android.view.View;
 import android.widget.Toast;
 
 import androidx.preference.Preference;
@@ -18,7 +15,7 @@ import com.android.settings.SettingsPreferenceFragment;
 import com.android.settings.core.SubSettingLauncher;
 import com.android.settingslib.widget.LayoutPreference;
 
-/** Maintainer page: banner, build facts, Telegram and the changelog. */
+/** Maintainer profile page focused strictly on maintainer identity, contact, and release notes. */
 public class MaintainerProfileFragment extends SettingsPreferenceFragment {
     private static final String KEY_TELEGRAM = "maintainer_telegram";
     private static final String KEY_CHANGELOG = "maintainer_changelog";
@@ -38,20 +35,12 @@ public class MaintainerProfileFragment extends SettingsPreferenceFragment {
     public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
         super.onCreatePreferences(savedInstanceState, rootKey);
         final LayoutPreference banner = findPreference("maintainer_banner");
-        banner.findViewById(R.id.maintainer_banner_card).setClipToOutline(true);
-
-        String type = SystemProperties.get("ro.nad.build.type", "UNOFFICIAL");
-        if (type.isEmpty()) type = "UNOFFICIAL";
-        setFact("maintainer_build_status", type + " · EOL");
-        setFact("maintainer_security_patch", Build.VERSION.SECURITY_PATCH);
-        setFact("maintainer_kernel", Os.uname().release);
-        setFact("maintainer_signature", Build.TYPE + " / release-keys");
-    }
-
-    private void setFact(String key, String value) {
-        final Preference row = findPreference(key);
-        row.setSummary(value);
-        row.setVisible(!TextUtils.isEmpty(value));
+        if (banner != null) {
+            final View card = banner.findViewById(R.id.maintainer_banner_card);
+            if (card != null) {
+                card.setClipToOutline(true);
+            }
+        }
     }
 
     @Override

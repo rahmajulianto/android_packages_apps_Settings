@@ -70,34 +70,20 @@ public class MultiNetworkHeaderController extends BasePreferenceController imple
         mPreferenceScreen = screen;
         mOriginalExpandedChildrenCount = mPreferenceScreen.getInitialExpandedChildrenCount();
         mPreferenceCategory = screen.findPreference(mPreferenceKey);
-        mPreferenceCategory.setVisible(isAvailable());
-        mWifiController.displayPreference(screen);
-        mSubscriptionsController.displayPreference(screen);
+        if (mPreferenceCategory != null) {
+            mPreferenceCategory.setVisible(false);
+        }
     }
 
     @Override
     public int getAvailabilityStatus() {
-        if (mSubscriptionsController == null || !mSubscriptionsController.isAvailable()) {
-            return CONDITIONALLY_UNAVAILABLE;
-        } else {
-            return AVAILABLE;
-        }
+        return UNSUPPORTED_ON_DEVICE;
     }
 
     @Override
     public void onChildrenUpdated() {
-        final boolean available = isAvailable();
-        // TODO(b/129893781) we need a better way to express where the advanced collapsing starts
-        // for preference groups that have items dynamically added/removed in the top expanded
-        // section.
-        if (mOriginalExpandedChildrenCount != Integer.MAX_VALUE) {
-            if (available) {
-                mPreferenceScreen.setInitialExpandedChildrenCount(
-                        mOriginalExpandedChildrenCount + mPreferenceCategory.getPreferenceCount());
-            } else {
-                mPreferenceScreen.setInitialExpandedChildrenCount(mOriginalExpandedChildrenCount);
-            }
+        if (mPreferenceCategory != null) {
+            mPreferenceCategory.setVisible(false);
         }
-        mPreferenceCategory.setVisible(available);
     }
 }

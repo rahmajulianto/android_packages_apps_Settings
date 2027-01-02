@@ -179,10 +179,23 @@ public class PermissionBarChartPreferenceController extends BasePreferenceContro
         for (int index = 0; index < barViewInfos.length; index++) {
             final RuntimePermissionUsageInfo permissionGroupInfo = usageInfos.get(index);
             final int count = permissionGroupInfo.getAppAccessCount();
-            final CharSequence permLabel = getPermissionGroupLabel(permissionGroupInfo.getName());
+            final String groupName = permissionGroupInfo.getName();
+            CharSequence permLabel = null;
+            Drawable permIcon = null;
+            try {
+                final android.content.pm.PermissionGroupInfo pgi =
+                        mPackageManager.getPermissionGroupInfo(groupName, 0);
+                permLabel = pgi.loadLabel(mPackageManager);
+                permIcon = pgi.loadIcon(mPackageManager);
+                if (permIcon != null) {
+                    permIcon.setTintList(Utils.getColorAttr(mContext, android.R.attr.textColorSecondary));
+                }
+            } catch (PackageManager.NameNotFoundException e) {
+                Log.w(TAG, "Cannot find group info for " + groupName, e);
+            }
 
             barViewInfos[index] = new BarViewInfo(
-                    getPermissionGroupIcon(permissionGroupInfo.getName()), count, permLabel,
+                    permIcon, count, permLabel,
                     mContext.getResources().getQuantityString(R.plurals.permission_bar_chart_label,
                             count, count), permLabel);
 

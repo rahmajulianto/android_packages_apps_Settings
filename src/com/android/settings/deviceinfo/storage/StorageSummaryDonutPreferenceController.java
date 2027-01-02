@@ -30,25 +30,25 @@ import com.android.settingslib.core.AbstractPreferenceController;
 import com.android.settingslib.deviceinfo.StorageVolumeProvider;
 
 /**
- * StorgaeSummaryPreferenceController updates the donut storage summary preference to have the
- * correct sizes showing.
+ * Updates the horizontal iOS-style storage summary card with live total, used, and category sizes.
  */
 public class StorageSummaryDonutPreferenceController extends AbstractPreferenceController implements
         PreferenceControllerMixin {
     private long mUsedBytes;
     private long mTotalBytes;
+    private long mAppsBytes;
+    private long mPhotosBytes;
+    private long mGamesBytes;
+    private long mMediaBytes;
+    private long mFilesBytes;
+    private long mSystemBytes;
+    private boolean mHasCategories;
     private StorageSummaryDonutPreference mSummary;
 
     public StorageSummaryDonutPreferenceController(Context context) {
         super(context);
     }
 
-    /**
-     * Converts a used storage amount to a formatted text.
-     *
-     * @param usedBytes used bytes of storage
-     * @return a formatted text.
-     */
     public static CharSequence convertUsedBytesToFormattedText(Context context, long usedBytes) {
         final Formatter.BytesResult result = Formatter.formatBytes(context.getResources(),
                 usedBytes, 0);
@@ -59,21 +59,27 @@ public class StorageSummaryDonutPreferenceController extends AbstractPreferenceC
     @Override
     public void displayPreference(PreferenceScreen screen) {
         mSummary = screen.findPreference("pref_summary");
-        mSummary.setEnabled(true);
+        if (mSummary != null) {
+            mSummary.setEnabled(true);
+        }
     }
 
     @Override
     public void updateState(Preference preference) {
         super.updateState(preference);
         StorageSummaryDonutPreference summary = (StorageSummaryDonutPreference) preference;
-        summary.setTitle(convertUsedBytesToFormattedText(mContext, mUsedBytes));
-        summary.setSummary(mContext.getString(R.string.storage_volume_total,
-                Formatter.formatShortFileSize(mContext, mTotalBytes)));
+        final String usedText = Formatter.formatFileSize(mContext, mUsedBytes);
+        final String totalText = Formatter.formatShortFileSize(mContext, mTotalBytes);
+        summary.setTitle(mContext.getString(R.string.storage_used_of_total, usedText, totalText));
+        summary.setSummary(null);
         summary.setPercent(mUsedBytes, mTotalBytes);
+        if (mHasCategories) {
+            summary.setCategories(mAppsBytes, mPhotosBytes, mGamesBytes,
+                    mMediaBytes, mFilesBytes, mSystemBytes);
+        }
         summary.setEnabled(true);
     }
 
-    /** Invalidates the data on the view and re-renders. */
     public void invalidateData() {
         if (mSummary != null) {
             updateState(mSummary);
@@ -90,23 +96,24 @@ public class StorageSummaryDonutPreferenceController extends AbstractPreferenceC
         return "pref_summary";
     }
 
-    /**
-     * Updates the state of the donut preference for the next update.
-     *
-     * @param used  Total number of used bytes on the summarized volume.
-     * @param total Total number of bytes on the summarized volume.
-     */
     public void updateBytes(long used, long total) {
         mUsedBytes = used;
         mTotalBytes = total;
         invalidateData();
     }
 
-    /**
-     * Updates the state of the donut preference for the next update using volume to summarize.
-     *
-     * @param volume VolumeInfo to use to populate the informayion.
-     */
+    public void updateCategories(long apps, long photos, long games,
+            long media, long files, long system) {
+        mAppsBytes = apps;
+        mPhotosBytes = photos;
+        mGamesBytes = games;
+        mMediaBytes = media;
+        mFilesBytes = files;
+        mSystemBytes = system;
+        mHasCategories = true;
+        invalidateData();
+    }
+
     public void updateSizes(StorageVolumeProvider svp, VolumeInfo volume) {
         final long sharedDataSize = volume.getPath().getTotalSpace();
         long totalSize = svp.getPrimaryStorageSize();

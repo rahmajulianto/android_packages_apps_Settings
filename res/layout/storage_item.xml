@@ -2,80 +2,50 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:orientation="vertical"
     android:background="@android:color/transparent"
-    android:paddingStart="14dp"
-    android:paddingEnd="14dp"
-    android:paddingTop="4dp"
-    android:paddingBottom="4dp"
-    android:clipToPadding="false">
+    android:gravity="center_vertical"
+    android:minHeight="52dp"
+    android:orientation="horizontal"
+    android:paddingStart="16dp"
+    android:paddingEnd="34dp"
+    android:paddingTop="11dp"
+    android:paddingBottom="11dp">
 
     <LinearLayout
-        android:layout_width="match_parent"
+        android:id="@+id/icon_frame"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:background="@drawable/md3_pref_card_bg"
-        android:gravity="center_vertical"
-        android:minHeight="68dp"
+        android:gravity="start|center_vertical"
+        android:minWidth="40dp"
         android:orientation="horizontal"
-        android:paddingStart="16dp"
-        android:paddingEnd="18dp"
-        android:paddingTop="12dp"
-        android:paddingBottom="12dp">
+        android:paddingEnd="11dp">
 
-        <LinearLayout
-            android:id="@+id/icon_frame"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:gravity="start|center_vertical"
-            android:minWidth="44dp"
-            android:orientation="horizontal"
-            android:paddingEnd="12dp">
-            <ImageView
-                android:id="@android:id/icon"
-                android:layout_width="24dp"
-                android:layout_height="24dp"
-                android:tint="@color/md3_accent" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:orientation="vertical">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:id="@android:id/title"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:singleLine="true"
-                    android:ellipsize="marquee"
-                    android:textSize="15.5sp"
-                    android:fontFamily="sans-serif-medium"
-                    android:textColor="@color/md3_text_primary" />
-
-                <TextView
-                    android:id="@android:id/summary"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:paddingStart="8dp"
-                    android:textSize="13.5sp"
-                    android:textColor="@color/md3_text_secondary" />
-            </LinearLayout>
-
-            <ProgressBar
-                android:id="@android:id/progress"
-                style="?android:attr/progressBarStyleHorizontal"
-                android:layout_width="match_parent"
-                android:layout_height="6dp"
-                android:layout_marginTop="8dp"
-                android:max="100" />
-        </LinearLayout>
+        <ImageView
+            android:id="@android:id/icon"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:scaleType="centerInside" />
     </LinearLayout>
+
+    <TextView
+        android:id="@android:id/title"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:ellipsize="end"
+        android:fontFamily="sans-serif"
+        android:singleLine="true"
+        android:textAlignment="viewStart"
+        android:textColor="@color/ios_row_title"
+        android:textSize="17sp" />
+
+    <TextView
+        android:id="@android:id/summary"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:fontFamily="sans-serif"
+        android:paddingStart="8dp"
+        android:singleLine="true"
+        android:textColor="@color/ios_row_value"
+        android:textSize="16sp" />
 </LinearLayout>

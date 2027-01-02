@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="storage_recommendations_title">Recommendations</string>
+    <string name="storage_free_up_space_summary">Remove unused files and cached data</string>
+    <string name="storage_used_of_total">%1$s of %2$s used</string>
+    <string name="storage_legend_apps">Apps</string>
+    <string name="storage_legend_photos">Photos</string>
+    <string name="storage_legend_games">Games</string>
+    <string name="storage_legend_media">Media</string>
+    <string name="storage_legend_files">Files</string>
+    <string name="storage_legend_system">System</string>
+</resources>

@@ -159,6 +159,37 @@ public class StorageDashboardFragment extends DashboardFragment
         }
 
         mPreferenceController.onLoadFinished(mAppsResult, UserHandle.myUserId());
+        final StorageAsyncLoader.AppsStorageResult userData =
+                mAppsResult.get(UserHandle.myUserId());
+        if (userData != null && mStorageInfo != null) {
+            final long photosBytes = userData.photosAppsSize
+                    + userData.externalStats.imageBytes + userData.externalStats.videoBytes;
+            final long mediaBytes = userData.musicAppsSize
+                    + userData.externalStats.audioBytes + userData.videoAppsSize;
+            final long gamesBytes = userData.gamesSize;
+            final long appsBytes = userData.otherAppsSize;
+            final long filesBytes = Math.max(0L, userData.externalStats.totalBytes
+                    - userData.externalStats.audioBytes
+                    - userData.externalStats.videoBytes
+                    - userData.externalStats.imageBytes
+                    - userData.externalStats.appBytes);
+            long attributedSize = 0L;
+            for (int i = 0; i < mAppsResult.size(); i++) {
+                final StorageAsyncLoader.AppsStorageResult otherData = mAppsResult.valueAt(i);
+                attributedSize += otherData.gamesSize
+                        + otherData.musicAppsSize
+                        + otherData.videoAppsSize
+                        + otherData.photosAppsSize
+                        + otherData.otherAppsSize;
+                attributedSize += otherData.externalStats.totalBytes
+                        - otherData.externalStats.appBytes;
+            }
+            final long privateUsedBytes = mStorageInfo.totalBytes - mStorageInfo.freeBytes;
+            final long systemBytes = Math.max(
+                    android.net.TrafficStats.GB_IN_BYTES, privateUsedBytes - attributedSize);
+            mSummaryController.updateCategories(
+                    appsBytes, photosBytes, gamesBytes, mediaBytes, filesBytes, systemBytes);
+        }
         updateSecondaryUserControllers(mSecondaryUsers, mAppsResult);
 
         // setLoading always causes a flicker, so let's avoid doing it.
