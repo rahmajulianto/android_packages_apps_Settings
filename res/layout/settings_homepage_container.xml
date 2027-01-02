@@ -137,15 +137,16 @@
 
                     <FrameLayout
                         android:id="@+id/nad_wings_badge"
-                        android:layout_width="36dp"
-                        android:layout_height="36dp"
-                        android:layout_marginEnd="11dp"
+                        android:layout_width="34dp"
+                        android:layout_height="34dp"
+                        android:layout_marginEnd="12dp"
                         android:background="@drawable/nad58_icon_pill">
                         <ImageView
-                            android:layout_width="19dp"
-                            android:layout_height="19dp"
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
                             android:layout_gravity="center"
                             android:scaleType="fitCenter"
+                            android:tint="#FFFFFFFF"
                             android:src="@drawable/nad58_ic_wings" />
                     </FrameLayout>
 
@@ -153,7 +154,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="NusantaraWings"
+                        android:text="Nusantara Wings"
                         android:textSize="18sp"
                         android:fontFamily="sans-serif"
                         android:textColor="@color/md3_text_primary" />
@@ -187,16 +188,16 @@
 
                     <FrameLayout
                         android:id="@+id/nad_stealth_icon_wrap"
-                        android:layout_width="36dp"
-                        android:layout_height="36dp"
-                        android:layout_marginEnd="11dp"
+                        android:layout_width="34dp"
+                        android:layout_height="34dp"
+                        android:layout_marginEnd="12dp"
                         android:background="@drawable/nad58_icon_pill">
                         <ImageView
                             android:id="@+id/nad_stealth_icon_img"
-                            android:layout_width="19dp"
-                            android:layout_height="19dp"
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
                             android:layout_gravity="center"
-                            android:tint="@color/md3_text_primary"
+                            android:tint="#FFFFFFFF"
                             android:src="@drawable/ic_settings_privacy" />
                     </FrameLayout>
 

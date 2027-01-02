@@ -28,8 +28,11 @@ import androidx.preference.Preference;
 import androidx.preference.PreferenceCategory;
 import androidx.preference.PreferenceGroupAdapter;
 import androidx.preference.PreferenceScreen;
+import androidx.preference.SeekBarPreference;
 import androidx.preference.TwoStatePreference;
 import androidx.recyclerview.widget.RecyclerView;
+import androidx.slice.Slice;
+import androidx.slice.widget.SliceView;
 
 import com.android.settings.R;
 import com.android.settingslib.widget.FooterPreference;
@@ -62,6 +65,7 @@ final class IosListStyle extends RecyclerView.ItemDecoration {
     private final Paint mChevron = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path mChevronPath = new Path();
     private final SparseBooleanArray mFinished = new SparseBooleanArray();
+    private final SparseBooleanArray mHiddenLayouts = new SparseBooleanArray();
     private RecyclerView.Adapter<?> mObserved;
     private RecyclerView mList;
 
@@ -112,7 +116,20 @@ final class IosListStyle extends RecyclerView.ItemDecoration {
         adapter.registerAdapterDataObserver(mObserver);
     }
 
-    private static int kindOf(PreferenceGroupAdapter adapter, int position) {
+    private boolean isAnimationLayout(Preference pref, int layout) {
+        if (layout == 0) return false;
+        final int known = mHiddenLayouts.indexOfKey(layout);
+        if (known >= 0) return mHiddenLayouts.valueAt(known);
+        boolean hidden = false;
+        try {
+            final String name = pref.getContext().getResources().getResourceEntryName(layout);
+            hidden = name != null && name.endsWith("_animation");
+        } catch (Throwable ignored) {}
+        mHiddenLayouts.put(layout, hidden);
+        return hidden;
+    }
+
+    private int kindOf(PreferenceGroupAdapter adapter, int position) {
         if (position < 0 || position >= adapter.getItemCount()) return NONE;
         final Preference pref = adapter.getItem(position);
         if (pref == null) return NONE;
@@ -120,15 +137,29 @@ final class IosListStyle extends RecyclerView.ItemDecoration {
         if (layout == R.layout.ios_hero_card) return HERO;
         if (layout == R.layout.ios_footer_text || pref instanceof FooterPreference) return FOOTER;
         if (layout == R.layout.preference_category_no_label
-                || layout == R.layout.space_preference) {
+                || layout == R.layout.space_preference
+                || isAnimationLayout(pref, layout)) {
             return GAP;
         }
         if (pref instanceof PreferenceCategory) {
             return TextUtils.isEmpty(pref.getTitle()) ? GAP : HEADER;
         }
         if (pref instanceof LayoutPreference) {
+            final LayoutPreference lp = (LayoutPreference) pref;
             for (int id : CUSTOM_IDS) {
-                if (((LayoutPreference) pref).findViewById(id) != null) return CUSTOM;
+                if (lp.findViewById(id) != null) return CUSTOM;
+            }
+            final View slice = lp.findViewById(R.id.slice_view);
+            if (slice != null) {
+                if (slice instanceof SliceView) {
+                    final Slice s = ((SliceView) slice).getSlice();
+                    if (s == null || s.getItems().isEmpty()) {
+                        return GAP;
+                    }
+                } else if (!(slice instanceof ViewGroup)
+                        || ((ViewGroup) slice).getChildCount() == 0) {
+                    return GAP;
+                }
             }
             return BLOCK;
         }
@@ -263,6 +294,11 @@ final class IosListStyle extends RecyclerView.ItemDecoration {
     private static void styleGap(View view) {
         view.setPadding(0, 0, 0, 0);
         view.setMinimumHeight(0);
+        final ViewGroup.LayoutParams lp = view.getLayoutParams();
+        if (lp != null && lp.height > 0) {
+            lp.height = 0;
+            view.setLayoutParams(lp);
+        }
         setChildren(view, View.GONE);
     }
 
@@ -294,6 +330,7 @@ final class IosListStyle extends RecyclerView.ItemDecoration {
     }
 
     private void styleBlock(View view) {
+        setChildren(view, View.VISIBLE);
         view.setPaddingRelative(dp(16), dp(7), dp(16), dp(7));
         if (!(view instanceof ViewGroup)) return;
         final ViewGroup group = (ViewGroup) view;
@@ -366,7 +403,13 @@ final class IosListStyle extends RecyclerView.ItemDecoration {
     }
 
     private boolean opens(Preference pref, int layout) {
-        if (!pref.isSelectable() || pref instanceof TwoStatePreference) return false;
+        if (!pref.isSelectable() || pref instanceof SeekBarPreference) {
+            return false;
+        }
+        if (pref instanceof TwoStatePreference && pref.getFragment() == null) {
+            return false;
+        }
+        if ("ExpandButton".equals(pref.getClass().getSimpleName())) return false;
         if (pref.getFragment() != null || pref.getIntent() != null
                 || pref instanceof DialogPreference || pref instanceof PreferenceScreen) {
             return true;
@@ -378,8 +421,20 @@ final class IosListStyle extends RecyclerView.ItemDecoration {
                     || key.equals("branded_account") || key.equals("emergency_info")
                     || key.equals("security_key"));
         }
+        if (pref.getOnPreferenceClickListener() != null) return true;
         return layout == R.layout.ios_row_value
-                || key != null && key.startsWith("dashboard_tile_pref_");
+                || key != null && (key.startsWith("dashboard_tile_pref_")
+                        || key.startsWith("security_status_")
+                        || key.equals("wallpaper")
+                        || key.equals("unlock_set_or_change")
+                        || key.equals("unlock_set_or_change_profile")
+                        || key.equals("fingerprint_settings")
+                        || key.equals("fingerprint_settings_profile")
+                        || key.equals("face_settings")
+                        || key.equals("face_settings_profile")
+                        || key.equals("app_lock_settings")
+                        || key.equals("usb_details_fragment")
+                        || key.equals("usb_pref"));
     }
 
     /** Removes the paddings and card backgrounds between the row and its title. */

@@ -308,6 +308,15 @@ public final class SettingsUiPolish {
         return gd;
     }
 
+    private static GradientDrawable makeIosBadgeSquircle(Context ctx, int color, boolean dark) {
+        GradientDrawable sq = new GradientDrawable(
+                GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{androidx.core.graphics.ColorUtils.blendARGB(color, Color.WHITE, 0.16f), color});
+        sq.setCornerRadius(dpf(ctx, 8.5f));
+        sq.setStroke(Math.max(1, dp(ctx, 1)), dark ? 0x38FFFFFF : 0x55FFFFFF);
+        return sq;
+    }
+
     public static void applyHomepage(Activity act) {
         if (act == null) return;
         applyWindowSurface(act);
@@ -350,14 +359,14 @@ public final class SettingsUiPolish {
                 search.setStrokeColor(dark ? 0x42ffffff : 0x24000000);
             }
             View wingsBadge = findByName(act, "nad_wings_badge");
-            if (wingsBadge != null) wingsBadge.setBackground(makeSquircle(act, 0xff007aff, 18f));
+            if (wingsBadge != null) wingsBadge.setBackground(makeIosBadgeSquircle(act, 0xff007aff, dark));
             View sysBadge = findByName(act, "nad_system_badge");
-            if (sysBadge != null) sysBadge.setBackground(makeSquircle(act, wellBg, 18f));
+            if (sysBadge != null) sysBadge.setBackground(null);
             View stealthWrap = findByName(act, "nad_stealth_icon_wrap");
-            if (stealthWrap != null) stealthWrap.setBackground(makeSquircle(act, accentWell, 18f));
+            if (stealthWrap != null) stealthWrap.setBackground(makeIosBadgeSquircle(act, 0xff5856d6, dark));
             View stealthImg = findByName(act, "nad_stealth_icon_img");
             if (stealthImg instanceof ImageView) {
-                ((ImageView) stealthImg).setColorFilter(accentFg, android.graphics.PorterDuff.Mode.SRC_IN);
+                ((ImageView) stealthImg).setColorFilter(0xFFFFFFFF, android.graphics.PorterDuff.Mode.SRC_IN);
             }
         } catch (Throwable ignored) {}
     }

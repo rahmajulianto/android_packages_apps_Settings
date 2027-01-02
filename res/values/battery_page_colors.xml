@@ -2,8 +2,8 @@
 <resources>
     <color name="battery_page_label">@color/md3_text_secondary</color>
     <color name="battery_page_track">#FFE9E9EB</color>
-    <color name="battery_page_level_start">#FFB4B4B7</color>
-    <color name="battery_page_level_end">#FF8E8F93</color>
+    <color name="battery_page_level_start">#FF34C759</color>
+    <color name="battery_page_level_end">#FF28CD41</color>
     <color name="battery_page_level_saver">#FFFFCC00</color>
     <color name="battery_page_level_low">#FFFF3B30</color>
     <color name="battery_page_today">#FF007AFF</color>
