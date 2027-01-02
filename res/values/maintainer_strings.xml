@@ -4,7 +4,7 @@
     <string name="maintainer_full_name" translatable="false">\@admsoloraya</string>
     <string name="maintainer_edition_value" translatable="false">Nusantara Project EOL</string>
     <string name="maintainer_device_value" translatable="false">Redmi Note 7 (lavender)</string>
-    <string name="maintainer_release_value" translatable="false">v40.4 · Android 10</string>
+    <string name="maintainer_release_value" translatable="false">v40.6 · Android 10</string>
 
     <string name="maintainer_banner_label">\@admsoloraya maintainer banner</string>
     <string name="maintainer_role">Unofficial EOL Maintainer</string>

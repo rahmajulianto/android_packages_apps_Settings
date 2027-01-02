@@ -44,17 +44,27 @@ public final class CellularLines {
 
     /** SIMs in the phone, switched off ones included. */
     public static List<SubscriptionInfo> available(Context context) {
+        final SubscriptionManager manager = context.getSystemService(SubscriptionManager.class);
         final List<SubscriptionInfo> lines = new ArrayList<>(
                 SubscriptionUtil.getAvailableSubscriptions(context));
-        for (SubscriptionInfo info : active(context)) {
-            if (find(lines, info.getSubscriptionId()) == null) lines.add(info);
+        if (manager != null) {
+            for (SubscriptionInfo info : SubscriptionUtil.getActiveSubscriptions(manager)) {
+                if (find(lines, info.getSubscriptionId()) == null) lines.add(info);
+            }
         }
         return lines;
     }
 
     public static List<SubscriptionInfo> active(Context context) {
-        return SubscriptionUtil.getActiveSubscriptions(
-                context.getSystemService(SubscriptionManager.class));
+        final SubscriptionManager manager = context.getSystemService(SubscriptionManager.class);
+        final List<SubscriptionInfo> enabled = new ArrayList<>();
+        if (manager == null) return enabled;
+        for (SubscriptionInfo info : SubscriptionUtil.getActiveSubscriptions(manager)) {
+            if (manager.isSubscriptionEnabled(info.getSubscriptionId())) {
+                enabled.add(info);
+            }
+        }
+        return enabled;
     }
 
     /** Active SIMs a user can pick as the default for something. */
