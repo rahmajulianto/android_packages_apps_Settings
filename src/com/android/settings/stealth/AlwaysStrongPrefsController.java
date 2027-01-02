@@ -1062,6 +1062,7 @@ public final class AlwaysStrongPrefsController {
                         AlwaysStrongData.setBool(cr, AlwaysStrongEngine.KEY_PIF_ENABLED, true);
                         AlwaysStrongData.setBool(cr, AlwaysStrongEngine.KEY_SPOOF_PROPS, true);
                         AlwaysStrongData.setBool(cr, AlwaysStrongEngine.KEY_KEYBOX_ENABLED, true);
+                        AlwaysStrongData.setBool(cr, AlwaysStrongEngine.KEY_AUTO_TARGET, true);
                         AlwaysStrongData.setBool(cr, AlwaysStrongEngine.KEY_BLOCK_ROM_SPOOF, true);
                         AlwaysStrongData.setBool(cr, AlwaysStrongEngine.KEY_CLEAN_ROM_TRACES, true);
                         AlwaysStrongData.setBool(cr, AlwaysStrongEngine.KEY_RKP_MFR_ENABLED, true);
@@ -1190,6 +1191,11 @@ public final class AlwaysStrongPrefsController {
                     AlwaysStrongData.setBool(cr, AlwaysStrongData.KEY_CUSTOM_KEYBOX, false);
                     AlwaysStrongData.setBool(cr, AlwaysStrongEngine.KEY_ENABLED, true);
                     AlwaysStrongData.setBool(cr, AlwaysStrongEngine.KEY_KEYBOX_ENABLED, true);
+                    AlwaysStrongData.setBool(cr, AlwaysStrongEngine.KEY_AUTO_TARGET, true);
+                    AlwaysStrongData.setBool(cr, AlwaysStrongEngine.KEY_RKP_MFR_ENABLED, true);
+                    AlwaysStrongData.setBool(cr, AlwaysStrongEngine.KEY_RKP_MFR_RECYCLE, true);
+                    AlwaysStrongData.setBool(cr, AlwaysStrongEngine.KEY_BLOCK_ROM_SPOOF, true);
+                    AlwaysStrongData.setBool(cr, AlwaysStrongEngine.KEY_CLEAN_ROM_TRACES, true);
                     AlwaysStrongData.restartPlayIntegrityStack(ctx, false);
                     feedbackTv.setTextColor(pal.good);
                     feedbackTv.setText("Loaded " + kb.summary() + " and restarted GMS.");
@@ -1240,6 +1246,11 @@ public final class AlwaysStrongPrefsController {
                             AlwaysStrongData.setBool(cr, AlwaysStrongData.KEY_CUSTOM_KEYBOX, true);
                             AlwaysStrongData.setBool(cr, AlwaysStrongEngine.KEY_ENABLED, true);
                             AlwaysStrongData.setBool(cr, AlwaysStrongEngine.KEY_KEYBOX_ENABLED, true);
+                            AlwaysStrongData.setBool(cr, AlwaysStrongEngine.KEY_AUTO_TARGET, true);
+                            AlwaysStrongData.setBool(cr, AlwaysStrongEngine.KEY_RKP_MFR_ENABLED, true);
+                            AlwaysStrongData.setBool(cr, AlwaysStrongEngine.KEY_RKP_MFR_RECYCLE, true);
+                            AlwaysStrongData.setBool(cr, AlwaysStrongEngine.KEY_BLOCK_ROM_SPOOF, true);
+                            AlwaysStrongData.setBool(cr, AlwaysStrongEngine.KEY_CLEAN_ROM_TRACES, true);
                             AlwaysStrongData.restartPlayIntegrityStack(ctx, false);
                             feedbackTv.setVisibility(View.VISIBLE);
                             feedbackTv.setTextColor(pal.good);
@@ -1481,6 +1492,11 @@ public final class AlwaysStrongPrefsController {
                                 AlwaysStrongData.setBool(cr, AlwaysStrongData.KEY_CUSTOM_KEYBOX, true);
                                 AlwaysStrongData.setBool(cr, AlwaysStrongEngine.KEY_ENABLED, true);
                                 AlwaysStrongData.setBool(cr, AlwaysStrongEngine.KEY_KEYBOX_ENABLED, true);
+                                AlwaysStrongData.setBool(cr, AlwaysStrongEngine.KEY_AUTO_TARGET, true);
+                                AlwaysStrongData.setBool(cr, AlwaysStrongEngine.KEY_RKP_MFR_ENABLED, true);
+                                AlwaysStrongData.setBool(cr, AlwaysStrongEngine.KEY_RKP_MFR_RECYCLE, true);
+                                AlwaysStrongData.setBool(cr, AlwaysStrongEngine.KEY_BLOCK_ROM_SPOOF, true);
+                                AlwaysStrongData.setBool(cr, AlwaysStrongEngine.KEY_CLEAN_ROM_TRACES, true);
                                 AlwaysStrongData.restartPlayIntegrityStack(ctx, false);
                                 feedbackTv.setVisibility(View.VISIBLE);
                                 feedbackTv.setTextColor(pal.good);
@@ -1669,7 +1685,7 @@ public final class AlwaysStrongPrefsController {
             }
             AlwaysStrongMd3.showFloatingToast(overlayHost,
                     filterExt[0]
-                            ? (isKeyboxMode ? "Filter: .xml only" : "Filter: .json / .prop / .txt")
+                            ? (isKeyboxMode ? "Filter: .xml / .txt" : "Filter: .json / .prop / .txt")
                             : "Showing all files", pal);
             renderDirRef[0].run();
         });
@@ -1860,7 +1876,7 @@ public final class AlwaysStrongPrefsController {
 
     private static boolean matchesExt(String name, boolean keyboxMode) {
         String low = name.toLowerCase(Locale.US);
-        if (keyboxMode) return low.endsWith(".xml");
+        if (keyboxMode) return low.endsWith(".xml") || low.endsWith(".txt");
         return low.endsWith(".json") || low.endsWith(".prop") || low.endsWith(".txt");
     }
 
@@ -1945,6 +1961,11 @@ public final class AlwaysStrongPrefsController {
                 AlwaysStrongData.setBool(cr, AlwaysStrongData.KEY_CUSTOM_KEYBOX, true);
                 AlwaysStrongData.setBool(cr, AlwaysStrongEngine.KEY_ENABLED, true);
                 AlwaysStrongData.setBool(cr, AlwaysStrongEngine.KEY_KEYBOX_ENABLED, true);
+                AlwaysStrongData.setBool(cr, AlwaysStrongEngine.KEY_AUTO_TARGET, true);
+                AlwaysStrongData.setBool(cr, AlwaysStrongEngine.KEY_RKP_MFR_ENABLED, true);
+                AlwaysStrongData.setBool(cr, AlwaysStrongEngine.KEY_RKP_MFR_RECYCLE, true);
+                AlwaysStrongData.setBool(cr, AlwaysStrongEngine.KEY_BLOCK_ROM_SPOOF, true);
+                AlwaysStrongData.setBool(cr, AlwaysStrongEngine.KEY_CLEAN_ROM_TRACES, true);
             } else {
                 try {
                     String norm = AlwaysStrongData.normalizePifInput(raw);
