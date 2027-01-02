@@ -19,7 +19,7 @@ import android.content.ContentResolver;
 import android.content.Context;
 import android.provider.Settings;
 
-import androidx.preference.CheckBoxPreference;
+import androidx.preference.TwoStatePreference;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceScreen;
 
@@ -30,7 +30,7 @@ import com.android.settings.core.BasePreferenceController;
 public class AgpsPreferenceController extends BasePreferenceController {
     private static final String KEY_ASSISTED_GPS = "assisted_gps";
 
-    private CheckBoxPreference mAgpsPreference;
+    private TwoStatePreference mAgpsPreference;
 
     public AgpsPreferenceController(Context context) {
         super(context, KEY_ASSISTED_GPS);
@@ -52,7 +52,7 @@ public class AgpsPreferenceController extends BasePreferenceController {
     public void displayPreference(PreferenceScreen screen) {
         super.displayPreference(screen);
         mAgpsPreference =
-                (CheckBoxPreference) screen.findPreference(KEY_ASSISTED_GPS);
+                (TwoStatePreference) screen.findPreference(KEY_ASSISTED_GPS);
     }
 
     @Override

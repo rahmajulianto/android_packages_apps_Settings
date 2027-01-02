@@ -134,7 +134,11 @@ final class IosListStyle extends RecyclerView.ItemDecoration {
         final Preference pref = adapter.getItem(position);
         if (pref == null) return NONE;
         final int layout = pref.getLayoutResource();
-        if (layout == R.layout.ios_hero_card) return HERO;
+        if (layout == R.layout.ios_hero_card
+                || layout == R.layout.settings_bar_chart
+                || "StorageSummaryDonutPreference".equals(pref.getClass().getSimpleName())) {
+            return HERO;
+        }
         if (layout == R.layout.ios_footer_text || pref instanceof FooterPreference) return FOOTER;
         if (layout == R.layout.preference_category_no_label
                 || layout == R.layout.space_preference
@@ -320,7 +324,11 @@ final class IosListStyle extends RecyclerView.ItemDecoration {
         flatten(title, view);
         hideEmptyIcon(view);
         view.setMinimumHeight(0);
-        view.setPaddingRelative(dp(16), 0, dp(16), dp(6));
+        if (view instanceof ViewGroup) {
+            ((ViewGroup) view).setClipChildren(false);
+            ((ViewGroup) view).setClipToPadding(false);
+        }
+        view.setPaddingRelative(dp(16), dp(2), dp(16), dp(8));
         title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f);
         title.setAllCaps(false);
         title.setLetterSpacing(0f);
@@ -330,7 +338,9 @@ final class IosListStyle extends RecyclerView.ItemDecoration {
     }
 
     private void styleBlock(View view) {
-        setChildren(view, View.VISIBLE);
+        if (view.findViewById(R.id.slice_view) != null) {
+            setChildren(view, View.VISIBLE);
+        }
         view.setPaddingRelative(dp(16), dp(7), dp(16), dp(7));
         if (!(view instanceof ViewGroup)) return;
         final ViewGroup group = (ViewGroup) view;
@@ -357,6 +367,9 @@ final class IosListStyle extends RecyclerView.ItemDecoration {
         final CompoundButton toggle = hasWidget ? findSwitch((ViewGroup) widget) : null;
         final View divider = view.findViewById(R.id.two_target_divider);
         final boolean twoTarget = divider != null && divider.getVisibility() == View.VISIBLE;
+        if (twoTarget && toggle != null) {
+            divider.setVisibility(View.GONE);
+        }
 
         if (!own) {
             flatten(title, view);
@@ -411,7 +424,7 @@ final class IosListStyle extends RecyclerView.ItemDecoration {
         }
         if ("ExpandButton".equals(pref.getClass().getSimpleName())) return false;
         if (pref.getFragment() != null || pref.getIntent() != null
-                || pref instanceof DialogPreference || pref instanceof PreferenceScreen) {
+                || pref instanceof DialogPreference || pref instanceof PreferenceScreen || "StorageItemPreference".equals(pref.getClass().getSimpleName())) {
             return true;
         }
         final String key = pref.getKey();

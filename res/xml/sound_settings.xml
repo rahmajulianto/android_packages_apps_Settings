@@ -89,6 +89,11 @@
         android:order="-140"
         settings:controller="com.android.settings.notification.NotificationVolumePreferenceController"/>
 
+    <PreferenceCategory
+        android:key="sound_volume_sep"
+        android:layout="@layout/preference_category_no_label"
+        android:order="-139"/>
+
     <!-- Link ringtone and notification volumes -->
     <com.dirtyunicorns.support.preferences.SecureSettingSwitchPreference
         android:key="volume_link_notification"

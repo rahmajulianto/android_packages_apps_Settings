@@ -92,6 +92,8 @@ public class RecentAppsPreferenceController extends BasePreferenceController
 
         mDivider = screen.findPreference(KEY_DIVIDER);
         mRecentAppsPreference = screen.findPreference(getPreferenceKey());
+        if (mDivider != null) mDivider.setVisible(false);
+        if (mRecentAppsPreference != null) mRecentAppsPreference.setVisible(false);
         final View view = mRecentAppsPreference.findViewById(R.id.app_entities_header);
         mAppEntitiesController = AppEntitiesHeaderController.newInstance(mContext, view)
                 .setHeaderTitleRes(R.string.recent_app_category_title)
@@ -122,8 +124,8 @@ public class RecentAppsPreferenceController extends BasePreferenceController
     }
 
     private void refreshUi() {
-        if (!mRecentApps.isEmpty()) {
-            displayRecentApps();
+        int shown = !mRecentApps.isEmpty() ? displayRecentApps() : 0;
+        if (shown > 0) {
             mRecentAppsPreference.setVisible(true);
             mDivider.setVisible(true);
         } else {
@@ -132,7 +134,7 @@ public class RecentAppsPreferenceController extends BasePreferenceController
         }
     }
 
-    private void displayRecentApps() {
+    private int displayRecentApps() {
         int showAppsCount = 0;
 
         for (UsageStats stat : mRecentApps) {
@@ -145,6 +147,7 @@ public class RecentAppsPreferenceController extends BasePreferenceController
                 break;
             }
         }
+        return showAppsCount;
     }
 
     private AppEntityInfo createAppEntity(UsageStats stat) {

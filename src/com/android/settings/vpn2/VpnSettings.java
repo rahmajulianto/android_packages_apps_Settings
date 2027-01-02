@@ -182,7 +182,9 @@ public class VpnSettings extends RestrictedSettingsFragment implements
             return;
         } else {
             setEmptyView(getEmptyTextView());
-            getEmptyTextView().setText(R.string.vpn_no_vpns_added);
+            getEmptyTextView().setGravity(android.view.Gravity.CENTER);
+            getEmptyTextView().setText(getString(R.string.vpn_no_vpns_added)
+                    + "\nTap + in the top right to add a VPN configuration");
         }
 
         // Start monitoring

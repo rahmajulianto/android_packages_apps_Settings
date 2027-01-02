@@ -242,7 +242,7 @@ public class SettingsHomepageActivity extends FragmentActivity {
         Intent[] intents = {new Intent(android.provider.Settings.ACTION_AIRPLANE_MODE_SETTINGS),
                 new Intent(android.provider.Settings.ACTION_WIFI_SETTINGS),
                 new Intent(android.provider.Settings.ACTION_BLUETOOTH_SETTINGS),
-                new Intent(android.provider.Settings.ACTION_DATA_ROAMING_SETTINGS),
+                new Intent().setClassName(this, "com.android.settings.Settings$MobileNetworkListActivity"),
                 new Intent().setClassName(this, "com.android.settings.Settings$WifiTetherSettingsActivity"),
                 new Intent(Intent.ACTION_POWER_USAGE_SUMMARY),
                 new Intent(android.provider.Settings.ACTION_VPN_SETTINGS)};

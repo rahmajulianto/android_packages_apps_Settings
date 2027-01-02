@@ -227,14 +227,7 @@ public final class AlwaysStrongPrefsController {
                 "Sync and apply", pal, v -> {
                     if (syncAllAction[0] != null) syncAllAction[0].run();
                 }));
-        topBar.addView(AlwaysStrongMd3.makeIconButton(ctx,
-                pal.dark ? AlwaysStrongMd3.IC_SUN : AlwaysStrongMd3.IC_MOON, pal.ink,
-                "Toggle theme", pal, v -> {
-                    AlwaysStrongMd3.toggleThemePreference(ctx, pal.dark);
-                    int tab = activeTab[0];
-                    dialog.dismiss();
-                    showMainPanel(frag, tab, onClosed);
-                }));
+
         root.addView(topBar);
 
         final View topBarLine = new View(ctx);

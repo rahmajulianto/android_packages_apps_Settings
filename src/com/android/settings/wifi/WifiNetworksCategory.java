@@ -39,7 +39,7 @@ public class WifiNetworksCategory extends PreferenceCategory {
     public void onBindViewHolder(PreferenceViewHolder holder) {
         super.onBindViewHolder(holder);
         holder.findViewById(R.id.scanning_progress)
-                .setVisibility(mScanning ? View.VISIBLE : View.INVISIBLE);
+                .setVisibility(mScanning ? View.VISIBLE : View.GONE);
     }
 
     public void setScanning(boolean scanning) {

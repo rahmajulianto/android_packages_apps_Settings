@@ -348,7 +348,8 @@ public final class SettingsUiPolish {
             com.google.android.material.card.MaterialCardView search = act.findViewById(
                     com.android.settings.R.id.search_bar);
             View rows = findByName(act, "homepage_container");
-            if (rows != null && rows.getParent() instanceof View && search.getChildCount() > 0) {
+            boolean glassLens = android.os.SystemProperties.getInt("persist.sys.glass.enabled", 0) != 0;
+            if (glassLens && rows != null && rows.getParent() instanceof View && search.getChildCount() > 0) {
                 search.setCardBackgroundColor(Color.TRANSPARENT);
                 search.setStrokeWidth(0);
                 search.setCardElevation(0f);
@@ -624,7 +625,7 @@ public final class SettingsUiPolish {
         rv.addOnScrollListener(new RecyclerView.OnScrollListener() {
             @Override
             public void onScrolled(RecyclerView list, int dx, int dy) {
-                setHeaderScrolled(act, list.canScrollVertically(-1));
+                setHeaderScrolled(act, list.computeVerticalScrollOffset() > dp(ctx, 8));
             }
         });
     }

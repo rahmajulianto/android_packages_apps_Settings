@@ -31,19 +31,19 @@
         <Preference
             android:key="recent_location_requests_see_all_button"
             android:title="@string/location_recent_location_requests_see_all"
-            android:icon="@drawable/ic_chevron_right_24dp"
             android:fragment="com.android.settings.location.RecentLocationRequestSeeAllFragment"
             settings:searchable="false"/>
 
-            <CheckBoxPreference
+        <PreferenceCategory
+            android:key="location_advanced_settings"
+            android:layout="@layout/preference_category_no_label"
+            settings:initialExpandedChildrenCount="9">
+
+            <SwitchPreference
                 android:key="assisted_gps"
                 android:title="@string/assisted_gps"
                 android:summaryOn="@string/assisted_gps_enabled"
                 android:summaryOff="@string/assisted_gps_disabled"/>
-        <PreferenceCategory
-            android:key="location_advanced_settings"
-            android:layout="@layout/preference_category_no_label"
-            settings:initialExpandedChildrenCount="8">
 
             <!-- This preference category gets removed if new_recent_location_ui is disabled -->
             <Preference

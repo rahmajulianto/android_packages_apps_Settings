@@ -20,9 +20,11 @@
     android:key="connected_devices_screen"
     android:title="@string/connected_devices_dashboard_title">
 
-    <Preference
-        android:key="bluetooth_animation"
-        android:layout="@layout/bluetooth_animation" />
+    <com.android.settings.stealth.IosHeroPreference
+        android:key="connected_devices_hero"
+        android:icon="@drawable/ios_settings_bluetooth"
+        android:title="@string/connected_devices_dashboard_title"
+        android:summary="@string/bluetooth_settings_summary" />
 
     <com.android.settings.slices.SlicePreference
         android:key="bt_nearby_slice"
@@ -71,6 +73,7 @@
 
     <Preference
         android:key="connection_preferences"
+        android:icon="@drawable/ic_devices_other"
         android:title="@string/connected_device_connections_title"
         android:fragment="com.android.settings.connecteddevice.AdvancedConnectedDeviceDashboardFragment"
         settings:allowDividerAbove="true"

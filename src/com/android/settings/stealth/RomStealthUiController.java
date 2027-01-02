@@ -202,12 +202,7 @@ public final class RomStealthUiController {
                     if (refreshRef[0] != null) refreshRef[0].run();
                     AlwaysStrongMd3.showFloatingToast(overlayHost, "Stealth status refreshed", pal);
                 }));
-        topBar.addView(AlwaysStrongMd3.makeIconButton(ctx,
-                pal.dark ? AlwaysStrongMd3.IC_SUN : AlwaysStrongMd3.IC_MOON, pal.ink,
-                "Toggle theme", pal, v -> {
-                    AlwaysStrongMd3.toggleThemePreference(ctx, pal.dark);
-                    mountUi(frag, overlayHost);
-                }));
+
         root.addView(topBar);
 
         final View topBarLine = new View(ctx);
@@ -399,25 +394,14 @@ public final class RomStealthUiController {
                 }));
         content.addView(autoCard);
 
-        // 2C. Section: Per-App Stealth Guards
-        content.addView(AlwaysStrongMd3.makeSectionLabel(ctx, "Per-App Stealth Guards", pal, false));
+        // 2C. Section: Automatic Stealth Guards & Extra Hidden Targets
+        content.addView(AlwaysStrongMd3.makeSectionLabel(ctx, "Stealth Guards & Hidden Packages", pal, false));
         LinearLayout guardsCard = AlwaysStrongMd3.makeCard(ctx, pal);
-
-        final TextView[] hideDevSub = new TextView[1];
-        guardsCard.addView(makeNavRow(ctx, pal, AlwaysStrongMd3.IC_TERMINAL, AlwaysStrongMd3.TILE_SPRUCE,
-                "Hide Developer Options & ADB",
-                "Hide ADB, USB debugging, Developer Options & mock location per app", hideDevSub,
-                () -> showMd3StealthAppPicker(ctx, pal, overlayHost,
-                        RomStealth.KEY_HIDE_DEV_APPS,
-                        "Hide Developer Options & ADB",
-                        "Selected apps see Developer Options and USB debugging as off.",
-                        false, () -> { if (refreshRef[0] != null) refreshRef[0].run(); })));
-        guardsCard.addView(AlwaysStrongMd3.makeDivider(ctx, pal, 68, 0));
 
         final AlwaysStrongMd3.Md3Switch[] mockGlobalSw = new AlwaysStrongMd3.Md3Switch[1];
         guardsCard.addView(makeSwitchRow(ctx, pal, AlwaysStrongMd3.IC_PIN_LOC, AlwaysStrongMd3.TILE_GOLD,
                 "Hide Mock Location (System-Wide)",
-                "Strip mock flags, normalize GPS properties & hide mock apps in GMS FusedLocation",
+                "Automatically strip mock flags, normalize GPS & hide mock apps in GMS FusedLocation",
                 mockGlobalSw, (sw, on) -> {
                     Settings.Secure.putInt(ctx.getContentResolver(),
                             RomStealth.KEY_HIDE_MOCK_LOCATION, on ? 1 : 0);
@@ -426,52 +410,37 @@ public final class RomStealthUiController {
                 }));
         guardsCard.addView(AlwaysStrongMd3.makeDivider(ctx, pal, 68, 0));
 
-        final TextView[] hideMockAppsSub = new TextView[1];
-        guardsCard.addView(makeNavRow(ctx, pal, AlwaysStrongMd3.IC_PIN_LOC, AlwaysStrongMd3.TILE_GOLD,
-                "Hide Mock Location (Per-App)",
-                "Hide mock location flags, AppOps & ACCESS_MOCK_LOCATION apps for selected targets",
-                hideMockAppsSub,
-                () -> showMd3StealthAppPicker(ctx, pal, overlayHost,
-                        RomStealth.KEY_HIDE_MOCK_APPS,
-                        "Hide Mock Location (Per-App)",
-                        "Hide mock location flags and AppOps specifically for these target apps.",
-                        false, () -> { if (refreshRef[0] != null) refreshRef[0].run(); })));
-        guardsCard.addView(AlwaysStrongMd3.makeDivider(ctx, pal, 68, 0));
-
-        final TextView[] hideAppListSub = new TextView[1];
-        guardsCard.addView(makeNavRow(ctx, pal, AlwaysStrongMd3.IC_EYE_OFF, AlwaysStrongMd3.TILE_BERRY,
-                "Hide App List (Target apps)",
-                "Hide root, stealth, modding & custom-ROM packages from selected apps",
-                hideAppListSub,
-                () -> showMd3StealthAppPicker(ctx, pal, overlayHost,
-                        RomStealth.KEY_HIDE_APP_LIST_APPS,
-                        "Hide App List (Target apps)",
-                        "Filter root, modding, and custom packages when these apps query PackageManager.",
-                        false, () -> { if (refreshRef[0] != null) refreshRef[0].run(); })));
+        final TextView[] autoGuardsSub = new TextView[1];
+        guardsCard.addView(makeNavRow(ctx, pal, AlwaysStrongMd3.IC_SHIELD_CHECK, AlwaysStrongMd3.TILE_SPRUCE,
+                "Auto Guards (ADB, Dev, Root List, A11y)",
+                "Active automatically for all user apps without manual per-app selection",
+                autoGuardsSub,
+                () -> {
+                    boolean autoOn = Settings.Secure.getInt(ctx.getContentResolver(),
+                            RomStealth.KEY_AUTO_PROTECT_USER_APPS, 1) != 0;
+                    if (!autoOn) {
+                        Settings.Secure.putInt(ctx.getContentResolver(),
+                                RomStealth.KEY_AUTO_PROTECT_USER_APPS, 1);
+                        if (refreshRef[0] != null) refreshRef[0].run();
+                        AlwaysStrongMd3.showFloatingToast(overlayHost,
+                                "Auto-Protect enabled for all user apps", pal);
+                    } else {
+                        AlwaysStrongMd3.showFloatingToast(overlayHost,
+                                "Hide ADB/Dev, Mock GPS, Root List & Accessibility are active automatically", pal);
+                    }
+                }));
         guardsCard.addView(AlwaysStrongMd3.makeDivider(ctx, pal, 68, 0));
 
         final TextView[] extraHiddenSub = new TextView[1];
         guardsCard.addView(makeNavRow(ctx, pal, AlwaysStrongMd3.IC_APPS, AlwaysStrongMd3.TILE_BERRY,
                 "Extra Hidden Packages",
-                "Additional packages hidden from the target apps above",
+                "Select extra installed apps to hide from all protected apps",
                 extraHiddenSub,
                 () -> showMd3StealthAppPicker(ctx, pal, overlayHost,
                         RomStealth.KEY_HIDDEN_PACKAGES,
                         "Extra Hidden Packages",
-                        "Choose extra installed apps to hide from target apps in Hide App List.",
+                        "Tick extra apps you want hidden from all auto-protected apps.",
                         true, () -> { if (refreshRef[0] != null) refreshRef[0].run(); })));
-        guardsCard.addView(AlwaysStrongMd3.makeDivider(ctx, pal, 68, 0));
-
-        final TextView[] hideA11ySub = new TextView[1];
-        guardsCard.addView(makeNavRow(ctx, pal, AlwaysStrongMd3.IC_ACCESSIBILITY, AlwaysStrongMd3.TILE_COCOA,
-                "Hide Accessibility Services",
-                "Report zero installed and enabled accessibility services per app",
-                hideA11ySub,
-                () -> showMd3StealthAppPicker(ctx, pal, overlayHost,
-                        RomStealth.KEY_HIDE_A11Y_APPS,
-                        "Hide Accessibility Services",
-                        "Selected apps see no enabled accessibility services.",
-                        false, () -> { if (refreshRef[0] != null) refreshRef[0].run(); })));
         content.addView(guardsCard);
 
         // 2D. Section: Rescue & Runtime
@@ -527,7 +496,7 @@ public final class RomStealthUiController {
         content.addView(rescueCard);
 
         TextView footNote = new TextView(ctx);
-        footNote.setText("ROM Stealth v40.3 · Nusantara EOL (Unofficial)");
+        footNote.setText("ROM Stealth v40.4 · Nusantara EOL (Unofficial)");
         footNote.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
         footNote.setTextColor(pal.sub);
         footNote.setGravity(Gravity.CENTER);
@@ -551,7 +520,7 @@ public final class RomStealthUiController {
             String krel = System.getProperty("os.version", "unknown");
 
             boolean autoProtNow = Settings.Secure.getInt(cr, RomStealth.KEY_AUTO_PROTECT_USER_APPS, 1) != 0;
-            heroSub.setText("Nusantara EOL Unofficial v40.3 · @admsoloraya");
+            heroSub.setText("Nusantara EOL Unofficial v40.4 · @admsoloraya");
             statVals[0].setText(se);
             statVals[0].setTextColor(enforcing ? pal.good : pal.amber);
             statVals[1].setText(daemonUp ? "Running" : "Stopped");
@@ -612,16 +581,13 @@ public final class RomStealthUiController {
                         Settings.Global.getInt(cr, Settings.Global.STAY_ON_WHILE_PLUGGED_IN, 0) != 0);
             }
 
-            setAutoGuardSub(cr, hideDevSub[0], RomStealth.KEY_HIDE_DEV_APPS, autoProtOn,
-                    "Hide ADB, USB debugging, Developer Options & mock location per app");
-            setAutoGuardSub(cr, hideMockAppsSub[0], RomStealth.KEY_HIDE_MOCK_APPS, autoProtOn,
-                    "Hide mock location flags, AppOps & ACCESS_MOCK_LOCATION apps for selected targets");
-            setAutoGuardSub(cr, hideAppListSub[0], RomStealth.KEY_HIDE_APP_LIST_APPS, autoProtOn,
-                    "Hide root, stealth, modding & custom-ROM packages from selected apps");
+            if (autoGuardsSub[0] != null) {
+                autoGuardsSub[0].setText(autoProtOn
+                        ? "Auto ON: Hide ADB/Dev, Mock GPS, Root List & Accessibility active for all user apps"
+                        : "Paused (Auto-Protect OFF) · Tap to re-enable automatic protection");
+            }
             setCountSub(cr, extraHiddenSub[0], RomStealth.KEY_HIDDEN_PACKAGES,
-                    "Additional packages hidden from the target apps above");
-            setAutoGuardSub(cr, hideA11ySub[0], RomStealth.KEY_HIDE_A11Y_APPS, autoProtOn,
-                    "Report zero installed and enabled accessibility services per app");
+                    "No extra apps hidden · Tap to pick extra packages to hide");
         };
         refreshRef[0] = refreshFn;
         REFRESHERS.put(frag, refreshFn);

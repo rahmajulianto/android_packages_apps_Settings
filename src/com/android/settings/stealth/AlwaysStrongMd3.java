@@ -195,9 +195,6 @@ final class AlwaysStrongMd3 {
     }
 
     static boolean resolveDarkMode(Context ctx) {
-        String pref = Settings.Global.getString(ctx.getContentResolver(), KEY_UI_THEME);
-        if ("dark".equals(pref)) return true;
-        if ("light".equals(pref)) return false;
         int uiMode = ctx.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
         return uiMode == Configuration.UI_MODE_NIGHT_YES;
     }
@@ -335,18 +332,27 @@ final class AlwaysStrongMd3 {
 
     static FrameLayout makeIconButton(Context ctx, int iconId, int tint, String desc,
             Palette pal, View.OnClickListener onClick) {
-        int sz = dp(ctx, 44);
+        int sz = dp(ctx, iconId == IC_BACK ? 40 : 44);
         FrameLayout btn = new FrameLayout(ctx);
         btn.setContentDescription(desc);
         btn.setFocusable(true);
         btn.setClickable(true);
-        btn.setBackground(pressableBackground(Color.TRANSPARENT, pal.press, pal.accent, dp(ctx, 2), dpf(ctx, 22)));
+        if (iconId == IC_BACK) {
+            btn.setBackground(roundedRect(pal.card, pal.line, Math.max(1, dp(ctx, 0.8f)), dpf(ctx, 20)));
+        } else {
+            btn.setBackground(pressableBackground(Color.TRANSPARENT, pal.press, pal.accent, dp(ctx, 2), dpf(ctx, 22)));
+        }
         ImageView iv = new ImageView(ctx);
-        iv.setImageDrawable(new GlyphDrawable(iconId, tint, 1.85f));
-        int icPx = dp(ctx, 21);
+        iv.setImageDrawable(new GlyphDrawable(iconId, tint, iconId == IC_BACK ? 2.1f : 1.85f));
+        int icPx = dp(ctx, iconId == IC_BACK ? 19 : 21);
         btn.addView(iv, new FrameLayout.LayoutParams(icPx, icPx, Gravity.CENTER));
         btn.setOnClickListener(onClick);
-        btn.setLayoutParams(new LinearLayout.LayoutParams(sz, sz));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(sz, sz);
+        if (iconId == IC_BACK) {
+            lp.setMarginStart(dp(ctx, 6));
+            lp.setMarginEnd(dp(ctx, 4));
+        }
+        btn.setLayoutParams(lp);
         return btn;
     }
 
@@ -608,7 +614,8 @@ final class AlwaysStrongMd3 {
             float left = (getWidth() - tw) / 2f;
             float top = (getHeight() - th) / 2f;
             trackRect.set(left, top, left + tw, top + th);
-            int trackColor = blendColors(pal.track, pal.accentSolid, thumbPos);
+            int iosGreen = pal.dark ? 0xFF30D158 : 0xFF34C759;
+            int trackColor = blendColors(pal.track, iosGreen, thumbPos);
             trackPaint.setColor(trackColor);
             float r = th / 2f;
             canvas.drawRoundRect(trackRect, r, r, trackPaint);
@@ -619,13 +626,13 @@ final class AlwaysStrongMd3 {
                 canvas.drawRoundRect(fr, r + 2f * d, r + 2f * d, focusPaint);
             }
 
-            float thumbR = (9.5f + 1.5f * thumbPos) * d;
-            float pad = 3.5f * d;
+            float thumbR = 11.2f * d;
+            float pad = 2.6f * d;
             float cx0 = left + pad + thumbR;
             float cx1 = left + tw - pad - thumbR;
             float cx = cx0 + (cx1 - cx0) * thumbPos;
             float cy = top + th / 2f;
-            thumbPaint.setColor(blendColors(pal.thumb, pal.onAccent, thumbPos));
+            thumbPaint.setColor(0xFFFFFFFF);
             canvas.drawCircle(cx, cy, thumbR, thumbPaint);
         }
 
@@ -750,8 +757,7 @@ final class AlwaysStrongMd3 {
 
             switch (iconId) {
                 case IC_BACK:
-                    canvas.drawLine(19, 12, 5, 12, stroke);
-                    p.moveTo(11, 6); p.lineTo(5, 12); p.lineTo(11, 18);
+                    p.moveTo(14.5f, 5.5f); p.lineTo(8.5f, 12f); p.lineTo(14.5f, 18.5f);
                     canvas.drawPath(p, stroke);
                     break;
                 case IC_SUN:
