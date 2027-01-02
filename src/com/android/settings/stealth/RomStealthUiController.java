@@ -324,7 +324,7 @@ public final class RomStealthUiController {
 
         coreCard.addView(makeNavRow(ctx, pal, AlwaysStrongMd3.IC_SHIELD_CHECK, AlwaysStrongMd3.TILE_PINE,
                 "App Profiles & Privacy",
-                "Per-app multi-profile data isolation, device spoofing & KuySpoof", null,
+                "Manual per-app device spoofing, multi-profile isolation & storage guard (opt-in only)", null,
                 () -> {
                     try {
                         Intent i = new Intent(Intent.ACTION_MAIN);
@@ -345,25 +345,13 @@ public final class RomStealthUiController {
         final AlwaysStrongMd3.Md3Switch[] autoProtSw = new AlwaysStrongMd3.Md3Switch[1];
         autoCard.addView(makeSwitchRow(ctx, pal, AlwaysStrongMd3.IC_SHIELD_CHECK, AlwaysStrongMd3.TILE_PINE,
                 "Auto-Protect All User Apps",
-                "Automatically protect all existing & newly installed apps (Hide Dev/ADB, Mock, App List & A11y)",
+                "Automatically applies HMA (Hide Root/Modding List), Hide ADB/Dev, Mock GPS, A11y & Kernel Stealth without enrolling into App Profiles",
                 autoProtSw, (sw, on) -> {
                     Settings.Secure.putInt(ctx.getContentResolver(),
                             RomStealth.KEY_AUTO_PROTECT_USER_APPS, on ? 1 : 0);
                     if (refreshRef[0] != null) refreshRef[0].run();
                     AlwaysStrongMd3.showFloatingToast(overlayHost,
                             on ? "Auto-Protect active for all user apps" : "Auto-Protect off (manual lists only)", pal);
-                }));
-        autoCard.addView(AlwaysStrongMd3.makeDivider(ctx, pal, 68, 0));
-
-        final AlwaysStrongMd3.Md3Switch[] autoProfSw = new AlwaysStrongMd3.Md3Switch[1];
-        autoCard.addView(makeSwitchRow(ctx, pal, AlwaysStrongMd3.IC_APPS, AlwaysStrongMd3.TILE_SPRUCE,
-                "Auto-Isolate New App Profiles",
-                "Automatically create isolated per-app IDs (SSAID, GAID, Widevine, Serial, MAC, boot_count)",
-                autoProfSw, (sw, on) -> {
-                    Settings.Secure.putInt(ctx.getContentResolver(),
-                            RomStealth.KEY_AUTO_PROFILE, on ? 1 : 0);
-                    AlwaysStrongMd3.showFloatingToast(overlayHost,
-                            on ? "Auto-Isolate enabled for new & existing apps" : "Auto-Isolate disabled", pal);
                 }));
         autoCard.addView(AlwaysStrongMd3.makeDivider(ctx, pal, 68, 0));
 
@@ -520,7 +508,7 @@ public final class RomStealthUiController {
             String krel = System.getProperty("os.version", "unknown");
 
             boolean autoProtNow = Settings.Secure.getInt(cr, RomStealth.KEY_AUTO_PROTECT_USER_APPS, 1) != 0;
-            heroSub.setText("Nusantara EOL Unofficial v40.4 · @admsoloraya");
+            heroSub.setText("Nusantara EOL Unofficial v40.6 · @admsoloraya");
             statVals[0].setText(se);
             statVals[0].setTextColor(enforcing ? pal.good : pal.amber);
             statVals[1].setText(daemonUp ? "Running" : "Stopped");
@@ -536,10 +524,6 @@ public final class RomStealthUiController {
             boolean autoProtOn = Settings.Secure.getInt(cr, RomStealth.KEY_AUTO_PROTECT_USER_APPS, 1) != 0;
             if (autoProtSw[0] != null) {
                 autoProtSw[0].setCheckedSilent(autoProtOn);
-            }
-            if (autoProfSw[0] != null) {
-                autoProfSw[0].setCheckedSilent(
-                        Settings.Secure.getInt(cr, RomStealth.KEY_AUTO_PROFILE, 0) == 1);
             }
             setCountSub(cr, autoExclSub[0], RomStealth.KEY_AUTO_PROTECT_EXCLUDED,
                     "No exclusions · All user apps auto-protected");
